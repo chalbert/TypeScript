@@ -1,0 +1,11 @@
+//// [tests/cases/compiler/scope/passing/scopeMalformedBraces.ts] ////
+
+=== scopeMalformedBraces.ts ===
+// Test case: scope with malformed curly braces
+scope app {
+    let x = 42;
+>x : Symbol(x, Decl(scopeMalformedBraces.ts, 2, 7))
+
+// Missing closing brace
+
+export {};

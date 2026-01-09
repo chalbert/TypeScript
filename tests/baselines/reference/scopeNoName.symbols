@@ -1,0 +1,13 @@
+//// [tests/cases/compiler/scope/passing/scopeNoName.ts] ////
+
+=== scopeNoName.ts ===
+// Test case: scope without name (anonymous scope)
+scope {
+    let x = 42;
+>x : Symbol(x, Decl(scopeNoName.ts, 2, 7))
+
+    provide x;
+>x : Symbol(x, Decl(scopeNoName.ts, 2, 7))
+}
+
+export {};

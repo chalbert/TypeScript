@@ -195,6 +195,14 @@
         "category": "Error",
         "code": 1063
     },
+    "A provide assignment cannot be used in a namespace.": {
+        "category": "Error",
+        "code": 991063
+    },
+    "Cannot mix regular exports with provide statements in scoped modules.": {
+        "category": "Error",
+        "code": 95198
+    },
     "The return type of an async function or method must be the global Promise<T> type. Did you mean to write 'Promise<{0}>'?": {
         "category": "Error",
         "code": 1064
@@ -354,6 +362,10 @@
     "An export assignment cannot have modifiers.": {
         "category": "Error",
         "code": 1120
+    },
+    "A provide assignment cannot have modifiers.": {
+        "category": "Error",
+        "code": 991120
     },
     "Octal literals are not allowed. Use the syntax '{0}'.": {
         "category": "Error",
@@ -599,13 +611,25 @@
         "category": "Error",
         "code": 1193
     },
+    "A provide declaration cannot have modifiers.": {
+        "category": "Error",
+        "code": 991193
+    },
     "Export declarations are not permitted in a namespace.": {
         "category": "Error",
         "code": 1194
     },
+    "Provide declarations are not permitted in a namespace.": {
+        "category": "Error",
+        "code": 991194
+    },
     "'export *' does not re-export a default.": {
         "category": "Error",
         "code": 1195
+    },
+    "'provide *' does not re-export a default.": {
+        "category": "Error",
+        "code": 991195
     },
     "Catch clause variable type annotation must be 'any' or 'unknown' if specified.": {
         "category": "Error",
@@ -731,9 +755,17 @@
         "category": "Error",
         "code": 1232
     },
+    "A consume declaration can only be used at the top level of a namespace or module.": {
+        "category": "Error",
+        "code": 991232
+    },
     "An export declaration can only be used at the top level of a namespace or module.": {
         "category": "Error",
         "code": 1233
+    },
+    "A provide declaration can only be used at the top level of a namespace or module.": {
+        "category": "Error",
+        "code": 991233
     },
     "An ambient module declaration is only allowed at the top level in a file.": {
         "category": "Error",
@@ -1556,9 +1588,17 @@
         "category": "Error",
         "code": 1473
     },
+    "A consume declaration can only be used at the top level of a module.": {
+        "category": "Error",
+        "code": 991473
+    },
     "An export declaration can only be used at the top level of a module.": {
         "category": "Error",
         "code": 1474
+    },
+    "A provide declaration can only be used at the top level of a module.": {
+        "category": "Error",
+        "code": 991474
     },
     "Control what method is used to detect module-format JS files.": {
         "category": "Message",
@@ -1860,7 +1900,10 @@
         "category": "Message",
         "code": 1549
     },
-
+        "A 'consume' declaration can only be used at the top level of a scope declaration.": {
+        "category": "Error",
+        "code": 1551
+    },
     "The types of '{0}' are incompatible between these types.": {
         "category": "Error",
         "code": 2200
@@ -2642,6 +2685,10 @@
     "Module '{0}' uses 'export =' and cannot be used with 'export *'.": {
         "category": "Error",
         "code": 2498
+    },
+    "Module '{0}' uses 'provide =' and cannot be used with 'provide *'.": {
+        "category": "Error",
+        "code": 992498
     },
     "An interface can only extend an identifier/qualified-name with optional type arguments.": {
         "category": "Error",

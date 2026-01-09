@@ -1,0 +1,50 @@
+scopeInvalidSyntax.ts(4,7): error TS1003: Identifier expected.
+scopeInvalidSyntax.ts(10,5): error TS1005: '{' expected.
+scopeInvalidSyntax.ts(18,7): error TS1003: Identifier expected.
+scopeInvalidSyntax.ts(24,1): error TS1434: Unexpected keyword or identifier.
+scopeInvalidSyntax.ts(24,10): error TS1005: ';' expected.
+scopeInvalidSyntax.ts(24,10): error TS1351: An identifier or keyword cannot immediately follow a numeric literal.
+scopeInvalidSyntax.ts(26,2): error TS1005: '}' expected.
+
+
+==== scopeInvalidSyntax.ts (7 errors) ====
+    // Test invalid scope syntax cases
+    
+    // Case 1: Missing name (anonymous scope) - should error
+    scope {
+          ~
+!!! error TS1003: Identifier expected.
+        let x = 42;
+    }
+    
+    // Case 2: Malformed curly brackets - missing opening brace
+    scope app
+        let y = 24;
+        ~~~
+!!! error TS1005: '{' expected.
+    }
+    
+    // Case 3: Malformed curly brackets - missing closing brace
+    scope data {
+        let z = 13;
+    
+    // Case 4: Empty scope name
+    scope {
+          ~
+!!! error TS1003: Identifier expected.
+    }
+    
+    export {};
+    
+    // Case 5: Invalid characters in scope name
+    scope 123invalid {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+             ~~~~~~~
+!!! error TS1005: ';' expected.
+             ~~~~~~~
+!!! error TS1351: An identifier or keyword cannot immediately follow a numeric literal.
+        let w = 1;
+    }
+     
+!!! error TS1005: '}' expected.

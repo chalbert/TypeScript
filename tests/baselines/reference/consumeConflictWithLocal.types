@@ -1,0 +1,88 @@
+//// [tests/cases/compiler/scope/failing/consumeConflictWithLocal.ts] ////
+
+=== consumeConflictWithLocal.ts ===
+// Test consume declaration conflicts with local declarations
+
+// These should error - consume conflicts with local declaration  
+consume { config };
+>config : "local value"
+>       : ^^^^^^^^^^^^^
+
+consume { helper };
+>helper : () => number
+>       : ^^^^^^^^^^^^
+
+consume { value };
+>value : any
+>      : ^^^
+
+// This should work - second consume of same identifier is allowed (no local conflict)
+consume { validValue };
+>validValue : any
+>           : ^^^
+
+// Provide values from a scope after consuming to test runtime behavior
+scope valueProvider {
+>valueProvider : any
+>              : ^^^
+
+    const externalConfig = "external";  
+>externalConfig : "external"
+>               : ^^^^^^^^^^
+>"external" : "external"
+>           : ^^^^^^^^^^
+
+    const externalHelper = () => 99;
+>externalHelper : () => number
+>               : ^^^^^^^^^^^^
+>() => 99 : () => number
+>         : ^^^^^^^^^^^^
+>99 : 99
+>   : ^^
+
+    const externalValue = 42;
+>externalValue : 42
+>              : ^^
+>42 : 42
+>   : ^^
+
+    const validValue = 100;
+>validValue : 100
+>           : ^^^
+>100 : 100
+>    : ^^^
+
+    provide { externalConfig as config, externalHelper as helper, externalValue as value, validValue };
+>externalConfig : "external"
+>               : ^^^^^^^^^^
+>config : "external"
+>       : ^^^^^^^^^^
+>externalHelper : () => number
+>               : ^^^^^^^^^^^^
+>helper : () => number
+>       : ^^^^^^^^^^^^
+>externalValue : 42
+>              : ^^
+>value : 42
+>      : ^^
+>validValue : 100
+>           : ^^^
+}
+
+// Local declarations that create conflicts
+const config = "local value";
+>config : "local value"
+>       : ^^^^^^^^^^^^^
+>"local value" : "local value"
+>              : ^^^^^^^^^^^^^
+
+function helper() {
+>helper : () => number
+>       : ^^^^^^^^^^^^
+
+    return 42;
+>42 : 42
+>   : ^^
+}
+
+export {};

@@ -1,0 +1,211 @@
+//// [tests/cases/compiler/scope/passing/scopeProvideConsume.ts] ////
+
+=== scopeProvideConsume.ts ===
+// Test comprehensive provide and consume functionality
+
+scope dataScope {
+>dataScope : error
+
+    const message = "Hello TypeScript";
+>message : "Hello TypeScript"
+>        : ^^^^^^^^^^^^^^^^^^
+>"Hello TypeScript" : "Hello TypeScript"
+>                   : ^^^^^^^^^^^^^^^^^^
+
+    const count = 100;
+>count : 100
+>      : ^^^
+>100 : 100
+>    : ^^^
+
+    const isActive = true;
+>isActive : true
+>         : ^^^^
+>true : true
+>     : ^^^^
+
+    const items = [1, 2, 3];
+>items : number[]
+>      : ^^^^^^^^
+>[1, 2, 3] : number[]
+>          : ^^^^^^^^
+>1 : 1
+>  : ^
+>2 : 2
+>  : ^
+>3 : 3
+>  : ^
+    
+    provide { message, count, isActive, items };
+>message : "Hello TypeScript"
+>        : ^^^^^^^^^^^^^^^^^^
+>count : 100
+>      : ^^^
+>isActive : true
+>         : ^^^^
+>items : number[]
+>      : ^^^^^^^^
+}
+
+// Test consuming different types (async)
+async function testConsume() {
+>testConsume : () => Promise<void>
+>            : ^^^^^^^^^^^^^^^^^^^
+
+    const text = await dataScope.consume('message');
+>text : "Hello TypeScript"
+>     : ^^^^^^^^^^^^^^^^^^
+>await dataScope.consume('message') : "Hello TypeScript"
+>                                   : ^^^^^^^^^^^^^^^^^^
+>dataScope.consume('message') : "Hello TypeScript"
+>                             : ^^^^^^^^^^^^^^^^^^
+>dataScope.consume : { (key: "message"): "Hello TypeScript"; (key: "count"): 100; (key: "isActive"): true; (key: "items"): number[]; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>dataScope : { name: string; consume(key: "message"): "Hello TypeScript"; consume(key: "count"): 100; consume(key: "isActive"): true; consume(key: "items"): number[]; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): "Hello TypeScript"; (key: "count"): 100; (key: "isActive"): true; (key: "items"): number[]; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'message' : "message"
+>          : ^^^^^^^^^
+
+    const num = await dataScope.consume('count');  
+>num : 100
+>    : ^^^
+>await dataScope.consume('count') : 100
+>                                 : ^^^
+>dataScope.consume('count') : 100
+>                           : ^^^
+>dataScope.consume : { (key: "message"): "Hello TypeScript"; (key: "count"): 100; (key: "isActive"): true; (key: "items"): number[]; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>dataScope : { name: string; consume(key: "message"): "Hello TypeScript"; consume(key: "count"): 100; consume(key: "isActive"): true; consume(key: "items"): number[]; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): "Hello TypeScript"; (key: "count"): 100; (key: "isActive"): true; (key: "items"): number[]; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'count' : "count"
+>        : ^^^^^^^
+
+    const flag = await dataScope.consume('isActive');
+>flag : true
+>     : ^^^^
+>await dataScope.consume('isActive') : true
+>                                    : ^^^^
+>dataScope.consume('isActive') : true
+>                              : ^^^^
+>dataScope.consume : { (key: "message"): "Hello TypeScript"; (key: "count"): 100; (key: "isActive"): true; (key: "items"): number[]; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>dataScope : { name: string; consume(key: "message"): "Hello TypeScript"; consume(key: "count"): 100; consume(key: "isActive"): true; consume(key: "items"): number[]; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): "Hello TypeScript"; (key: "count"): 100; (key: "isActive"): true; (key: "items"): number[]; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'isActive' : "isActive"
+>           : ^^^^^^^^^^
+
+    const list = await dataScope.consume('items');
+>list : number[]
+>     : ^^^^^^^^
+>await dataScope.consume('items') : number[]
+>                                 : ^^^^^^^^
+>dataScope.consume('items') : number[]
+>                           : ^^^^^^^^
+>dataScope.consume : { (key: "message"): "Hello TypeScript"; (key: "count"): 100; (key: "isActive"): true; (key: "items"): number[]; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>dataScope : { name: string; consume(key: "message"): "Hello TypeScript"; consume(key: "count"): 100; consume(key: "isActive"): true; consume(key: "items"): number[]; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): "Hello TypeScript"; (key: "count"): 100; (key: "isActive"): true; (key: "items"): number[]; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'items' : "items"
+>        : ^^^^^^^
+    
+    console.log('All values consumed successfully');
+>console.log('All values consumed successfully') : void
+>                                                : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>'All values consumed successfully' : "All values consumed successfully"
+>                                   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    
+    // Test that scope name still works
+    console.log('Scope name:', dataScope.name);
+>console.log('Scope name:', dataScope.name) : void
+>                                           : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>'Scope name:' : "Scope name:"
+>              : ^^^^^^^^^^^^^
+>dataScope.name : string
+>               : ^^^^^^
+>dataScope : { name: string; consume(key: "message"): "Hello TypeScript"; consume(key: "count"): 100; consume(key: "isActive"): true; consume(key: "items"): number[]; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>name : string
+>     : ^^^^^^
+}
+
+testConsume();
+>testConsume() : Promise<void>
+>              : ^^^^^^^^^^^^^
+>testConsume : () => Promise<void>
+>            : ^^^^^^^^^^^^^^^^^^^
+
+// Test error for unknown key
+scope emptyScope {
+>emptyScope : error
+
+    // No provides
+}
+
+async function testError() {
+>testError : () => Promise<void>
+>          : ^^^^^^^^^^^^^^^^^^^
+
+    try {
+        await emptyScope.consume('anything');
+>await emptyScope.consume('anything') : never
+>                                     : ^^^^^
+>emptyScope.consume('anything') : never
+>                               : ^^^^^
+>emptyScope.consume : (key: string) => never
+>                   : ^^^^^^^^^^^^^^^^^^^^^^
+>emptyScope : { name: string; consume(key: string): never; }
+>           : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: string) => never
+>        : ^^^^^^^^^^^^^^^^^^^^^^
+>'anything' : "anything"
+>           : ^^^^^^^^^^
+
+    } catch (e) {
+>e : any
+
+        console.log('Expected error:', e.message);
+>console.log('Expected error:', e.message) : void
+>                                          : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>'Expected error:' : "Expected error:"
+>                  : ^^^^^^^^^^^^^^^^^
+>e.message : any
+>e : any
+>  : ^^^
+>message : any
+>        : ^^^
+    }
+}
+
+testError();
+>testError() : Promise<void>
+>            : ^^^^^^^^^^^^^
+>testError : () => Promise<void>
+>          : ^^^^^^^^^^^^^^^^^^^
+
+export {};

@@ -1,0 +1,15 @@
+consumeInvalidPosition.ts(7,1): error TS1550: A 'consume' declaration can only be used at the top level of a module.
+
+
+==== consumeInvalidPosition.ts (1 errors) ====
+    // Test consume statements in invalid positions
+    
+    const value = 42;
+    provide { value };
+    
+    // This should error - consume after other statements
+    consume { value };
+    ~~~~~~~~~~~~~~~~~~
+!!! error TS1550: A 'consume' declaration can only be used at the top level of a module.
+    
+    export {};

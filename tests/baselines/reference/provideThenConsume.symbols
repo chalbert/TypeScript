@@ -1,0 +1,48 @@
+//// [tests/cases/compiler/scope/passing/provideThenConsume.ts] ////
+
+=== provideThenConsume.ts ===
+// Test valid provide before consume at scope top
+
+// First provide some values at module level
+const externalValue = 100;
+>externalValue : Symbol(externalValue, Decl(provideThenConsume.ts, 3, 5))
+
+const value = 200;
+>value : Symbol(value, Decl(provideThenConsume.ts, 4, 5))
+
+provide { externalValue, value };
+>externalValue : Symbol(externalValue, Decl(provideThenConsume.ts, 5, 9))
+>value : Symbol(value, Decl(provideThenConsume.ts, 5, 24))
+
+scope provideThenConsume {
+    // This should be valid - provide first, then consume
+    const exportedValue = 42;
+>exportedValue : Symbol(exportedValue, Decl(provideThenConsume.ts, 9, 9))
+
+    provide { exportedValue };
+>exportedValue : Symbol(exportedValue, Decl(provideThenConsume.ts, 10, 13))
+
+    consume { externalValue };
+    
+    // Use the consumed value
+    const processed = externalValue * 2;
+>processed : Symbol(processed, Decl(provideThenConsume.ts, 14, 9))
+>externalValue : Symbol(externalValue, Decl(provideThenConsume.ts, 3, 5))
+    
+    provide { processed };
+>processed : Symbol(processed, Decl(provideThenConsume.ts, 16, 13))
+}
+
+scope consumeOnly {
+    // This should still be valid - consume at top when no provides
+    consume { value };
+    
+    const result = value + 1;
+>result : Symbol(result, Decl(provideThenConsume.ts, 23, 9))
+>value : Symbol(value, Decl(provideThenConsume.ts, 4, 5))
+
+    provide { result };
+>result : Symbol(result, Decl(provideThenConsume.ts, 24, 13))
+}
+
+export {};

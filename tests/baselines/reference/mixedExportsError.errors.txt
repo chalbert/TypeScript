@@ -1,0 +1,13 @@
+mixedExportsError.ts(5,1): error TS95198: Cannot mix regular exports with provide statements in scoped modules.
+
+
+==== mixedExportsError.ts (1 errors) ====
+    // Test that mixing exports and provides should error
+    export const regularValue = "exported";
+    
+    const scopedValue = "scoped";
+    provide { scopedValue }; // Should error - cannot mix exports and provides
+    ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS95198: Cannot mix regular exports with provide statements in scoped modules.
+    
+    export {};

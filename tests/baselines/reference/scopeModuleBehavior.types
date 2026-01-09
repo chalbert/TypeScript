@@ -1,0 +1,29 @@
+//// [tests/cases/compiler/scope/passing/scopeModuleBehavior.ts] ////
+
+=== scopeModuleBehavior.ts ===
+// Test to demonstrate scope syntax making file a module
+
+scope test {
+>test : error
+
+    let value = 42;
+>value : number
+>      : ^^^^^^
+>42 : 42
+>   : ^^
+}
+
+// This should be in module context now
+console.log("Module test");
+>console.log("Module test") : void
+>                           : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>"Module test" : "Module test"
+>              : ^^^^^^^^^^^^^
+
+export {};

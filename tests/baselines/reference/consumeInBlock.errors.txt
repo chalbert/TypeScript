@@ -1,0 +1,20 @@
+consumeInBlock.ts(8,5): error TS1550: A 'consume' declaration can only be used at the top level of a module.
+consumeInBlock.ts(8,15): error TS1552: Consume declaration conflicts with local declaration of 'value'.
+
+
+==== consumeInBlock.ts (2 errors) ====
+    // Test consume statements inside blocks
+    
+    const value = 10;
+    provide { value };
+    
+    {
+        // This should error - consume inside block
+        consume { value };
+        ~~~~~~~~~~~~~~~~~~
+!!! error TS1550: A 'consume' declaration can only be used at the top level of a module.
+                  ~~~~~
+!!! error TS1552: Consume declaration conflicts with local declaration of 'value'.
+    }
+    
+    export {};

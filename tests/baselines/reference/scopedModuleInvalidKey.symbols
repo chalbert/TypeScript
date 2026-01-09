@@ -1,0 +1,14 @@
+//// [tests/cases/compiler/scope/passing/scopedModuleInvalidKey.ts] ////
+
+=== scopedModuleInvalidKey.ts ===
+// Test that consuming invalid keys produces errors
+
+const config = { apiUrl: "https://api.com", timeout: 5000 };
+>config : Symbol(config, Decl(scopedModuleInvalidKey.ts, 2, 5))
+>apiUrl : Symbol(apiUrl, Decl(scopedModuleInvalidKey.ts, 2, 16))
+>timeout : Symbol(timeout, Decl(scopedModuleInvalidKey.ts, 2, 43))
+
+provide { config };
+>config : Symbol(config, Decl(scopedModuleInvalidKey.ts, 3, 9))
+
+export {};

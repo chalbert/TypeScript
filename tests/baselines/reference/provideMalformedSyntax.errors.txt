@@ -1,0 +1,20 @@
+provideMalformedSyntax.ts(5,20): error TS1005: ',' expected.
+provideMalformedSyntax.ts(5,22): error TS1003: Identifier expected.
+provideMalformedSyntax.ts(6,1): error TS1128: Declaration or statement expected.
+
+
+==== provideMalformedSyntax.ts (3 errors) ====
+    // Test malformed provide syntax - should error like export { value: 42 }
+    
+    scope myScope {
+        // This should error - provide uses object literal syntax instead of export specifier syntax
+        provide { value: 42 };
+                       ~
+!!! error TS1005: ',' expected.
+                         ~~
+!!! error TS1003: Identifier expected.
+    }
+    ~
+!!! error TS1128: Declaration or statement expected.
+    
+    export {};

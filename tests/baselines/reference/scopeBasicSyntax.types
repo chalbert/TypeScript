@@ -1,0 +1,33 @@
+//// [tests/cases/compiler/scope/passing/scopeBasicSyntax.ts] ////
+
+=== scopeBasicSyntax.ts ===
+// Test Case 1: Basic named scope with named export provide
+
+scope app {
+>app : error
+
+  const plateau = "plateau-value";
+>plateau : "plateau-value"
+>        : ^^^^^^^^^^^^^^^
+>"plateau-value" : "plateau-value"
+>                : ^^^^^^^^^^^^^^^
+
+  provide { plateau };
+>plateau : "plateau-value"
+>        : ^^^^^^^^^^^^^^^
+}
+
+// Expected AST structure:
+// ScopeDeclaration {
+//   name: Identifier("app"),
+//   body: ScopeBlock {
+//     statements: [
+//       ProvideDeclaration {
+//         exportClause: NamedExports([{name: "plateau"}])
+//       }
+//     ]
+//   }
+// }
+
+export {};
+

@@ -1,0 +1,24 @@
+//// [tests/cases/compiler/scope/failing/consumeInFunction.ts] ////
+
+=== consumeInFunction.ts ===
+// Test consume statements inside functions
+
+const config = { apiUrl: "https://api.com" };
+>config : Symbol(config, Decl(consumeInFunction.ts, 2, 5))
+>apiUrl : Symbol(apiUrl, Decl(consumeInFunction.ts, 2, 16))
+
+provide { config };
+>config : Symbol(config, Decl(consumeInFunction.ts, 3, 9))
+
+function test() {
+>test : Symbol(test, Decl(consumeInFunction.ts, 3, 19))
+
+    // This should error - consume inside function
+    consume { config };
+>config : Symbol(config, Decl(consumeInFunction.ts, 7, 13))
+
+    return config;
+>config : Symbol(config, Decl(consumeInFunction.ts, 7, 13))
+}
+
+export {};

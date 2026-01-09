@@ -1,0 +1,21 @@
+//// [tests/cases/compiler/scope/passing/moduleThis.ts] ////
+
+=== moduleThis.ts ===
+// Test top-level 'this' with scope syntax (should be undefined in module mode)
+
+scope test {
+    let value = 42;
+>value : Symbol(value, Decl(moduleThis.ts, 3, 7))
+}
+
+console.log(this); // In module mode: should be undefined
+>console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>console : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+
+console.log(typeof this); // Should be "undefined" in module mode
+>console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>console : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+
+export {};

@@ -1,0 +1,23 @@
+//// [tests/cases/compiler/scope/passing/scopeModuleVars.ts] ////
+
+=== scopeModuleVars.ts ===
+// Test global variable behavior with scope syntax (should be module-local)
+
+scope test {
+    let value = 42;
+>value : Symbol(value, Decl(scopeModuleVars.ts, 3, 7))
+}
+
+var globalVar = "I am a variable";
+>globalVar : Symbol(globalVar, Decl(scopeModuleVars.ts, 6, 3))
+
+declare var window: any;
+>window : Symbol(window, Decl(scopeModuleVars.ts, 7, 11))
+
+console.log(window.globalVar); // Should be undefined in module mode
+>console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>console : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>window : Symbol(window, Decl(scopeModuleVars.ts, 7, 11))
+
+export {};

@@ -1,0 +1,21 @@
+//// [tests/cases/compiler/scope/passing/scopeEmpty.ts] ////
+
+=== scopeEmpty.ts ===
+// Test Case 4: Empty scope declarations
+
+// Named empty scope
+scope app {
+>app : error
+}
+
+// Expected AST structure for named empty scope:
+// ScopeDeclaration {
+//   name: Identifier("app"),
+//   body: ScopeBlock {
+//     statements: [] // Empty array
+//   }
+// }
+
+export {};
+
+

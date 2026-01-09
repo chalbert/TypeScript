@@ -1,0 +1,18 @@
+//// [tests/cases/compiler/scope/passing/scopeScriptVars.ts] ////
+
+=== scopeScriptVars.ts ===
+// Test global variable behavior without scope syntax (should be global)
+
+var globalVar = "I am a variable";
+>globalVar : Symbol(globalVar, Decl(scopeScriptVars.ts, 2, 3))
+
+declare var window: any;
+>window : Symbol(window, Decl(scopeScriptVars.ts, 3, 11))
+
+console.log(window.globalVar); // Should exist on window in script mode
+>console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>console : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>window : Symbol(window, Decl(scopeScriptVars.ts, 3, 11))
+
+export {};

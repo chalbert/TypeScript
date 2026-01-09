@@ -1,0 +1,115 @@
+//// [tests/cases/compiler/scope/passing/scopedModuleProvideFrom.ts] ////
+
+=== providerModule.ts ===
+export const apiUrl = "https://api.example.com";
+>apiUrl : Symbol(apiUrl, Decl(providerModule.ts, 0, 12))
+
+export const timeout = 5000;
+>timeout : Symbol(timeout, Decl(providerModule.ts, 1, 12))
+
+export const debugMode = false;
+>debugMode : Symbol(debugMode, Decl(providerModule.ts, 2, 12))
+
+export const maxRetries = 3;
+>maxRetries : Symbol(maxRetries, Decl(providerModule.ts, 3, 12))
+
+=== serverModule.ts ===
+export const logLevel = "info";
+>logLevel : Symbol(logLevel, Decl(serverModule.ts, 0, 12))
+
+export const enableMetrics = true;
+>enableMetrics : Symbol(enableMetrics, Decl(serverModule.ts, 1, 12))
+
+export const serverPort = 8080;
+>serverPort : Symbol(serverPort, Decl(serverModule.ts, 2, 12))
+
+=== consumer.ts ===
+// First scope: Test specific named imports from different modules
+scope appConfig {
+    // Import specific values from provider module
+    provide { apiUrl, timeout, debugMode } from "./providerModule";
+>apiUrl : Symbol(apiUrl, Decl(consumer.ts, 3, 13))
+>timeout : Symbol(timeout, Decl(consumer.ts, 3, 21))
+>debugMode : Symbol(debugMode, Decl(consumer.ts, 3, 30))
+    
+    // Local provide for comparison  
+    const localValue = "app-local";
+>localValue : Symbol(localValue, Decl(consumer.ts, 6, 9))
+
+    provide { localValue };
+>localValue : Symbol(localValue, Decl(consumer.ts, 7, 13))
+}
+
+// Second scope: Test namespace import from different module
+scope serverConfig {
+    // Import entire module as namespace
+    provide * as serverModule from "./serverModule";
+    
+    // Import specific values from different module (different from first scope)
+    provide { maxRetries } from "./providerModule";
+>maxRetries : Symbol(maxRetries, Decl(consumer.ts, 16, 13))
+    
+    // Local provide
+    const environment = "development";
+>environment : Symbol(environment, Decl(consumer.ts, 19, 9))
+
+    provide { environment };
+>environment : Symbol(environment, Decl(consumer.ts, 20, 13))
+}
+
+// Test consuming the provided values from first scope (async)
+async function testFirstScope() {
+>testFirstScope : Symbol(testFirstScope, Decl(consumer.ts, 21, 1))
+
+    const url = await appConfig.consume("apiUrl");         // Should be string
+>url : Symbol(url, Decl(consumer.ts, 25, 9))
+>appConfig.consume : Symbol(consume)
+>appConfig : Symbol(appConfig, Decl(consumer.ts, 0, 0))
+>consume : Symbol(consume)
+
+    const timeoutVal = await appConfig.consume("timeout"); // Should be number  
+>timeoutVal : Symbol(timeoutVal, Decl(consumer.ts, 26, 9))
+>appConfig.consume : Symbol(consume)
+>appConfig : Symbol(appConfig, Decl(consumer.ts, 0, 0))
+>consume : Symbol(consume)
+
+    const debug = await appConfig.consume("debugMode");    // Should be boolean
+>debug : Symbol(debug, Decl(consumer.ts, 27, 9))
+>appConfig.consume : Symbol(consume)
+>appConfig : Symbol(appConfig, Decl(consumer.ts, 0, 0))
+>consume : Symbol(consume)
+
+    const appLocal = await appConfig.consume("localValue"); // Should be string
+>appLocal : Symbol(appLocal, Decl(consumer.ts, 28, 9))
+>appConfig.consume : Symbol(consume)
+>appConfig : Symbol(appConfig, Decl(consumer.ts, 0, 0))
+>consume : Symbol(consume)
+}
+
+// Test consuming the provided values from second scope (async)
+async function testSecondScope() {
+>testSecondScope : Symbol(testSecondScope, Decl(consumer.ts, 29, 1))
+
+    const server = await serverConfig.consume("serverModule"); // Should be the module namespace
+>server : Symbol(server, Decl(consumer.ts, 33, 9))
+>serverConfig.consume : Symbol(consume)
+>serverConfig : Symbol(serverConfig, Decl(consumer.ts, 8, 1))
+>consume : Symbol(consume)
+
+    const retries = await serverConfig.consume("maxRetries");  // Should be number
+>retries : Symbol(retries, Decl(consumer.ts, 34, 9))
+>serverConfig.consume : Symbol(consume)
+>serverConfig : Symbol(serverConfig, Decl(consumer.ts, 8, 1))
+>consume : Symbol(consume)
+
+    const env = await serverConfig.consume("environment");     // Should be string
+>env : Symbol(env, Decl(consumer.ts, 35, 9))
+>serverConfig.consume : Symbol(consume)
+>serverConfig : Symbol(serverConfig, Decl(consumer.ts, 8, 1))
+>consume : Symbol(consume)
+}
+
+export { appConfig, serverConfig };
+>appConfig : Symbol(appConfig, Decl(consumer.ts, 38, 8))
+>serverConfig : Symbol(serverConfig, Decl(consumer.ts, 38, 19))
+

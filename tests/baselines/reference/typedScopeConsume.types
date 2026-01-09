@@ -1,0 +1,91 @@
+//// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
+
+=== typedScopeConsume.ts ===
+interface UserData {
+    id: number;
+>id : number
+>   : ^^^^^^
+
+    name: string;
+>name : string
+>     : ^^^^^^
+
+    role: string;
+>role : string
+>     : ^^^^^^
+}
+
+interface Config {
+    environment: string;
+>environment : string
+>            : ^^^^^^
+
+    debug: boolean;
+>debug : boolean
+>      : ^^^^^^^
+}
+
+
+scope typedSource {
+>typedSource : error
+
+    const userData: UserData = { id: 1, name: "John", role: "admin" };
+>userData : UserData
+>         : ^^^^^^^^
+>{ id: 1, name: "John", role: "admin" } : { id: number; name: string; role: string; }
+>                                       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>id : number
+>   : ^^^^^^
+>1 : 1
+>  : ^
+>name : string
+>     : ^^^^^^
+>"John" : "John"
+>       : ^^^^^^
+>role : string
+>     : ^^^^^^
+>"admin" : "admin"
+>        : ^^^^^^^
+
+    const config: Config = { environment: "production", debug: false };
+>config : Config
+>       : ^^^^^^
+>{ environment: "production", debug: false } : { environment: string; debug: false; }
+>                                            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>environment : string
+>            : ^^^^^^
+>"production" : "production"
+>             : ^^^^^^^^^^^^
+>debug : false
+>      : ^^^^^
+>false : false
+>      : ^^^^^
+
+    const version = "1.0.0";
+>version : "1.0.0"
+>        : ^^^^^^^
+>"1.0.0" : "1.0.0"
+>        : ^^^^^^^
+    
+    provide { userData, config, version };
+>userData : UserData
+>         : ^^^^^^^^
+>config : Config
+>       : ^^^^^^
+>version : "1.0.0"
+>        : ^^^^^^^
+}
+
+scope typedConsumer {
+>typedConsumer : error
+
+    // This should have correct type inference
+    consume { userData, config } from typedSource;
+>userData : any
+>         : ^^^
+>config : any
+>       : ^^^
+>typedSource : error
+}
+
+export {};

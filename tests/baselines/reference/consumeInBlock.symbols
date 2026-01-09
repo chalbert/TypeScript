@@ -1,0 +1,18 @@
+//// [tests/cases/compiler/scope/failing/consumeInBlock.ts] ////
+
+=== consumeInBlock.ts ===
+// Test consume statements inside blocks
+
+const value = 10;
+>value : Symbol(value, Decl(consumeInBlock.ts, 2, 5), Decl(consumeInBlock.ts, 7, 13))
+
+provide { value };
+>value : Symbol(value, Decl(consumeInBlock.ts, 3, 9))
+
+{
+    // This should error - consume inside block
+    consume { value };
+>value : Symbol(value, Decl(consumeInBlock.ts, 2, 5), Decl(consumeInBlock.ts, 7, 13))
+}
+
+export {};

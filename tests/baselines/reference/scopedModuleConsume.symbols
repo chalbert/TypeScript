@@ -1,0 +1,42 @@
+//// [tests/cases/compiler/scope/passing/scopedModuleConsume.ts] ////
+
+=== scopedModuleConsume.ts ===
+// Test that scoped modules generate consume methods with proper types
+
+const config = { apiUrl: "https://api.com", timeout: 5000 };
+>config : Symbol(config, Decl(scopedModuleConsume.ts, 2, 5), Decl(scopedModuleConsume.ts, 8, 9))
+>apiUrl : Symbol(apiUrl, Decl(scopedModuleConsume.ts, 2, 16))
+>timeout : Symbol(timeout, Decl(scopedModuleConsume.ts, 2, 43))
+
+const settings = { theme: "dark", language: "en" };
+>settings : Symbol(settings, Decl(scopedModuleConsume.ts, 3, 5), Decl(scopedModuleConsume.ts, 8, 17))
+>theme : Symbol(theme, Decl(scopedModuleConsume.ts, 3, 18))
+>language : Symbol(language, Decl(scopedModuleConsume.ts, 3, 33))
+
+provide { config, settings };
+>config : Symbol(config, Decl(scopedModuleConsume.ts, 5, 9))
+>settings : Symbol(settings, Decl(scopedModuleConsume.ts, 5, 17))
+
+// Test consume statement with destructuring syntax - at module level
+consume { config, settings };
+>config : Symbol(config, Decl(scopedModuleConsume.ts, 2, 5), Decl(scopedModuleConsume.ts, 8, 9))
+>settings : Symbol(settings, Decl(scopedModuleConsume.ts, 3, 5), Decl(scopedModuleConsume.ts, 8, 17))
+
+export {};
+
+function useConfiguration() {
+>useConfiguration : Symbol(useConfiguration, Decl(scopedModuleConsume.ts, 10, 10))
+
+    // Now config and settings are available with proper types from module-level consume
+    const configValue = config;    // Should be { apiUrl: string; timeout: number; }
+>configValue : Symbol(configValue, Decl(scopedModuleConsume.ts, 14, 9))
+>config : Symbol(config, Decl(scopedModuleConsume.ts, 2, 5), Decl(scopedModuleConsume.ts, 8, 9))
+
+    const settingsValue = settings; // Should be { theme: string; language: string; }
+>settingsValue : Symbol(settingsValue, Decl(scopedModuleConsume.ts, 15, 9))
+>settings : Symbol(settings, Decl(scopedModuleConsume.ts, 3, 5), Decl(scopedModuleConsume.ts, 8, 17))
+    
+    return { configValue, settingsValue };
+>configValue : Symbol(configValue, Decl(scopedModuleConsume.ts, 17, 12))
+>settingsValue : Symbol(settingsValue, Decl(scopedModuleConsume.ts, 17, 25))
+}

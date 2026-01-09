@@ -1,0 +1,17 @@
+//// [tests/cases/compiler/scope/passing/scopeModuleBehavior.ts] ////
+
+=== scopeModuleBehavior.ts ===
+// Test to demonstrate scope syntax making file a module
+
+scope test {
+    let value = 42;
+>value : Symbol(value, Decl(scopeModuleBehavior.ts, 3, 7))
+}
+
+// This should be in module context now
+console.log("Module test");
+>console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>console : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+
+export {};

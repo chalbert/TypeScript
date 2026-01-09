@@ -1,0 +1,36 @@
+//// [tests/cases/compiler/scope/passing/scopeWithUsage.ts] ////
+
+=== scopeWithUsage.ts ===
+// Test Case: Scope declarations with usage to test types
+
+// Named scope with usage
+scope app {
+>app : error
+}
+
+// Use the scope variable (async)
+async function testScope() {
+>testScope : () => Promise<void>
+>          : ^^^^^^^^^^^^^^^^^^^
+
+    await app.consume("test");
+>await app.consume("test") : never
+>                          : ^^^^^
+>app.consume("test") : never
+>                    : ^^^^^
+>app.consume : (key: string) => never
+>            : ^^^^^^^^^^^^^^^^^^^^^^
+>app : { name: string; consume(key: string): never; }
+>    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: string) => never
+>        : ^^^^^^^^^^^^^^^^^^^^^^
+>"test" : "test"
+>       : ^^^^^^
+}
+const scopeType = app;
+>scopeType : { name: string; consume(key: string): never; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>app : { name: string; consume(key: string): never; }
+>    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+export {};

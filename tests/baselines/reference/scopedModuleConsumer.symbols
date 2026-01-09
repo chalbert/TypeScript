@@ -1,0 +1,23 @@
+//// [tests/cases/compiler/scope/passing/scopedModuleConsumer.ts] ////
+
+=== scopedModuleConsumer.ts ===
+// Test scoped module that consumes values from another scoped module
+
+// This would come from importing the scoped module provider
+// For the test, we'll simulate the consumption of the scoped module values
+
+// In a real implementation, this would consume from an imported scoped module
+consume { config, settings };
+>config : Symbol(config, Decl(scopedModuleConsumer.ts, 6, 9))
+>settings : Symbol(settings, Decl(scopedModuleConsumer.ts, 6, 17))
+
+// Now config and settings should be available with their types
+const configValue = config;    // Should be { apiUrl: string; timeout: number; }
+>configValue : Symbol(configValue, Decl(scopedModuleConsumer.ts, 9, 5))
+>config : Symbol(config, Decl(scopedModuleConsumer.ts, 6, 9))
+
+const settingsValue = settings; // Should be { theme: string; language: string; }
+>settingsValue : Symbol(settingsValue, Decl(scopedModuleConsumer.ts, 10, 5))
+>settings : Symbol(settings, Decl(scopedModuleConsumer.ts, 6, 17))
+
+export {};

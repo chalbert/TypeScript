@@ -1,0 +1,18 @@
+//// [tests/cases/compiler/scope/passing/consumeNoConflictWithImports.ts] ////
+
+=== consumeNoConflictWithImports.ts ===
+// Test that consume doesn't conflict with imports (should be allowed)
+
+import fs from 'fs';
+>fs : Symbol(fs, Decl(consumeNoConflictWithImports.ts, 2, 6))
+
+consume { fs }; // Should be allowed - consume can reference imported names
+>fs : Symbol(fs, Decl(consumeNoConflictWithImports.ts, 3, 9))
+
+consume { config };
+>config : Symbol(config, Decl(consumeNoConflictWithImports.ts, 5, 9))
+
+import { config } from 'some-module'; // Should be allowed - import and consume of same name
+>config : Symbol(config, Decl(consumeNoConflictWithImports.ts, 6, 8))
+
+export {};

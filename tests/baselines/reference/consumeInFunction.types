@@ -1,0 +1,34 @@
+//// [tests/cases/compiler/scope/failing/consumeInFunction.ts] ////
+
+=== consumeInFunction.ts ===
+// Test consume statements inside functions
+
+const config = { apiUrl: "https://api.com" };
+>config : { apiUrl: string; }
+>       : ^^^^^^^^^^^^^^^^^^^
+>{ apiUrl: "https://api.com" } : { apiUrl: string; }
+>                              : ^^^^^^^^^^^^^^^^^^^
+>apiUrl : string
+>       : ^^^^^^
+>"https://api.com" : "https://api.com"
+>                  : ^^^^^^^^^^^^^^^^^
+
+provide { config };
+>config : { apiUrl: string; }
+>       : ^^^^^^^^^^^^^^^^^^^
+
+function test() {
+>test : () => any
+>     : ^^^^^^^^^
+
+    // This should error - consume inside function
+    consume { config };
+>config : any
+>       : ^^^
+
+    return config;
+>config : any
+>       : ^^^
+}
+
+export {};

@@ -11,6 +11,7 @@ import {
     AmpersandAmpersandEqualsToken,
     AnyImportOrBareOrAccessedRequire,
     AnyImportOrReExport,
+    AnyProvideOrProvide,
     type AnyImportOrRequireStatement,
     AnyImportSyntax,
     AnyValidImportOrReExport,
@@ -4285,14 +4286,22 @@ export function canHaveModuleSpecifier(node: Node | undefined): node is CanHaveM
         case SyntaxKind.VariableDeclaration:
         case SyntaxKind.BindingElement:
         case SyntaxKind.ImportDeclaration:
+        case SyntaxKind.ConsumeDeclaration:
         case SyntaxKind.ExportDeclaration:
+        case SyntaxKind.ProvideDeclaration:
         case SyntaxKind.ImportEqualsDeclaration:
         case SyntaxKind.ImportClause:
+        case SyntaxKind.ConsumeClause:
         case SyntaxKind.NamespaceExport:
+        case SyntaxKind.NamespaceProvide:
         case SyntaxKind.NamespaceImport:
+        case SyntaxKind.NamespaceConsume:
         case SyntaxKind.ExportSpecifier:
+        case SyntaxKind.ProvideSpecifier:
         case SyntaxKind.ImportSpecifier:
+        case SyntaxKind.ConsumeSpecifier:
         case SyntaxKind.ImportType:
+        case SyntaxKind.ConsumeType:
             return true;
     }
     return false;
@@ -4305,20 +4314,28 @@ export function tryGetModuleSpecifierFromDeclaration(node: CanHaveModuleSpecifie
         case SyntaxKind.BindingElement:
             return findAncestor(node.initializer, (node): node is RequireOrImportCall => isRequireCall(node, /*requireStringLiteralLikeArgument*/ true))?.arguments[0];
         case SyntaxKind.ImportDeclaration:
+        case SyntaxKind.ConsumeDeclaration:
         case SyntaxKind.ExportDeclaration:
+        case SyntaxKind.ProvideDeclaration:
         case SyntaxKind.JSDocImportTag:
             return tryCast(node.moduleSpecifier, isStringLiteralLike);
         case SyntaxKind.ImportEqualsDeclaration:
             return tryCast(tryCast(node.moduleReference, isExternalModuleReference)?.expression, isStringLiteralLike);
         case SyntaxKind.ImportClause:
         case SyntaxKind.NamespaceExport:
+        case SyntaxKind.ConsumeClause:
+        case SyntaxKind.NamespaceProvide:
             return tryCast(node.parent.moduleSpecifier, isStringLiteralLike);
         case SyntaxKind.NamespaceImport:
+        case SyntaxKind.NamespaceConsume:
         case SyntaxKind.ExportSpecifier:
+        case SyntaxKind.ProvideSpecifier:
             return tryCast(node.parent.parent.moduleSpecifier, isStringLiteralLike);
         case SyntaxKind.ImportSpecifier:
+        case SyntaxKind.ConsumeSpecifier:
             return tryCast(node.parent.parent.parent.moduleSpecifier, isStringLiteralLike);
         case SyntaxKind.ImportType:
+        // case SyntaxKind.ConsumeType:
             return isLiteralImportTypeNode(node) ? node.argument.literal : undefined;
         default:
             Debug.assertNever(node);
@@ -4357,10 +4374,12 @@ export function shouldRewriteModuleSpecifier(specifier: string, compilerOptions:
 }
 
 /** @internal */
-export function getExternalModuleName(node: AnyImportOrReExport | ImportTypeNode | ImportCall | ModuleDeclaration | JSDocImportTag): Expression | undefined {
+export function getExternalModuleName(node: AnyImportOrReExport | AnyProvideOrProvide | ImportTypeNode | ImportCall | ModuleDeclaration | JSDocImportTag): Expression | undefined {
     switch (node.kind) {
         case SyntaxKind.ImportDeclaration:
         case SyntaxKind.ExportDeclaration:
+        case SyntaxKind.ConsumeDeclaration:
+        case SyntaxKind.ProvideDeclaration:
         case SyntaxKind.JSDocImportTag:
             return node.moduleSpecifier;
         case SyntaxKind.ImportEqualsDeclaration:

@@ -1,0 +1,77 @@
+consumer.ts(4,49): error TS2307: Cannot find module './providerModule' or its corresponding type declarations.
+consumer.ts(14,36): error TS2307: Cannot find module './serverModule' or its corresponding type declarations.
+consumer.ts(17,33): error TS2307: Cannot find module './providerModule' or its corresponding type declarations.
+consumer.ts(26,41): error TS2345: Argument of type '"apiUrl"' is not assignable to parameter of type '"localValue"'.
+consumer.ts(27,48): error TS2345: Argument of type '"timeout"' is not assignable to parameter of type '"localValue"'.
+consumer.ts(28,43): error TS2345: Argument of type '"debugMode"' is not assignable to parameter of type '"localValue"'.
+consumer.ts(34,47): error TS2345: Argument of type '"serverModule"' is not assignable to parameter of type '"environment"'.
+consumer.ts(35,48): error TS2345: Argument of type '"maxRetries"' is not assignable to parameter of type '"environment"'.
+
+
+==== providerModule.ts (0 errors) ====
+    export const apiUrl = "https://api.example.com";
+    export const timeout = 5000;
+    export const debugMode = false;
+    export const maxRetries = 3;
+    
+==== serverModule.ts (0 errors) ====
+    export const logLevel = "info";
+    export const enableMetrics = true;
+    export const serverPort = 8080;
+    
+==== consumer.ts (8 errors) ====
+    // First scope: Test specific named imports from different modules
+    scope appConfig {
+        // Import specific values from provider module
+        provide { apiUrl, timeout, debugMode } from "./providerModule";
+                                                    ~~~~~~~~~~~~~~~~~~
+!!! error TS2307: Cannot find module './providerModule' or its corresponding type declarations.
+        
+        // Local provide for comparison  
+        const localValue = "app-local";
+        provide { localValue };
+    }
+    
+    // Second scope: Test namespace import from different module
+    scope serverConfig {
+        // Import entire module as namespace
+        provide * as serverModule from "./serverModule";
+                                       ~~~~~~~~~~~~~~~~
+!!! error TS2307: Cannot find module './serverModule' or its corresponding type declarations.
+        
+        // Import specific values from different module (different from first scope)
+        provide { maxRetries } from "./providerModule";
+                                    ~~~~~~~~~~~~~~~~~~
+!!! error TS2307: Cannot find module './providerModule' or its corresponding type declarations.
+        
+        // Local provide
+        const environment = "development";
+        provide { environment };
+    }
+    
+    // Test consuming the provided values from first scope (async)
+    async function testFirstScope() {
+        const url = await appConfig.consume("apiUrl");         // Should be string
+                                            ~~~~~~~~
+!!! error TS2345: Argument of type '"apiUrl"' is not assignable to parameter of type '"localValue"'.
+        const timeoutVal = await appConfig.consume("timeout"); // Should be number  
+                                                   ~~~~~~~~~
+!!! error TS2345: Argument of type '"timeout"' is not assignable to parameter of type '"localValue"'.
+        const debug = await appConfig.consume("debugMode");    // Should be boolean
+                                              ~~~~~~~~~~~
+!!! error TS2345: Argument of type '"debugMode"' is not assignable to parameter of type '"localValue"'.
+        const appLocal = await appConfig.consume("localValue"); // Should be string
+    }
+    
+    // Test consuming the provided values from second scope (async)
+    async function testSecondScope() {
+        const server = await serverConfig.consume("serverModule"); // Should be the module namespace
+                                                  ~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type '"serverModule"' is not assignable to parameter of type '"environment"'.
+        const retries = await serverConfig.consume("maxRetries");  // Should be number
+                                                   ~~~~~~~~~~~~
+!!! error TS2345: Argument of type '"maxRetries"' is not assignable to parameter of type '"environment"'.
+        const env = await serverConfig.consume("environment");     // Should be string
+    }
+    
+    export { appConfig, serverConfig };

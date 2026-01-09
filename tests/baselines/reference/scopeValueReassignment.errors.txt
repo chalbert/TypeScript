@@ -1,0 +1,51 @@
+scopeValueReassignment.ts(15,16): error TS2365: Operator '+' cannot be applied to types '{ name: string; consume(key: string): never; }' and 'number'.
+scopeValueReassignment.ts(34,9): error TS2451: Cannot redeclare block-scoped variable 'name'.
+scopeValueReassignment.ts(37,9): error TS2451: Cannot redeclare block-scoped variable 'name'.
+
+
+==== scopeValueReassignment.ts (3 errors) ====
+    // Test scope value reassignment - should error since scopes are compile-time constructs
+    
+    // Case 1: Basic scope value assignment
+    scope app {
+        let x = 42;
+    }
+    
+    const foo = app;
+    
+    // Case 2: Using scope as a value in expression
+    scope data {
+        let y = 24;
+    }
+    
+    const result = data + 1;
+                   ~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types '{ name: string; consume(key: string): never; }' and 'number'.
+    
+    // Case 3: Passing scope as function argument
+    scope config {
+        let setting = "test";
+    }
+    
+    function process(obj: any) {
+        return obj;
+    }
+    
+    const processed = process(config);
+    
+    // Case 4: Destructuring attempt on scope
+    scope user {
+        let name = "Alice";
+        let age = 25;
+    }
+    
+    const { name } = user;
+            ~~~~
+!!! error TS2451: Cannot redeclare block-scoped variable 'name'.
+    
+    function allo() {}
+    const { name } = allo;
+            ~~~~
+!!! error TS2451: Cannot redeclare block-scoped variable 'name'.
+    
+    export {};  

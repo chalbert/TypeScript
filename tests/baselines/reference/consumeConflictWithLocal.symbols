@@ -1,0 +1,54 @@
+//// [tests/cases/compiler/scope/failing/consumeConflictWithLocal.ts] ////
+
+=== consumeConflictWithLocal.ts ===
+// Test consume declaration conflicts with local declarations
+
+// These should error - consume conflicts with local declaration  
+consume { config };
+>config : Symbol(config, Decl(consumeConflictWithLocal.ts, 3, 9), Decl(consumeConflictWithLocal.ts, 21, 5))
+
+consume { helper };
+>helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 21, 29), Decl(consumeConflictWithLocal.ts, 4, 9))
+
+consume { value };
+>value : Symbol(value, Decl(consumeConflictWithLocal.ts, 5, 9))
+
+// This should work - second consume of same identifier is allowed (no local conflict)
+consume { validValue };
+>validValue : Symbol(validValue, Decl(consumeConflictWithLocal.ts, 8, 9))
+
+// Provide values from a scope after consuming to test runtime behavior
+scope valueProvider {
+    const externalConfig = "external";  
+>externalConfig : Symbol(externalConfig, Decl(consumeConflictWithLocal.ts, 12, 9))
+
+    const externalHelper = () => 99;
+>externalHelper : Symbol(externalHelper, Decl(consumeConflictWithLocal.ts, 13, 9))
+
+    const externalValue = 42;
+>externalValue : Symbol(externalValue, Decl(consumeConflictWithLocal.ts, 14, 9))
+
+    const validValue = 100;
+>validValue : Symbol(validValue, Decl(consumeConflictWithLocal.ts, 15, 9))
+
+    provide { externalConfig as config, externalHelper as helper, externalValue as value, validValue };
+>externalConfig : Symbol(externalConfig, Decl(consumeConflictWithLocal.ts, 12, 9))
+>config : Symbol(config, Decl(consumeConflictWithLocal.ts, 17, 13))
+>externalHelper : Symbol(externalHelper, Decl(consumeConflictWithLocal.ts, 13, 9))
+>helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 17, 39))
+>externalValue : Symbol(externalValue, Decl(consumeConflictWithLocal.ts, 14, 9))
+>value : Symbol(value, Decl(consumeConflictWithLocal.ts, 17, 65))
+>validValue : Symbol(validValue, Decl(consumeConflictWithLocal.ts, 17, 89))
+}
+
+// Local declarations that create conflicts
+const config = "local value";
+>config : Symbol(config, Decl(consumeConflictWithLocal.ts, 3, 9), Decl(consumeConflictWithLocal.ts, 21, 5))
+
+function helper() {
+>helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 21, 29), Decl(consumeConflictWithLocal.ts, 4, 9))
+
+    return 42;
+}
+
+export {};

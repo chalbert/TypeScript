@@ -1,0 +1,43 @@
+//// [tests/cases/compiler/scope/passing/mixedStatements.ts] ////
+
+=== mixedStatements.ts ===
+// Test that both provide and regular statements work together in scope blocks
+
+scope mixed {
+>mixed : error
+
+    const apiEndpoint = "api-endpoint";
+>apiEndpoint : "api-endpoint"
+>            : ^^^^^^^^^^^^^^
+>"api-endpoint" : "api-endpoint"
+>               : ^^^^^^^^^^^^^^
+
+    provide { apiEndpoint };
+>apiEndpoint : "api-endpoint"
+>            : ^^^^^^^^^^^^^^
+
+    let config = "localhost:3000";
+>config : string
+>       : ^^^^^^
+>"localhost:3000" : "localhost:3000"
+>                 : ^^^^^^^^^^^^^^^^
+
+    provide { config };
+>config : string
+>       : ^^^^^^
+
+    const port = 8080;
+>port : 8080
+>     : ^^^^
+>8080 : 8080
+>     : ^^^^
+}
+
+// This should work fine - no parsing errors
+const test = mixed;
+>test : { name: string; consume(key: "apiEndpoint"): "api-endpoint"; consume(key: "config"): "localhost:3000"; }
+>     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>mixed : { name: string; consume(key: "apiEndpoint"): "api-endpoint"; consume(key: "config"): "localhost:3000"; }
+>      : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+export {};

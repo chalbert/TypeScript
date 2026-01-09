@@ -1,0 +1,52 @@
+//// [tests/cases/compiler/scope/passing/scopeCompileTimeKeyValidation.ts] ////
+
+=== scopeCompileTimeKeyValidation.ts ===
+// Test that unknown keys are rejected at compile time
+
+scope testScope {
+    const message = "Hello";
+>message : Symbol(message, Decl(scopeCompileTimeKeyValidation.ts, 3, 9))
+
+    const count = 42;
+>count : Symbol(count, Decl(scopeCompileTimeKeyValidation.ts, 4, 9))
+    
+    provide { message, count };
+>message : Symbol(message, Decl(scopeCompileTimeKeyValidation.ts, 6, 13))
+>count : Symbol(count, Decl(scopeCompileTimeKeyValidation.ts, 6, 22))
+}
+
+// Valid usage should work (async)
+async function testValidKeys() {
+>testValidKeys : Symbol(testValidKeys, Decl(scopeCompileTimeKeyValidation.ts, 7, 1))
+
+    const validMessage = await testScope.consume('message');
+>validMessage : Symbol(validMessage, Decl(scopeCompileTimeKeyValidation.ts, 11, 9))
+>testScope.consume : Symbol(consume)
+>testScope : Symbol(testScope, Decl(scopeCompileTimeKeyValidation.ts, 0, 0))
+>consume : Symbol(consume)
+
+    const validCount = await testScope.consume('count');
+>validCount : Symbol(validCount, Decl(scopeCompileTimeKeyValidation.ts, 12, 9))
+>testScope.consume : Symbol(consume)
+>testScope : Symbol(testScope, Decl(scopeCompileTimeKeyValidation.ts, 0, 0))
+>consume : Symbol(consume)
+}
+
+// Invalid usage should cause compile errors
+async function testInvalidKeys() {
+>testInvalidKeys : Symbol(testInvalidKeys, Decl(scopeCompileTimeKeyValidation.ts, 13, 1))
+
+    const invalidKey1 = await testScope.consume('unknown'); // error: Argument of type '"unknown"' is not assignable
+>invalidKey1 : Symbol(invalidKey1, Decl(scopeCompileTimeKeyValidation.ts, 17, 9))
+>testScope.consume : Symbol(consume)
+>testScope : Symbol(testScope, Decl(scopeCompileTimeKeyValidation.ts, 0, 0))
+>consume : Symbol(consume)
+
+    const invalidKey2 = await testScope.consume('missing'); // error: Argument of type '"missing"' is not assignable
+>invalidKey2 : Symbol(invalidKey2, Decl(scopeCompileTimeKeyValidation.ts, 18, 9))
+>testScope.consume : Symbol(consume)
+>testScope : Symbol(testScope, Decl(scopeCompileTimeKeyValidation.ts, 0, 0))
+>consume : Symbol(consume)
+}
+
+export {};

@@ -1,0 +1,63 @@
+//// [tests/cases/compiler/scope/passing/scopeInvalidSyntax.ts] ////
+
+=== scopeInvalidSyntax.ts ===
+// Test invalid scope syntax cases
+
+// Case 1: Missing name (anonymous scope) - should error
+scope {
+> : any
+> : ^^^
+
+    let x = 42;
+>x : number
+>  : ^^^^^^
+>42 : 42
+>   : ^^
+}
+
+// Case 2: Malformed curly brackets - missing opening brace
+scope app
+>app : any
+>    : ^^^
+
+    let y = 24;
+>y : number
+>  : ^^^^^^
+>24 : 24
+>   : ^^
+}
+
+// Case 3: Malformed curly brackets - missing closing brace
+scope data {
+>data : any
+>     : ^^^
+
+    let z = 13;
+>z : number
+>  : ^^^^^^
+>13 : 13
+>   : ^^
+
+// Case 4: Empty scope name
+scope {
+> : any
+> : ^^^
+}
+
+export {};
+
+// Case 5: Invalid characters in scope name
+scope 123invalid {
+>scope : any
+>      : ^^^
+>123 : 123
+>    : ^^^
+>invalid : any
+>        : ^^^
+
+    let w = 1;
+>w : number
+>  : ^^^^^^
+>1 : 1
+>  : ^
+}

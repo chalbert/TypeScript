@@ -1,0 +1,17 @@
+//// [tests/cases/compiler/scope/passing/consumeAfterVariables.ts] ////
+
+=== consumeAfterVariables.ts ===
+// Test invalid consume positioning - after non-provide/consume statements
+
+scope invalidConsumeOrder {
+    // This should error - consume after variable declaration
+    const temp = 42;
+>temp : Symbol(temp, Decl(consumeAfterVariables.ts, 4, 9))
+
+    consume { value };  // Error: TS1551
+    
+    provide { temp };
+>temp : Symbol(temp, Decl(consumeAfterVariables.ts, 7, 13))
+}
+
+export {};

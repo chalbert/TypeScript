@@ -1,0 +1,25 @@
+//// [tests/cases/compiler/scope/failing/consumeNotAtScopeTop.ts] ////
+
+=== consumeNotAtScopeTop.ts ===
+// Test consume statements not at top of scope declaration
+
+scope myScope {
+>myScope : error
+
+    const value = 42;
+>value : 42
+>      : ^^
+>42 : 42
+>   : ^^
+
+    provide { value };
+>value : 42
+>      : ^^
+    
+    // This should error - consume not at top of scope
+    consume { value };
+>value : any
+>      : ^^^
+}
+
+export {};

@@ -1,0 +1,12 @@
+scopeMalformedBraces.ts(6,11): error TS1005: '}' expected.
+
+
+==== scopeMalformedBraces.ts (1 errors) ====
+    // Test case: scope with malformed curly braces
+    scope app {
+        let x = 42;
+    // Missing closing brace
+    
+    export {};
+              
+!!! error TS1005: '}' expected.

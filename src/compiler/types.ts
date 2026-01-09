@@ -223,6 +223,9 @@ export const enum SyntaxKind {
     BigIntKeyword,
     OverrideKeyword,
     OfKeyword,
+    ScopeKeyword,
+    ProvideKeyword,
+    ConsumeKeyword,
     DeferKeyword, // LastKeyword and LastToken and LastContextualKeyword
 
     // Parse tree nodes
@@ -271,6 +274,7 @@ export const enum SyntaxKind {
     TemplateLiteralType,
     TemplateLiteralTypeSpan,
     ImportType,
+    ConsumeType,
     // Binding patterns
     ObjectBindingPattern,
     ArrayBindingPattern,
@@ -330,6 +334,15 @@ export const enum SyntaxKind {
     ThrowStatement,
     TryStatement,
     DebuggerStatement,
+    ScopeDeclaration,
+    ScopeBlock,
+    ProvideDeclaration,
+    ConsumeDeclaration,
+    ConsumeSpecifier,
+    ConsumeClause,
+    NamedConsumes,
+    ProvideSpecifier,
+    NamedProvides,
     VariableDeclaration,
     VariableDeclarationList,
     FunctionDeclaration,
@@ -341,6 +354,7 @@ export const enum SyntaxKind {
     ModuleBlock,
     CaseBlock,
     NamespaceExportDeclaration,
+    NamespaceProvideDeclaration,
     ImportEqualsDeclaration,
     ImportDeclaration,
     ImportClause,
@@ -351,6 +365,8 @@ export const enum SyntaxKind {
     ExportDeclaration,
     NamedExports,
     NamespaceExport,
+    NamespaceProvide,
+    NamespaceConsume,
     ExportSpecifier,
     MissingDeclaration,
 
@@ -636,6 +652,8 @@ export type KeywordSyntaxKind =
     | SyntaxKind.PackageKeyword
     | SyntaxKind.PrivateKeyword
     | SyntaxKind.ProtectedKeyword
+    | SyntaxKind.ProvideKeyword
+    | SyntaxKind.ConsumeKeyword
     | SyntaxKind.PublicKeyword
     | SyntaxKind.ReadonlyKeyword
     | SyntaxKind.OutKeyword
@@ -643,6 +661,7 @@ export type KeywordSyntaxKind =
     | SyntaxKind.RequireKeyword
     | SyntaxKind.ReturnKeyword
     | SyntaxKind.SatisfiesKeyword
+    | SyntaxKind.ScopeKeyword
     | SyntaxKind.SetKeyword
     | SyntaxKind.StaticKeyword
     | SyntaxKind.StringKeyword
@@ -1159,6 +1178,7 @@ export type HasChildren =
     | ModuleBlock
     | CaseBlock
     | NamespaceExportDeclaration
+    | NamespaceProvideDeclaration
     | ImportEqualsDeclaration
     | ImportDeclaration
     | AssertClause
@@ -1174,6 +1194,13 @@ export type HasChildren =
     | ExportDeclaration
     | NamedExports
     | ExportSpecifier
+    | ProvideDeclaration
+    | ConsumeDeclaration
+    | ConsumeSpecifier
+    | ConsumeClause
+    | NamedConsumes
+    | ProvideSpecifier
+    | NamedProvides
     | ExternalModuleReference
     | JsxElement
     | JsxSelfClosingElement
@@ -1193,6 +1220,8 @@ export type HasChildren =
     | ShorthandPropertyAssignment
     | SpreadAssignment
     | EnumMember
+    | ScopeDeclaration
+    | ScopeBlock
     | SourceFile
     | PartiallyEmittedExpression
     | CommaListExpression;
@@ -1250,6 +1279,7 @@ export type HasJSDoc =
     | PropertyDeclaration
     | PropertySignature
     | ReturnStatement
+    | ScopeDeclaration
     | SemicolonClassElement
     | ShorthandPropertyAssignment
     | SpreadAssignment
@@ -3355,6 +3385,66 @@ export interface DebuggerStatement extends Statement, FlowContainer {
     readonly kind: SyntaxKind.DebuggerStatement;
 }
 
+export interface ScopeDeclaration extends DeclarationStatement, JSDocContainer, LocalsContainer {
+    readonly kind: SyntaxKind.ScopeDeclaration;
+    readonly modifiers?: NodeArray<ModifierLike>;
+    readonly name: Identifier;
+    readonly body: ScopeBlock;
+}
+
+export interface ScopeBlock extends Node {
+    readonly kind: SyntaxKind.ScopeBlock;
+    readonly statements: NodeArray<Statement>;
+}
+
+export interface ProvideDeclaration extends DeclarationStatement {
+    readonly kind: SyntaxKind.ProvideDeclaration;
+    readonly parent: SourceFile | ModuleBlock | ScopeBlock;
+    readonly provideClause?: NamedProvideBindings;
+    readonly moduleSpecifier?: Expression;
+}
+
+export interface ConsumeDeclaration extends Statement {
+    readonly kind: SyntaxKind.ConsumeDeclaration;
+    readonly parent: SourceFile | ModuleBlock | ScopeBlock;
+    readonly consumeClause?: ConsumeClause;
+    /** If this is not a StringLiteral it will be a grammar error. */
+    readonly moduleSpecifier: Expression;
+}
+
+export interface ConsumeSpecifier extends NamedDeclaration {
+    readonly kind: SyntaxKind.ConsumeSpecifier;
+    readonly parent: NamedConsumes;
+    readonly propertyName?: ModuleProvideName; // Name preceding "as" keyword (or undefined when "as" is absent)
+    readonly name: Identifier; // Declared name
+}
+
+export interface NamedConsumes extends Node {
+    readonly kind: SyntaxKind.NamedConsumes;
+    readonly parent: ConsumeClause;
+    readonly elements: NodeArray<ConsumeSpecifier>;
+}
+
+export interface NamedProvides extends Node {
+    readonly kind: SyntaxKind.NamedProvides;
+    readonly parent: ProvideDeclaration;
+    readonly elements: NodeArray<ProvideSpecifier>;
+}
+
+export interface ProvideSpecifier extends NamedDeclaration {
+    readonly kind: SyntaxKind.ProvideSpecifier;
+    readonly parent: NamedProvides;
+    readonly propertyName?: ModuleProvideName; // Name preceding "as" keyword (or undefined when "as" is absent)
+    readonly name: Identifier | StringLiteral; // Declared name
+}
+
+export interface ConsumeClause extends NamedDeclaration {
+    readonly kind: SyntaxKind.ConsumeClause;
+    readonly parent: ConsumeDeclaration;
+    readonly name: Identifier | undefined;
+    readonly namedBindings?: NamedConsumeBindings;
+}
+
 export interface MissingDeclaration extends DeclarationStatement, PrimaryExpression {
     readonly kind: SyntaxKind.MissingDeclaration;
     readonly name?: Identifier;
@@ -3710,6 +3800,14 @@ export type NamedExportBindings =
     | NamespaceExport
     | NamedExports;
 
+export type NamedConsumeBindings =
+    | NamespaceConsume
+    | NamedConsumes;
+
+export type NamedProvideBindings =
+    | NamespaceProvide
+    | NamedProvides;
+
 // In case of:
 // import d from "mod" => name = d, namedBinding = undefined
 // import * as ns from "mod" => name = undefined, namedBinding: NamespaceImport = { name: ns }
@@ -3766,8 +3864,27 @@ export interface NamespaceExport extends NamedDeclaration {
     readonly name: ModuleExportName;
 }
 
+export interface NamespaceConsume extends NamedDeclaration {
+    readonly kind: SyntaxKind.NamespaceConsume;
+    readonly parent: ConsumeClause;
+    readonly name: Identifier;
+}
+export interface NamespaceProvide extends NamedDeclaration {
+    readonly kind: SyntaxKind.NamespaceProvide;
+    readonly parent: ProvideDeclaration;
+    readonly name: ModuleProvideName;
+}
+
 export interface NamespaceExportDeclaration extends DeclarationStatement, JSDocContainer {
     readonly kind: SyntaxKind.NamespaceExportDeclaration;
+    readonly name: Identifier;
+
+    // The following properties are used only to report grammar errors (see `isGrammarError` in utilities.ts)
+    /** @internal */ readonly modifiers?: NodeArray<ModifierLike> | undefined;
+}
+
+export interface NamespaceProvideDeclaration extends DeclarationStatement, JSDocContainer {
+    readonly kind: SyntaxKind.NamespaceProvideDeclaration;
     readonly name: Identifier;
 
     // The following properties are used only to report grammar errors (see `isGrammarError` in utilities.ts)
@@ -3818,6 +3935,7 @@ export interface ExportSpecifier extends NamedDeclaration, JSDocContainer {
 }
 
 export type ModuleExportName = Identifier | StringLiteral;
+export type ModuleProvideName = Identifier | StringLiteral;
 
 export type ImportOrExportSpecifier =
     | ImportSpecifier
@@ -5742,10 +5860,15 @@ export type AliasDeclarationNode =
         | AccessExpression
     >
     | ImportClause
+    | ConsumeClause
     | NamespaceImport
+    | NamespaceConsume
     | ImportSpecifier
+    | ConsumeSpecifier
     | ExportSpecifier
+    | ProvideSpecifier
     | NamespaceExport
+    | NamespaceProvide
     | BindingElementOfBareOrAccessedRequire;
 
 /** @internal */
@@ -5756,6 +5879,9 @@ export type AnyImportOrRequireStatement = AnyImportSyntax | RequireVariableState
 
 /** @internal */
 export type AnyImportOrReExport = AnyImportSyntax | ExportDeclaration;
+
+/** @internal */
+export type AnyProvideOrProvide = ConsumeDeclaration | ProvideDeclaration;
 
 /** @internal */
 export interface ValidImportTypeNode extends ImportTypeNode {
@@ -5788,7 +5914,7 @@ export interface RequireVariableDeclarationList extends VariableDeclarationList 
 }
 
 /** @internal */
-export type CanHaveModuleSpecifier = AnyImportOrBareOrAccessedRequire | AliasDeclarationNode | ExportDeclaration | ImportTypeNode;
+export type CanHaveModuleSpecifier = AnyImportOrBareOrAccessedRequire | AliasDeclarationNode | ExportDeclaration | ImportTypeNode | ConsumeDeclaration | ProvideDeclaration;
 
 /** @internal */
 export type LateVisibilityPaintedStatement =
@@ -9062,6 +9188,24 @@ export interface NodeFactory {
     updateTypeAliasDeclaration(node: TypeAliasDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier, typeParameters: readonly TypeParameterDeclaration[] | undefined, type: TypeNode): TypeAliasDeclaration;
     createEnumDeclaration(modifiers: readonly ModifierLike[] | undefined, name: string | Identifier, members: readonly EnumMember[]): EnumDeclaration;
     updateEnumDeclaration(node: EnumDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier, members: readonly EnumMember[]): EnumDeclaration;
+    createScopeDeclaration(modifiers: readonly ModifierLike[] | undefined, name: string | Identifier | undefined, body: ScopeBlock): ScopeDeclaration;
+    updateScopeDeclaration(node: ScopeDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier | undefined, body: ScopeBlock): ScopeDeclaration;
+    createScopeBlock(statements: readonly Statement[]): ScopeBlock;
+    updateScopeBlock(node: ScopeBlock, statements: readonly ProvideDeclaration[]): ScopeBlock;
+    createProvideDeclaration(exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined): ProvideDeclaration;
+    updateProvideDeclaration(node: ProvideDeclaration, exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined): ProvideDeclaration;
+    createConsumeDeclaration(consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined): ConsumeDeclaration;
+    updateConsumeDeclaration(node: ConsumeDeclaration, consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression     | undefined): ConsumeDeclaration;
+    createConsumeSpecifier(propertyName: ModuleExportName | undefined, name: Identifier): ConsumeSpecifier;
+    updateConsumeSpecifier(node: ConsumeSpecifier, propertyName: ModuleExportName | undefined, name: Identifier): ConsumeSpecifier;
+    createNamedConsumes(elements: readonly ConsumeSpecifier[]): NamedConsumes;
+    updateNamedConsumes(node: NamedConsumes, elements: readonly ConsumeSpecifier[]): NamedConsumes;
+    createNamedProvides(elements: readonly ProvideSpecifier[]): NamedProvides;
+    updateNamedProvides(node: NamedProvides, elements: readonly ProvideSpecifier[]): NamedProvides;
+    createProvideSpecifier(propertyName: ModuleProvideName | undefined, name: Identifier | StringLiteral): ProvideSpecifier;
+    updateProvideSpecifier(node: ProvideSpecifier, propertyName: ModuleProvideName | undefined, name: Identifier | StringLiteral): ProvideSpecifier;
+    createConsumeClause(name: Identifier | undefined, namedBindings: NamedConsumeBindings | undefined): ConsumeClause;
+    updateConsumeClause(node: ConsumeClause, name: Identifier | undefined, namedBindings: NamedConsumeBindings | undefined): ConsumeClause;
     createModuleDeclaration(modifiers: readonly ModifierLike[] | undefined, name: ModuleName, body: ModuleBody | undefined, flags?: NodeFlags): ModuleDeclaration;
     updateModuleDeclaration(node: ModuleDeclaration, modifiers: readonly ModifierLike[] | undefined, name: ModuleName, body: ModuleBody | undefined): ModuleDeclaration;
     createModuleBlock(statements: readonly Statement[]): ModuleBlock;
@@ -9070,6 +9214,8 @@ export interface NodeFactory {
     updateCaseBlock(node: CaseBlock, clauses: readonly CaseOrDefaultClause[]): CaseBlock;
     createNamespaceExportDeclaration(name: string | Identifier): NamespaceExportDeclaration;
     updateNamespaceExportDeclaration(node: NamespaceExportDeclaration, name: Identifier): NamespaceExportDeclaration;
+    createNamespaceProvideDeclaration(name: string | Identifier): NamespaceProvideDeclaration;
+    updateNamespaceProvideDeclaration(node: NamespaceProvideDeclaration, name: Identifier): NamespaceProvideDeclaration;
     createImportEqualsDeclaration(modifiers: readonly ModifierLike[] | undefined, isTypeOnly: boolean, name: string | Identifier, moduleReference: ModuleReference): ImportEqualsDeclaration;
     updateImportEqualsDeclaration(node: ImportEqualsDeclaration, modifiers: readonly ModifierLike[] | undefined, isTypeOnly: boolean, name: Identifier, moduleReference: ModuleReference): ImportEqualsDeclaration;
     createImportDeclaration(modifiers: readonly ModifierLike[] | undefined, importClause: ImportClause | undefined, moduleSpecifier: Expression, attributes?: ImportAttributes): ImportDeclaration;
@@ -9093,8 +9239,12 @@ export interface NodeFactory {
     updateImportAttribute(node: ImportAttribute, name: ImportAttributeName, value: Expression): ImportAttribute;
     createNamespaceImport(name: Identifier): NamespaceImport;
     updateNamespaceImport(node: NamespaceImport, name: Identifier): NamespaceImport;
+    createNamespaceConsume(name: Identifier): NamespaceConsume;
+    updateNamespaceConsume(node: NamespaceConsume, name: Identifier): NamespaceConsume;
     createNamespaceExport(name: ModuleExportName): NamespaceExport;
     updateNamespaceExport(node: NamespaceExport, name: ModuleExportName): NamespaceExport;
+    createNamespaceProvide(name: ModuleProvideName): NamespaceProvide;
+    updateNamespaceProvide(node: NamespaceProvide, name: ModuleProvideName): NamespaceProvide;
     createNamedImports(elements: readonly ImportSpecifier[]): NamedImports;
     updateNamedImports(node: NamedImports, elements: readonly ImportSpecifier[]): NamedImports;
     createImportSpecifier(isTypeOnly: boolean, propertyName: ModuleExportName | undefined, name: Identifier): ImportSpecifier;

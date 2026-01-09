@@ -97,6 +97,7 @@ import {
     ConstructorDeclaration,
     ConstructorTypeNode,
     ConstructSignatureDeclaration,
+    ConsumeDeclaration,
     contains,
     containsParseError,
     ContextFlags,
@@ -550,6 +551,7 @@ import {
     isExportDeclaration,
     isExportsIdentifier,
     isExportSpecifier,
+    isProvideSpecifier,
     isExpression,
     isExpressionNode,
     isExpressionOfOptionalChainRoot,
@@ -681,6 +683,7 @@ import {
     isNamedExports,
     isNamedTupleMember,
     isNamespaceExport,
+    isNamespaceProvide,
     isNamespaceExportDeclaration,
     isNamespaceReexportDeclaration,
     isNewExpression,
@@ -885,6 +888,7 @@ import {
     ModuleBlock,
     ModuleDeclaration,
     ModuleExportName,
+    ModuleProvideName,
     moduleExportNameIsDefault,
     moduleExportNameTextEscaped,
     moduleExportNameTextUnescaped,
@@ -897,7 +901,8 @@ import {
     Mutable,
     MutableNodeArray,
     NamedDeclaration,
-    NamedExports,
+    NamedProvides,
+    NamedConsumes,
     NamedImportsOrExports,
     NamedTupleMember,
     NamespaceDeclaration,
@@ -964,6 +969,8 @@ import {
     PropertyDeclaration,
     PropertyName,
     PropertySignature,
+    ProvideDeclaration,
+    ProvideSpecifier,
     PseudoBigInt,
     pseudoBigIntToString,
     PunctuationSyntaxKind,
@@ -994,6 +1001,8 @@ import {
     SatisfiesExpression,
     Scanner,
     scanTokenAtPosition,
+    ScopeBlock,
+    ScopeDeclaration,
     ScriptKind,
     ScriptTarget,
     SetAccessorDeclaration,
@@ -1143,6 +1152,9 @@ import {
     WithStatement,
     WriterContextOut,
     YieldExpression,
+    isConsumeSpecifier,
+    ConsumeSpecifier,
+    NamedExports,
 } from "./_namespaces/ts.js";
 import * as moduleSpecifiers from "./_namespaces/ts.moduleSpecifiers.js";
 import * as performance from "./_namespaces/ts.performance.js";
@@ -1159,6 +1171,7 @@ const enum ReferenceHint {
     AsyncFunction,
     ExportImportEquals,
     ExportSpecifier,
+    ProvideSpecifier,
     Decorator,
 }
 
@@ -4149,6 +4162,17 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function getTargetOfImportSpecifier(node: ImportSpecifier | BindingElement, dontResolveAlias: boolean): Symbol | undefined {
+        // // Special handling for ImportSpecifier nodes from ConsumeDeclaration
+        // if (isImportSpecifier(node)) {
+        //     const namedImports = node.parent; // NamedConsumes
+        //     const consumeDecl = namedImports?.parent; // Should be ConsumeDeclaration
+        //     if (consumeDecl && (consumeDecl as any).kind === SyntaxKind.ConsumeDeclaration) {
+        //         // For consume declarations, return undefined to prevent any symbol resolution or alias creation.
+        //         // Consume statements are validation-only and should not create import aliases.
+        //         return undefined;
+        //     }
+        // }
+
         if (isImportSpecifier(node) && moduleExportNameIsDefault(node.propertyName || node.name)) {
             const specifier = getModuleSpecifierForImportOrExport(node);
             const moduleSymbol = specifier && resolveExternalModuleName(node, specifier);
@@ -12535,6 +12559,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         if (declaration.kind === SyntaxKind.ExportAssignment) {
             type = widenTypeForVariableLikeDeclaration(tryGetTypeFromEffectiveTypeNode(declaration) || checkExpressionCached((declaration as ExportAssignment).expression), declaration);
         }
+        else if (declaration.kind === SyntaxKind.ScopeDeclaration) {
+            // Handle scope declarations - return the scope object type
+            type = createScopeObjectType(declaration as ScopeDeclaration);
+        }
         else if (
             isBinaryExpression(declaration) ||
             (isInJSFile(declaration) &&
@@ -12583,6 +12611,15 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             || isJSDocPropertyLikeTag(declaration)
         ) {
             type = getWidenedTypeForVariableLikeDeclaration(declaration, /*reportErrors*/ true);
+        }
+        else if (isConsumeSpecifier(declaration) && declaration.parent?.parent?.parent?.kind === SyntaxKind.ConsumeDeclaration) {
+            // For ImportSpecifier in a consume declaration, return the type set by the checker
+            const links = getSymbolLinks(symbol);
+            if (links.type) {
+                type = links.type;
+            } else {
+                type = anyType;
+            }
         }
         // getTypeOfSymbol dispatches some JS merges incorrectly because their symbol flags are not mutually exclusive.
         // Re-dispatch based on valueDeclaration.kind instead.
@@ -30450,6 +30487,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     function markLinkedReferences(location: FunctionLikeDeclaration | MethodSignature, hint: ReferenceHint.AsyncFunction): void;
     function markLinkedReferences(location: ImportEqualsDeclaration, hint: ReferenceHint.ExportImportEquals): void;
     function markLinkedReferences(location: ExportSpecifier, hint: ReferenceHint.ExportSpecifier): void;
+    function markLinkedReferences(location: ProvideSpecifier, hint: ReferenceHint.ProvideSpecifier): void;
     function markLinkedReferences(location: HasDecorators, hint: ReferenceHint.Decorator): void;
     function markLinkedReferences(location: Node, hint: ReferenceHint.Unspecified, propSymbol?: Symbol, parentType?: Type): void;
     function markLinkedReferences(location: Node, hint: ReferenceHint, propSymbol?: Symbol, parentType?: Type) {
@@ -30476,6 +30514,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 return markImportEqualsAliasReferenced(location as ImportEqualsDeclaration);
             case ReferenceHint.ExportSpecifier:
                 return markExportSpecifierAliasReferenced(location as ExportSpecifier);
+            case ReferenceHint.ProvideSpecifier:
+                return markProvideSpecifierAliasReferenced(location as ProvideSpecifier);
             case ReferenceHint.Decorator:
                 return markDecoratorAliasReferenced(location as HasDecorators);
             case ReferenceHint.Unspecified: {
@@ -30512,6 +30552,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 }
                 if (isExportSpecifier(location)) {
                     return markExportSpecifierAliasReferenced(location);
+                }
+                if (isProvideSpecifier(location)) {
+                    return markProvideSpecifierAliasReferenced(location);
                 }
                 if (isFunctionLikeDeclaration(location) || isMethodSignature(location)) {
                     markAsyncFunctionAliasReferenced(location);
@@ -30680,6 +30723,27 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
+    function markProvideSpecifierAliasReferenced(location: ProvideSpecifier) {
+        if (!location.parent.parent.moduleSpecifier) {
+            const providedName = location.propertyName || location.name;
+            if (providedName.kind === SyntaxKind.StringLiteral) {
+                return; // Skip for invalid syntax like this: export { "x" }
+            }
+            const symbol = resolveName(providedName, providedName.escapedText, SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace | SymbolFlags.Alias, /*nameNotFoundMessage*/ undefined, /*isUse*/ true);
+            if (symbol && (symbol === undefinedSymbol || symbol === globalThisSymbol || symbol.declarations && isGlobalSourceFile(getDeclarationContainer(symbol.declarations[0])))) {
+                // Do nothing, non-local symbol
+            }
+            else {
+                const target = symbol && (symbol.flags & SymbolFlags.Alias ? resolveAlias(symbol) : symbol);
+                if (!target || getSymbolFlags(target) & SymbolFlags.Value) {
+                    markProvideAsReferenced(location); // marks export as used
+                    markIdentifierAliasReferenced(providedName); // marks target of export as used
+                }
+            }
+            return;
+        }
+    }
+
     function markDecoratorAliasReferenced(node: HasDecorators) {
         if (compilerOptions.emitDecoratorMetadata) {
             const firstDecorator = find(node.modifiers, isDecorator);
@@ -30775,6 +30839,19 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function markExportAsReferenced(node: ImportEqualsDeclaration | ExportSpecifier) {
+        const symbol = getSymbolOfDeclaration(node);
+        const target = resolveAlias(symbol);
+        if (target) {
+            const markAlias = target === unknownSymbol ||
+                ((getSymbolFlags(symbol, /*excludeTypeOnlyMeanings*/ true) & SymbolFlags.Value) && !isConstEnumOrConstEnumOnlyModule(target));
+
+            if (markAlias) {
+                markAliasSymbolAsReferenced(symbol);
+            }
+        }
+    }
+
+    function markProvideAsReferenced(node: ProvideSpecifier) {
         const symbol = getSymbolOfDeclaration(node);
         const target = resolveAlias(symbol);
         if (target) {
@@ -31121,6 +31198,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     isInTypeQuery(node) || isInAmbientOrTypeNode(node) || node.parent.kind === SyntaxKind.ExportSpecifier) ||
             node.parent.kind === SyntaxKind.NonNullExpression ||
             declaration.kind === SyntaxKind.VariableDeclaration && (declaration as VariableDeclaration).exclamationToken ||
+            declaration.kind === SyntaxKind.ScopeDeclaration || // Scope declarations are always initialized
             declaration.flags & NodeFlags.Ambient;
         const initialType = isAutomaticTypeInNonNull ? undefinedType :
             assumeInitialized ? (isParameter ? removeOptionalityFromDeclaredType(type, declaration as VariableLikeDeclaration) : type) :
@@ -48202,6 +48280,446 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
+    function checkScopeDeclaration(node: ScopeDeclaration): void {
+        // Type check the scope body
+        if (node.body) {
+            checkSourceElement(node.body);
+        }
+
+        // Scope declarations always have a name (required by parser)
+        checkCollisionsForDeclarationName(node, node.name);
+
+        // Get the symbol for the scope declaration
+        const symbol = getSymbolOfDeclaration(node);
+        if (symbol) {
+            // Create the scope object type with consume method
+            const scopeObjectType = createScopeObjectType(node);
+            getSymbolLinks(symbol).type = scopeObjectType;
+        }
+    }
+
+    function createScopeObjectType(scopeDeclaration: ScopeDeclaration): Type {
+        // Create an object type with name property, provided values, and consume method
+        const members = createSymbolTable();
+        const providedKeys = new Set<string>();
+        const providedTypes = new Map<string, Type>();
+
+        // Add name property
+        const nameSymbol = createSymbol(SymbolFlags.Property, "name" as __String);
+        getSymbolLinks(nameSymbol).type = stringType;
+        members.set("name" as __String, nameSymbol);
+
+        // // Extract provided values and their types
+        if (scopeDeclaration.body) {
+            for (const statement of scopeDeclaration.body.statements) {
+                // if (statement.kind === SyntaxKind.ProvideDeclaration) {
+                //     const provideStmt = statement as ProvideDeclaration;
+
+                //     if (provideStmt.moduleSpecifier) {
+                //         // Handle "provide from" statements
+                //         handleProvideFromStatement(provideStmt, providedKeys, providedTypes, scopeDeclaration);
+                //     }
+                //     else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                //         // Handle local provide statements
+                //         const namedExports = provideStmt.provideClause as NamedProvides;
+                //         for (const exportSpecifier of namedExports.elements) {
+                //             if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                //                 const exportSpec = exportSpecifier as ProvideSpecifier;
+                //                 const localName = exportSpec.propertyName || exportSpec.name;
+                //                 const exportedName = exportSpec.name;
+
+                //                 if (isIdentifier(localName) && isIdentifier(exportedName)) {
+                //                     const keyName = exportedName.escapedText as string;
+                //                     providedKeys.add(keyName);
+
+                //                     // Find the type of the variable being provided
+                //                     for (const bodyStatement of scopeDeclaration.body.statements) {
+                //                         if (isVariableStatement(bodyStatement)) {
+                //                             for (const declaration of bodyStatement.declarationList.declarations) {
+                //                                 if (
+                //                                     isIdentifier(declaration.name) &&
+                //                                     declaration.name.escapedText === localName.escapedText
+                //                                 ) {
+                //                                     const varType = declaration.initializer ?
+                //                                         getTypeOfExpression(declaration.initializer) : anyType;
+                //                                     providedTypes.set(keyName, varType);
+                //                                 }
+                //                             }
+                //                         }
+                //                     }
+                //                 }
+                //             }
+                //         }
+                //     }
+                // }
+            }
+        }
+
+        // Add internal properties for provided values
+        for (const [key, type] of providedTypes) {
+            const providedSymbol = createSymbol(SymbolFlags.Property, ("__provided_" + key) as __String);
+            getSymbolLinks(providedSymbol).type = type;
+            members.set(("__provided_" + key) as __String, providedSymbol);
+        }
+
+        // Create consume method with overloaded signatures for key-specific return types
+        const consumeSymbol = createSymbol(SymbolFlags.Method, "consume" as __String);
+
+        if (providedTypes.size > 0) {
+            // Create call signatures - one for each provided key with its specific return type
+            const callSignatures: Signature[] = [];
+
+            for (const [key, type] of providedTypes) {
+                const keyLiteralType = getStringLiteralType(key);
+                const keyParameter = createParameter("key" as __String, keyLiteralType);
+
+                const signature = createCallSignature(
+                    /*typeParameters*/ undefined,
+                    /*thisParameter*/ undefined,
+                    [keyParameter],
+                    type,
+                    /*typePredicate*/ undefined,
+                    1, // minArgumentCount
+                    SignatureFlags.None,
+                );
+                callSignatures.push(signature);
+            }
+
+            // Create anonymous type with call signatures (no fallback for unknown keys)
+            const methodType = createAnonymousType(/*symbol*/ consumeSymbol, createSymbolTable(), callSignatures, emptyArray, emptyArray);
+            getSymbolLinks(consumeSymbol).type = methodType;
+        }
+        else {
+            // No provided values - create method that returns never
+            const keyParameter = createParameter("key" as __String, stringType);
+            const consumeFunctionType = createFunctionType(
+                /*typeParameters*/ undefined,
+                /*thisParameter*/ undefined,
+                [keyParameter],
+                neverType,
+            );
+            getSymbolLinks(consumeSymbol).type = consumeFunctionType;
+        }
+        members.set("consume" as __String, consumeSymbol);
+
+        // Create and return the anonymous object type with the members
+        return createAnonymousType(/*symbol*/ undefined, members, emptyArray, emptyArray, emptyArray);
+    }
+
+    function handleProvideFromStatement(
+        provideStmt: ProvideDeclaration,
+        providedKeys: Set<string>,
+        providedTypes: Map<string, Type>,
+        scopeDeclaration: ScopeDeclaration,
+    ): void {
+        if (!provideStmt.moduleSpecifier) {
+            return;
+        }
+
+        // Resolve the module being imported from
+        const moduleSymbol = resolveExternalModuleName(provideStmt, provideStmt.moduleSpecifier);
+        if (!moduleSymbol) {
+            return;
+        }
+
+        if (provideStmt.provideClause) {
+            if (provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                // provide { specificValue, anotherValue } from 'module'
+                const namedExports = provideStmt.provideClause;
+                for (const exportSpecifier of namedExports.elements) {
+                    if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                        const exportSpec = exportSpecifier;
+                        const importName = exportSpec.propertyName || exportSpec.name;
+                        const exportedName = exportSpec.name;
+
+                        if (isIdentifier(importName) && isIdentifier(exportedName)) {
+                            const keyName = exportedName.escapedText as string;
+                            const importKeyName = importName.escapedText as string;
+
+                            // Try to resolve the imported symbol from the external module
+                            const importedSymbol = getPropertyOfType(getTypeOfSymbol(moduleSymbol), importKeyName as __String);
+                            if (importedSymbol) {
+                                providedKeys.add(keyName);
+                                providedTypes.set(keyName, getTypeOfSymbol(importedSymbol));
+                            }
+                        }
+                    }
+                }
+            }
+            else if (provideStmt.provideClause.kind === SyntaxKind.NamespaceProvide) {
+                // This case should not happen since ProvideDeclaration only supports NamedProvides
+                // But keeping for backwards compatibility in case the interface changes
+                // TODO: Handle namespace exports if needed in the future
+            }
+        }
+        else {
+            // provide * from 'module' - re-export all exports
+            const moduleType = getTypeOfSymbol(moduleSymbol);
+            const moduleProperties = getPropertiesOfType(moduleType);
+
+            for (const property of moduleProperties) {
+                if (property.escapedName !== "default" && property.escapedName !== "__esModule") {
+                    providedKeys.add(unescapeLeadingUnderscores(property.escapedName));
+                    providedTypes.set(unescapeLeadingUnderscores(property.escapedName), getTypeOfSymbol(property));
+                }
+            }
+        }
+    }
+
+    function checkScopedModule(node: SourceFile): void {
+        // Check if this module has top-level provide statements (making it a "scoped module")
+        const hasTopLevelProvides = node.statements.some(stmt => stmt.kind === SyntaxKind.ProvideDeclaration);
+        const hasTopLevelConsumes = node.statements.some(stmt => stmt.kind === SyntaxKind.ConsumeDeclaration);
+
+        if (hasTopLevelProvides || hasTopLevelConsumes) {
+            // Check for regular exports that conflict with provides
+            const hasRegularExports = node.statements.some(stmt => {
+                switch (stmt.kind) {
+                    case SyntaxKind.ExportDeclaration:
+                        // Ignore empty export declarations (export {};) - these are just ES module markers
+                        const exportDecl = stmt as ExportDeclaration;
+                        const hasClause = exportDecl.exportClause !== undefined;
+                        const hasModule = exportDecl.moduleSpecifier !== undefined;
+
+                        // If there's a clause, check if it's an empty named export
+                        if (hasClause && exportDecl.exportClause.kind === SyntaxKind.NamedExports) {
+                            const namedExports = exportDecl.exportClause;
+                            const isEmpty = namedExports.elements.length === 0;
+                            return !isEmpty || hasModule; // Only ignore if it's empty AND has no module specifier
+                        }
+
+                        return hasClause || hasModule;
+                    case SyntaxKind.ExportAssignment:
+                        return true;
+                    case SyntaxKind.VariableStatement:
+                        return (stmt as VariableStatement).modifiers?.some(mod => mod.kind === SyntaxKind.ExportKeyword) ?? false;
+                    case SyntaxKind.FunctionDeclaration:
+                        return (stmt as FunctionDeclaration).modifiers?.some(mod => mod.kind === SyntaxKind.ExportKeyword) ?? false;
+                    case SyntaxKind.ClassDeclaration:
+                        return (stmt as ClassDeclaration).modifiers?.some(mod => mod.kind === SyntaxKind.ExportKeyword) ?? false;
+                    case SyntaxKind.InterfaceDeclaration:
+                        return (stmt as InterfaceDeclaration).modifiers?.some(mod => mod.kind === SyntaxKind.ExportKeyword) ?? false;
+                    case SyntaxKind.TypeAliasDeclaration:
+                        return (stmt as TypeAliasDeclaration).modifiers?.some(mod => mod.kind === SyntaxKind.ExportKeyword) ?? false;
+                    case SyntaxKind.EnumDeclaration:
+                        return (stmt as EnumDeclaration).modifiers?.some(mod => mod.kind === SyntaxKind.ExportKeyword) ?? false;
+                    default:
+                        return false;
+                }
+            });
+
+            if (hasRegularExports) {
+                // Find the first provide statement to report the error on
+                const firstProvide = node.statements.find(stmt => stmt.kind === SyntaxKind.ProvideDeclaration)!;
+                error(firstProvide, Diagnostics.Cannot_mix_regular_exports_with_provide_statements_in_scoped_modules);
+            }
+
+            // Generate consume method type for the scoped module
+            createScopedModuleConsumeMethod(node);
+
+            // Validate provide statements reference valid identifiers
+            validateScopedModuleProvides(node);
+
+            // Validate consume statements only consume provided keys
+            validateScopedModuleConsumes(node);
+        }
+    }
+
+    function createScopedModuleConsumeMethod(node: SourceFile): void {
+        // // Extract provided values and their types from top-level provide statements
+        // const providedKeys = new Set<string>();
+        // const providedTypes = new Map<string, Type>();
+
+        // for (const statement of node.statements) {
+        //     if (statement.kind === SyntaxKind.ProvideDeclaration) {
+        //         const provideStmt = statement as ProvideDeclaration;
+        //         if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+        //             const namedExports = provideStmt.provideClause as NamedProvides;
+        //             for (const exportSpecifier of namedExports.elements) {
+        //                 if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+        //                     const exportSpec = exportSpecifier as ProvideSpecifier;
+        //                     const localName = exportSpec.propertyName || exportSpec.name;
+        //                     const exportedName = exportSpec.name;
+
+        //                     if (isIdentifier(localName) && isIdentifier(exportedName)) {
+        //                         const keyName = exportedName.escapedText as string;
+        //                         providedKeys.add(keyName);
+
+        //                         // Find the type of the variable being provided
+        //                         for (const bodyStatement of node.statements) {
+        //                             if (isVariableStatement(bodyStatement)) {
+        //                                 for (const declaration of bodyStatement.declarationList.declarations) {
+        //                                     if (
+        //                                         isIdentifier(declaration.name) &&
+        //                                         declaration.name.escapedText === localName.escapedText
+        //                                     ) {
+        //                                         const varType = declaration.initializer ?
+        //                                             getTypeOfExpression(declaration.initializer) : anyType;
+        //                                         providedTypes.set(keyName, varType);
+        //                                     }
+        //                                 }
+        //                             }
+        //                         }
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
+
+        // Create consume method in the module's export namespace
+        // if (providedTypes.size > 0) {
+        //     const moduleSymbol = getSymbolOfDeclaration(node);
+        //     if (moduleSymbol && moduleSymbol.exports) {
+        //         const consumeSymbol = createSymbol(SymbolFlags.Function, "consume" as __String);
+
+        //         // Create call signatures - one for each provided key with its specific return type
+        //         const callSignatures: Signature[] = [];
+
+        //         for (const [key, type] of providedTypes) {
+        //             const keyLiteralType = getStringLiteralType(key);
+        //             const keyParameter = createParameter("key" as __String, keyLiteralType);
+
+        //             const signature = createCallSignature(
+        //                 /*typeParameters*/ undefined,
+        //                 /*thisParameter*/ undefined,
+        //                 [keyParameter],
+        //                 type,
+        //                 /*typePredicate*/ undefined,
+        //                 1, // minArgumentCount
+        //                 SignatureFlags.None,
+        //             );
+        //             callSignatures.push(signature);
+        //         }
+
+        //         // Create function type with call signatures (no fallback for unknown keys)
+        //         const functionType = createAnonymousType(/*symbol*/ consumeSymbol, createSymbolTable(), callSignatures, emptyArray, emptyArray);
+        //         getSymbolLinks(consumeSymbol).type = functionType;
+
+        //         // Add the consume function to the module's exports
+        //         moduleSymbol.exports.set("consume" as __String, consumeSymbol);
+        //     }
+        // }
+
+        // Set types for consumed variables
+        // setConsumedVariableTypes(node, providedTypes);
+    }
+
+    function setConsumedVariableTypes(node: SourceFile, providedTypes: Map<string, Type>): void {
+        // The consume statements will be handled by the transformer which creates variable declarations
+        // The types will be inferred from the context of the variable assignments
+        // For now, this function is a placeholder for future type-checking enhancements
+    }
+
+    function validateScopedModuleProvides(node: SourceFile): void {
+        // Validate that provide statements reference valid identifiers in the module
+        // for (const statement of node.statements) {
+        //     if (statement.kind === SyntaxKind.ProvideDeclaration) {
+        //         const provideStmt = statement as ProvideDeclaration;
+        //         if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+        //             const namedExports = provideStmt.provideClause as NamedProvides;
+        //             for (const exportSpecifier of namedExports.elements) {
+        //                 if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+        //                     const exportSpec = exportSpecifier as ProvideSpecifier;
+        //                     const localName = exportSpec.propertyName || exportSpec.name;
+
+        //                     if (isIdentifier(localName)) {
+        //                         // Check if the identifier exists in the module scope
+        //                         const symbol = resolveName(localName, localName.escapedText, SymbolFlags.Value, /*nameNotFoundMessage*/ undefined, /*isUse*/ false);
+        //                         if (!symbol) {
+        //                             error(localName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(localName.escapedText));
+        //                         }
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
+    }
+
+    function validateScopedModuleConsumes(node: SourceFile): void {
+        // Get all provided keys in this scoped module
+        // const providedKeys = new Set<string>();
+        // for (const statement of node.statements) {
+        //     if (statement.kind === SyntaxKind.ProvideDeclaration) {
+        //         const provideStmt = statement as ProvideDeclaration;
+
+        //         if (provideStmt.moduleSpecifier) {
+        //             // Handle "provide from" statements
+        //             const moduleSymbol = resolveExternalModuleName(provideStmt, provideStmt.moduleSpecifier);
+        //             if (moduleSymbol) {
+        //                 if (provideStmt.provideClause) {
+        //                     if (provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+        //                         // provide { specificValue, anotherValue } from 'module'
+        //                         const namedExports = provideStmt.provideClause as NamedProvides;
+        //                         for (const exportSpecifier of namedExports.elements) {
+        //                             if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+        //                                 const exportSpec = exportSpecifier as ProvideSpecifier;
+        //                                 const exportedName = exportSpec.name;
+        //                                 if (isIdentifier(exportedName)) {
+        //                                     providedKeys.add(exportedName.escapedText as string);
+        //                                 }
+        //                             }
+        //                         }
+        //                     }
+        //                     else if (provideStmt.provideClause.kind === SyntaxKind.NamespaceExport) {
+        //                         // This case should not happen since ProvideDeclaration only supports NamedProvides
+        //                         // But keeping for backwards compatibility
+        //                         // TODO: Handle namespace exports if needed in the future
+        //                     }
+        //                 }
+        //                 else {
+        //                     // provide * from 'module' - add all exports
+        //                     const moduleType = getTypeOfSymbol(moduleSymbol);
+        //                     const moduleProperties = getPropertiesOfType(moduleType);
+        //                     for (const property of moduleProperties) {
+        //                         if (property.escapedName !== "default" && property.escapedName !== "__esModule") {
+        //                             providedKeys.add(unescapeLeadingUnderscores(property.escapedName));
+        //                         }
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //         else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+        //             // Handle local provide statements
+        //             const namedExports = provideStmt.provideClause;
+        //             for (const exportSpecifier of namedExports.elements) {
+        //                 if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+        //                     const exportSpec = exportSpecifier;
+        //                     const exportedName = exportSpec.name;
+        //                     if (isIdentifier(exportedName)) {
+        //                         providedKeys.add(exportedName.escapedText as string);
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
+
+        // // Validate that consume statements only consume provided keys
+        // for (const statement of node.statements) {
+        //     if (statement.kind === SyntaxKind.ConsumeDeclaration) {
+        //         const consumeStmt = statement as ConsumeDeclaration;
+        //         if (consumeStmt.consumeClause && consumeStmt.consumeClause.kind === SyntaxKind.ConsumeClause) {
+        //             const namedImports = consumeStmt.consumeClause;
+        //             for (const consumeSpecifier of namedImports.elements) {
+        //                 if (consumeSpecifier.kind === SyntaxKind.ConsumeSpecifier) {
+        //                     const importSpec = consumeSpecifier;
+        //                     const importName = importSpec.propertyName || importSpec.name;
+
+        //                     if (isIdentifier(importName)) {
+        //                         const keyName = importName.escapedText as string;
+        //                         if (!providedKeys.has(keyName)) {
+        //                             error(importName, Diagnostics.Cannot_find_name_0, keyName);
+        //                         }
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
+    }
+
     function checkModuleAugmentationElement(node: Node, isGlobalAugmentation: boolean): void {
         switch (node.kind) {
             case SyntaxKind.VariableStatement:
@@ -48313,7 +48831,54 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         return true;
     }
 
+    function checkExternalConsumeOrProvideDeclaration(node: ConsumeDeclaration | ProvideDeclaration): boolean {
+        const moduleName = getExternalModuleName(node);
+        if (!moduleName || nodeIsMissing(moduleName)) {
+            // Should be a parse error.
+            return false;
+        }
+        if (!isStringLiteral(moduleName)) {
+            error(moduleName, Diagnostics.String_literal_expected);
+            return false;
+        }
+        const inAmbientExternalModule = node.parent.kind === SyntaxKind.ModuleBlock && isAmbientModule(node.parent.parent);
+        if (node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule) {
+            error(
+                moduleName,
+                node.kind === SyntaxKind.ProvideDeclaration ?
+                    Diagnostics.Export_declarations_are_not_permitted_in_a_namespace :
+                    Diagnostics.Import_declarations_in_a_namespace_cannot_reference_a_module,
+            );
+            return false;
+        }
+        if (inAmbientExternalModule && isExternalModuleNameRelative(moduleName.text)) {
+            // we have already reported errors on top level imports/exports in external module augmentations in checkModuleDeclaration
+            // no need to do this again.
+            if (!isTopLevelInExternalModuleAugmentation(node)) {
+                // TypeScript 1.0 spec (April 2013): 12.1.6
+                // An ExternalImportDeclaration in an AmbientExternalModuleDeclaration may reference
+                // other external modules only through top - level external module names.
+                // Relative external module names are not permitted.
+                error(node, Diagnostics.Import_or_export_declaration_in_an_ambient_module_declaration_cannot_reference_module_through_relative_module_name);
+                return false;
+            }
+        }
+        return true;
+    }
+
     function checkModuleExportName(name: ModuleExportName | undefined, allowStringLiteral = true) {
+        if (name === undefined || name.kind !== SyntaxKind.StringLiteral) {
+            return;
+        }
+        if (!allowStringLiteral) {
+            grammarErrorOnNode(name, Diagnostics.Identifier_expected);
+        }
+        else if (moduleKind === ModuleKind.ES2015 || moduleKind === ModuleKind.ES2020) {
+            grammarErrorOnNode(name, Diagnostics.String_literal_import_and_export_names_are_not_supported_when_the_module_flag_is_set_to_es2015_or_es2020);
+        }
+    }
+
+    function checkModuleProvideName(name: ModuleProvideName | undefined, allowStringLiteral = true) {
         if (name === undefined || name.kind !== SyntaxKind.StringLiteral) {
             return;
         }
@@ -48677,6 +49242,181 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
+    function checkConsumeDeclaration(node: ConsumeDeclaration) {
+        // Check if consume is in an appropriate location
+        const parent = node.parent;
+        let isValidLocation = false;
+
+        if (parent.kind === SyntaxKind.SourceFile || parent.kind === SyntaxKind.ModuleBlock) {
+            // At module level - need to check it's before other statements (except imports and provides)
+            isValidLocation = true;
+            const parentStatements = parent.kind === SyntaxKind.SourceFile ?
+                (parent).statements :
+                (parent).statements;
+
+            const consumeIndex = parentStatements.indexOf(node);
+
+            // Check if any non-import, non-provide, non-consume statements come before this consume
+            for (let i = 0; i < consumeIndex; i++) {
+                const stmt = parentStatements[i];
+                if (
+                    stmt.kind !== SyntaxKind.ImportDeclaration &&
+                    stmt.kind !== SyntaxKind.ImportEqualsDeclaration &&
+                    stmt.kind !== SyntaxKind.ProvideDeclaration &&
+                    stmt.kind !== SyntaxKind.ConsumeDeclaration
+                ) {
+                    error(node, Diagnostics.A_consume_declaration_can_only_be_used_at_the_top_level_of_a_module);
+                    return;
+                }
+            }
+        }
+        else if (parent.kind === SyntaxKind.ScopeBlock) {
+            // At scope block level - must be before other statements, but can follow provide statements
+            const scopeBlock = parent;
+            const consumeIndex = scopeBlock.statements.indexOf(node);
+
+            // Check if any non-provide, non-consume statements come before this consume
+            for (let i = 0; i < consumeIndex; i++) {
+                const stmt = scopeBlock.statements[i];
+                if (
+                    stmt.kind !== SyntaxKind.ProvideDeclaration &&
+                    stmt.kind !== SyntaxKind.ConsumeDeclaration
+                ) {
+                    error(node, Diagnostics.A_consume_declaration_can_only_be_used_at_the_top_level_of_a_scope_declaration);
+                    return;
+                }
+            }
+            isValidLocation = true;
+        }
+
+        if (!isValidLocation) {
+            error(node, Diagnostics.A_consume_declaration_can_only_be_used_at_the_top_level_of_a_module);
+        }
+
+        // Handle 'from' clause if present
+        if (node.consumeClause) {
+            checkConsumeClause(node);
+        }
+
+        // Check for conflicts with local declarations
+        // checkConsumeDeclarationConflicts(node);
+    }
+
+    function checkConsumeClause(node: ConsumeDeclaration): void {
+        if (!node.consumeClause || !node.consumeClause) {
+            return;
+        }
+
+        // Resolve the source scope
+        // if (isIdentifier(node.consumeClause.name)) {
+        //     const scopeName = node.consumeClause.name.escapedText;
+
+        //     // Find the scope declaration in the current file
+        //     const sourceFile = getSourceFileOfNode(node);
+        //     let sourceScope: ScopeDeclaration | undefined;
+
+        //     for (const statement of sourceFile.statements) {
+        //         if (statement.kind === SyntaxKind.ScopeDeclaration) {
+        //             const scopeDecl = statement as ScopeDeclaration;
+        //             if (scopeDecl.name && isIdentifier(scopeDecl.name) && scopeDecl.name.escapedText === scopeName) {
+        //                 sourceScope = scopeDecl;
+        //                 break;
+        //             }
+        //         }
+        //     }
+
+        //     if (!sourceScope) {
+        //         error(node.consumeClause.name, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(scopeName));
+        //         return;
+        //     }
+
+        //     // Get provided types from the source scope
+        //     const providedTypes = getScopeProvidedTypes(sourceScope);
+
+        //     // Check each consumed variable and bind its type
+        //     if (node.consumeClause.kind === SyntaxKind.ConsumeClause) {
+        //         const namedImports = node.consumeClause;
+        //         const elements = namedImports.namedBindings?.elements || [namedImports.namedBindings]
+        //         for (const consumeSpecifier of namedImports.namedBindings?.elements || []) {
+        //             const importName = consumeSpecifier.propertyName || consumeSpecifier.name;
+        //             const localName = consumeSpecifier.name;
+
+        //             if (isIdentifier(importName) && isIdentifier(localName)) {
+        //                 const providedKey = importName.escapedText as string;
+        //                 const providedType = providedTypes.get(providedKey);
+
+        //                 if (!providedType) {
+        //                     error(importName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(importName.escapedText));
+        //                     continue;
+        //                 }
+
+        //                 // Find the symbol for the consumed variable (created by binder) and set its type
+        //                 const symbol = resolveName(localName, localName.escapedText, SymbolFlags.Variable, /*nameNotFoundMessage*/ undefined, /*isUse*/ false);
+        //                 if (symbol) {
+        //                     getSymbolLinks(symbol).type = providedType;
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
+        // else if (isStringLiteral(node.consumeClause.name)) {
+        //     // Handle module path consumption (for future registry support)
+        //     const modulePath = node.consumeClause.name.text;
+        //     // TODO: Implement module resolution for consume statements
+        //     // This would resolve from a module registry or file system
+        //     error(node.consumeClause.name, Diagnostics.Cannot_find_name_0, modulePath);
+        // }
+    }
+
+    function getScopeProvidedTypes(scope: ScopeDeclaration): Map<string, Type> {
+        const providedTypes = new Map<string, Type>();
+
+        if (!scope.body || scope.body.kind !== SyntaxKind.ScopeBlock) {
+            return providedTypes;
+        }
+
+        const scopeBlock = scope.body;
+
+        // First collect all variable declarations in the scope
+        const scopeVariables = new Map<string, Type>();
+        for (const statement of scopeBlock.statements) {
+            if (isVariableStatement(statement)) {
+                for (const declaration of statement.declarationList.declarations) {
+                    if (isIdentifier(declaration.name) && declaration.initializer) {
+                        const varType = getTypeOfExpression(declaration.initializer);
+                        scopeVariables.set(declaration.name.escapedText as string, varType);
+                    }
+                }
+            }
+        }
+
+        // Then look for provide statements to see what's actually exported
+        for (const statement of scopeBlock.statements) {
+            if (statement.kind === SyntaxKind.ProvideDeclaration) {
+                const provideStmt = statement as ProvideDeclaration;
+                if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                    const namedExports = provideStmt.provideClause;
+                    for (const exportSpecifier of namedExports.elements) {
+                        if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                            const exportSpec = exportSpecifier;
+                            const localName = exportSpec.propertyName || exportSpec.name;
+                            const exportedName = exportSpec.name;
+
+                            if (isIdentifier(localName) && isIdentifier(exportedName)) {
+                                const varType = scopeVariables.get(localName.escapedText as string);
+                                if (varType) {
+                                    providedTypes.set(exportedName.escapedText as string, varType);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return providedTypes;
+    }
+
     function checkExportDeclaration(node: ExportDeclaration) {
         if (checkGrammarModuleElementContext(node, isInJSFile(node) ? Diagnostics.An_export_declaration_can_only_be_used_at_the_top_level_of_a_module : Diagnostics.An_export_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module)) {
             // If we hit an export in an illegal context, just bail out to avoid cascading errors.
@@ -48730,6 +49470,54 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         checkImportAttributes(node);
     }
 
+    function checkProvideDeclaration(node: ProvideDeclaration) {
+        if (checkGrammarModuleElementContext(node, isInJSFile(node) ? Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_module : Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module)) {
+            // If we hit an provide in an illegal context, just bail out to avoid cascading errors.
+            return;
+        }
+
+        if (!node.moduleSpecifier || checkExternalConsumeOrProvideDeclaration(node)) {
+            if (node.provideClause && !isNamespaceProvide(node.provideClause)) {
+                // provide { x, y }
+                // provide { x, y } from "foo"
+                forEach(node.provideClause.elements, checkProvideSpecifier);
+                const inAmbientExternalModule = node.parent.kind === SyntaxKind.ModuleBlock && isAmbientModule(node.parent.parent);
+                const inAmbientNamespaceDeclaration = !inAmbientExternalModule && node.parent.kind === SyntaxKind.ModuleBlock &&
+                    !node.moduleSpecifier && node.flags & NodeFlags.Ambient;
+                if (node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule && !inAmbientNamespaceDeclaration) {
+                    error(node, Diagnostics.Provide_declarations_are_not_permitted_in_a_namespace);
+                }
+            }
+            else {
+                // provide * from "foo"
+                // provide * as ns from "foo";
+                const moduleSymbol = resolveExternalModuleName(node, node.moduleSpecifier!);
+                // if (moduleSymbol && hasProvideAssignmentSymbol(moduleSymbol)) {
+                //     error(node.moduleSpecifier, Diagnostics.Module_0_uses_provide_and_cannot_be_used_with_provide_Asterisk, symbolToString(moduleSymbol));
+                // }
+                // else
+                if (node.provideClause) {
+                    checkAliasSymbol(node.provideClause);
+                    checkModuleProvideName(node.provideClause.name);
+                }
+                if (host.getEmitModuleFormatOfFile(getSourceFileOfNode(node)) < ModuleKind.System) {
+                    if (node.provideClause) {
+                        // provide * as ns from "foo";
+                        // For ES2015 modules, we emit it as a pair of `import * as a_1 ...; provide { a_1 as ns }` and don't need the helper.
+                        // We only use the helper here when in esModuleInterop
+                        if (getESModuleInterop(compilerOptions)) {
+                            checkExternalEmitHelpers(node, ExternalEmitHelpers.ImportStar);
+                        }
+                    }
+                    else {
+                        // provide * from "foo"
+                        checkExternalEmitHelpers(node, ExternalEmitHelpers.ExportStar);
+                    }
+                }
+            }
+        }
+    }
+
     function checkGrammarExportDeclaration(node: ExportDeclaration): boolean {
         if (node.isTypeOnly && node.exportClause?.kind === SyntaxKind.NamedExports) {
             return checkGrammarNamedImportsOrExports(node.exportClause);
@@ -48776,6 +49564,39 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 checkExternalEmitHelpers(node, ExternalEmitHelpers.ImportDefault);
             }
         }
+    }
+
+    function checkProvideSpecifier(node: ProvideSpecifier) {
+        // checkAliasSymbol(node);
+        // const hasModuleSpecifier = node.parent.parent.moduleSpecifier !== undefined;
+        // checkModuleExportName(node.propertyName, hasModuleSpecifier);
+        // checkModuleExportName(node.name);
+        // if (getEmitDeclarations(compilerOptions)) {
+        //     collectLinkedAliases(node.propertyName || node.name, /*setVisibility*/ true);
+        // }
+        // if (!hasModuleSpecifier) {
+        //     const exportedName = node.propertyName || node.name;
+        //     if (exportedName.kind === SyntaxKind.StringLiteral) {
+        //         return; // Skip for invalid syntax like this: export { "x" }
+        //     }
+        //     // find immediate value referenced by exported name (SymbolFlags.Alias is set so we don't chase down aliases)
+        //     const symbol = resolveName(exportedName, exportedName.escapedText, SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace | SymbolFlags.Alias, /*nameNotFoundMessage*/ undefined, /*isUse*/ true);
+        //     if (symbol && (symbol === undefinedSymbol || symbol === globalThisSymbol || symbol.declarations && isGlobalSourceFile(getDeclarationContainer(symbol.declarations[0])))) {
+        //         error(exportedName, Diagnostics.Cannot_export_0_Only_local_declarations_can_be_exported_from_a_module, idText(exportedName));
+        //     }
+        //     else {
+        //         markLinkedReferences(node, ReferenceHint.ProvideSpecifier);
+        //     }
+        // }
+        // else {
+        //     if (
+        //         getESModuleInterop(compilerOptions) &&
+        //         host.getEmitModuleFormatOfFile(getSourceFileOfNode(node)) < ModuleKind.System &&
+        //         moduleExportNameIsDefault(node.propertyName || node.name)
+        //     ) {
+        //         checkExternalEmitHelpers(node, ExternalEmitHelpers.ImportDefault);
+        //     }
+        // }
     }
 
     function checkExportAssignment(node: ExportAssignment) {
@@ -49188,12 +50009,19 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 return checkEnumMember(node as EnumMember);
             case SyntaxKind.ModuleDeclaration:
                 return checkModuleDeclaration(node as ModuleDeclaration);
+            case SyntaxKind.ScopeDeclaration:
+                return checkScopeDeclaration(node as ScopeDeclaration);
             case SyntaxKind.ImportDeclaration:
                 return checkImportDeclaration(node as ImportDeclaration);
             case SyntaxKind.ImportEqualsDeclaration:
                 return checkImportEqualsDeclaration(node as ImportEqualsDeclaration);
+            case SyntaxKind.ConsumeDeclaration:
+                return;
+                // return checkConsumeDeclaration(node as ConsumeDeclaration);
             case SyntaxKind.ExportDeclaration:
                 return checkExportDeclaration(node as ExportDeclaration);
+            case SyntaxKind.ProvideDeclaration:
+                return checkProvideDeclaration(node as ProvideDeclaration);
             case SyntaxKind.ExportAssignment:
                 return checkExportAssignment(node as ExportAssignment);
             case SyntaxKind.EmptyStatement:
@@ -49514,6 +50342,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
             // Grammar checking
             checkGrammarSourceFile(node);
+
+            // Check for scoped modules (modules with top-level provide statements)
+            // checkScopedModule(node);
 
             clear(potentialThisCollisions);
             clear(potentialNewTargetCollisions);

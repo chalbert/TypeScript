@@ -167,6 +167,7 @@ import {
     isPropertyDeclaration,
     isPrototypeAccess,
     isRootedDiskPath,
+    isScopeDeclaration,
     isSourceFile,
     isStringLiteral,
     isTypeLiteralNode,
@@ -226,9 +227,11 @@ import {
     ModuleBody,
     ModuleDeclaration,
     ModuleReference,
+    NamedConsumeBindings,
     NamedDeclaration,
     NamedExportBindings,
     NamedImportBindings,
+    NamedProvideBindings,
     NamespaceBody,
     NamespaceExport,
     NamespaceImport,
@@ -1444,6 +1447,10 @@ export function isNamedExportBindings(node: Node): node is NamedExportBindings {
     return node.kind === SyntaxKind.NamespaceExport || node.kind === SyntaxKind.NamedExports;
 }
 
+export function isNamedProvideBindings(node: Node): node is NamedProvideBindings {
+    return node.kind === SyntaxKind.NamespaceProvide || node.kind === SyntaxKind.NamedProvides;
+}
+
 export function isJSDocPropertyLikeTag(node: Node): node is JSDocPropertyLikeTag {
     return node.kind === SyntaxKind.JSDocPropertyTag || node.kind === SyntaxKind.JSDocParameterTag;
 }
@@ -2145,7 +2152,7 @@ export function needsScopeMarker(result: Statement): boolean {
 /** @internal */
 export function isExternalModuleIndicator(result: Statement): boolean {
     // Exported top-level member indicates moduleness
-    return isAnyImportOrReExport(result) || isExportAssignment(result) || hasSyntacticModifier(result, ModifierFlags.Export);
+    return isAnyImportOrReExport(result) || isExportAssignment(result) || hasSyntacticModifier(result, ModifierFlags.Export) || isScopeDeclaration(result);
 }
 
 /** @internal */
@@ -2195,6 +2202,12 @@ export function isNamedImportBindings(node: Node): node is NamedImportBindings {
     const kind = node.kind;
     return kind === SyntaxKind.NamedImports
         || kind === SyntaxKind.NamespaceImport;
+}
+
+export function isNamedConsumeBindings(node: Node): node is NamedConsumeBindings {
+    const kind = node.kind;
+    return kind === SyntaxKind.NamedConsumes
+        || kind === SyntaxKind.NamespaceConsume;
 }
 
 /** @internal */
@@ -2307,6 +2320,7 @@ export function canHaveLocals(node: Node): node is HasLocals {
         case SyntaxKind.MethodDeclaration:
         case SyntaxKind.MethodSignature:
         case SyntaxKind.ModuleDeclaration:
+        case SyntaxKind.ScopeDeclaration:
         case SyntaxKind.SetAccessor:
         case SyntaxKind.SourceFile:
         case SyntaxKind.TypeAliasDeclaration:
@@ -2367,7 +2381,10 @@ function isDeclarationStatementKind(kind: SyntaxKind) {
         || kind === SyntaxKind.ImportEqualsDeclaration
         || kind === SyntaxKind.ExportDeclaration
         || kind === SyntaxKind.ExportAssignment
-        || kind === SyntaxKind.NamespaceExportDeclaration;
+        || kind === SyntaxKind.NamespaceExportDeclaration
+        || kind === SyntaxKind.ProvideDeclaration
+        || kind === SyntaxKind.ConsumeDeclaration
+        || kind === SyntaxKind.ScopeDeclaration;
 }
 
 function isStatementKindButNotDeclarationKind(kind: SyntaxKind) {

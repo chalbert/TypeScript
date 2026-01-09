@@ -1,0 +1,73 @@
+//// [tests/cases/compiler/scope/passing/scopedModuleConsume.ts] ////
+
+=== scopedModuleConsume.ts ===
+// Test that scoped modules generate consume methods with proper types
+
+const config = { apiUrl: "https://api.com", timeout: 5000 };
+>config : { apiUrl: string; timeout: number; }
+>       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>{ apiUrl: "https://api.com", timeout: 5000 } : { apiUrl: string; timeout: number; }
+>                                             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>apiUrl : string
+>       : ^^^^^^
+>"https://api.com" : "https://api.com"
+>                  : ^^^^^^^^^^^^^^^^^
+>timeout : number
+>        : ^^^^^^
+>5000 : 5000
+>     : ^^^^
+
+const settings = { theme: "dark", language: "en" };
+>settings : { theme: string; language: string; }
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>{ theme: "dark", language: "en" } : { theme: string; language: string; }
+>                                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>theme : string
+>      : ^^^^^^
+>"dark" : "dark"
+>       : ^^^^^^
+>language : string
+>         : ^^^^^^
+>"en" : "en"
+>     : ^^^^
+
+provide { config, settings };
+>config : { apiUrl: string; timeout: number; }
+>       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>settings : { theme: string; language: string; }
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+// Test consume statement with destructuring syntax - at module level
+consume { config, settings };
+>config : { apiUrl: string; timeout: number; }
+>       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>settings : { theme: string; language: string; }
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+export {};
+
+function useConfiguration() {
+>useConfiguration : () => { configValue: { apiUrl: string; timeout: number; }; settingsValue: { theme: string; language: string; }; }
+>                 : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    // Now config and settings are available with proper types from module-level consume
+    const configValue = config;    // Should be { apiUrl: string; timeout: number; }
+>configValue : { apiUrl: string; timeout: number; }
+>            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>config : { apiUrl: string; timeout: number; }
+>       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    const settingsValue = settings; // Should be { theme: string; language: string; }
+>settingsValue : { theme: string; language: string; }
+>              : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>settings : { theme: string; language: string; }
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    
+    return { configValue, settingsValue };
+>{ configValue, settingsValue } : { configValue: { apiUrl: string; timeout: number; }; settingsValue: { theme: string; language: string; }; }
+>                               : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>configValue : { apiUrl: string; timeout: number; }
+>            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>settingsValue : { theme: string; language: string; }
+>              : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+}

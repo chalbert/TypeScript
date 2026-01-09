@@ -34,6 +34,8 @@ import {
     concatenate,
     ConditionalExpression,
     ConditionalTypeNode,
+    ConsumeClause,
+    ConsumeDeclaration,
     contains,
     createBinaryExpressionTrampoline,
     createDiagnosticForNodeInSourceFile,
@@ -186,6 +188,7 @@ import {
     isModuleExportsAccessExpression,
     isNamedDeclaration,
     isNamespaceExport,
+    isNamespaceProvide,
     isNullishCoalesce,
     isObjectLiteralExpression,
     isObjectLiteralMethod,
@@ -247,6 +250,7 @@ import {
     moduleExportNameIsDefault,
     Mutable,
     NamespaceExportDeclaration,
+    NamespaceProvideDeclaration,
     Node,
     NodeArray,
     NodeFlags,
@@ -270,9 +274,11 @@ import {
     PropertyAccessExpression,
     PropertyDeclaration,
     PropertySignature,
+    ProvideDeclaration,
     QualifiedName,
     removeFileExtension,
     ReturnStatement,
+    ScopeDeclaration,
     ScriptTarget,
     SetAccessorDeclaration,
     setParent,
@@ -1188,6 +1194,9 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
             case SyntaxKind.VariableDeclaration:
                 bindVariableDeclarationFlow(node as VariableDeclaration);
                 break;
+            case SyntaxKind.ScopeDeclaration:
+                bindScopeDeclarationFlow(node as ScopeDeclaration);
+                break;
             case SyntaxKind.PropertyAccessExpression:
             case SyntaxKind.ElementAccessExpression:
                 bindAccessExpressionFlow(node as AccessExpression);
@@ -2073,6 +2082,12 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         }
     }
 
+    function bindScopeDeclarationFlow(node: ScopeDeclaration) {
+        // Scope declarations are always considered initialized since they create runtime objects
+        // No flow mutation needed - the checker will assume they are initialized
+        bindEachChild(node);
+    }
+
     function bindBindingElementFlow(node: BindingElement) {
         // When evaluating a binding pattern, the initializer is evaluated before the binding pattern, per:
         // - https://tc39.es/ecma262/#sec-destructuring-binding-patterns-runtime-semantics-iteratorbindinginitialization
@@ -2394,6 +2409,59 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
             instantiated ? SymbolFlags.ValueModuleExcludes : SymbolFlags.NamespaceModuleExcludes,
         );
         return state;
+    }
+
+    function bindScopeDeclaration(node: ScopeDeclaration) {
+        // Scope declarations create runtime variables with scope object values
+        // Scope declarations always have a name (required by parser)
+        bindBlockScopedDeclaration(node, SymbolFlags.BlockScopedVariable, SymbolFlags.BlockScopedVariableExcludes);
+    }
+
+    function bindProvideDeclaration(node: ProvideDeclaration) {
+        if (!container.symbol || !container.symbol.exports) {
+            // Export * in some sort of block construct
+            bindAnonymousDeclaration(node, SymbolFlags.ExportStar, getDeclarationName(node)!);
+        }
+        else if (!node.provideClause) {
+            // All export * declarations are collected in an __export symbol
+            declareSymbol(container.symbol.exports, container.symbol, node, SymbolFlags.ExportStar, SymbolFlags.None);
+        }
+        else if (isNamespaceProvide(node.provideClause)) {
+            // declareSymbol walks up parents to find name text, parent _must_ be set
+            // but won't be set by the normal binder walk until `bindChildren` later on.
+            setParent(node.provideClause, node);
+            declareSymbol(container.symbol.exports, container.symbol, node.provideClause, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
+        }
+    }
+
+    function bindConsumeDeclaration(node: ConsumeDeclaration) {
+        // If there's a 'from' clause, we need to bind the consumed variables
+        if (node.consumeClause && node.consumeClause) {
+            // Ensure the container has a locals table
+            if (canHaveLocals(container) && !container.locals) {
+                container.locals = createSymbolTable();
+            }
+
+            // Bind the consumed variables as locals in this scope
+            if (node.consumeClause.kind === SyntaxKind.ConsumeClause) {
+                const namedConsumes = node.consumeClause;
+                if (namedConsumes.namedBindings?.kind === SyntaxKind.NamespaceConsume) {
+                    // TODO handle *
+                } else if (namedConsumes.namedBindings?.kind === SyntaxKind.NamedConsumes) {
+                    for (const consumeSpecifier of namedConsumes.namedBindings.elements) {
+                        const localName = consumeSpecifier.name;
+                        if (isIdentifier(localName)) {
+                            // Create and declare a symbol for the consumed variable
+                            if (canHaveLocals(container)) {
+                                declareSymbol(container.locals!, /*parent*/ undefined, consumeSpecifier, SymbolFlags.FunctionScopedVariable, SymbolFlags.FunctionScopedVariableExcludes);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // For consume declarations without 'from' clause, keep the old behavior
+        // (validation-only and should not create symbols)
     }
 
     function bindFunctionOrConstructorType(node: SignatureDeclaration | JSDocSignature): void {
@@ -3037,7 +3105,22 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
                 return bindEnumDeclaration(node as EnumDeclaration);
             case SyntaxKind.ModuleDeclaration:
                 return bindModuleDeclaration(node as ModuleDeclaration);
-            // Jsx-attributes
+            case SyntaxKind.ScopeDeclaration:
+                return bindScopeDeclaration(node as ScopeDeclaration);
+
+            // Consumers and provides
+            case SyntaxKind.ConsumeDeclaration:
+            case SyntaxKind.NamespaceConsume:
+            case SyntaxKind.ConsumeSpecifier:
+            case SyntaxKind.ProvideSpecifier:
+                return declareSymbolAndAddToSymbolTable(node as Declaration, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
+            case SyntaxKind.NamespaceProvideDeclaration:
+                return bindNamespaceProvideDeclaration(node as NamespaceProvideDeclaration);
+            case SyntaxKind.ConsumeClause:
+                return bindConsumeClause(node as ConsumeClause);
+            case SyntaxKind.ProvideDeclaration:
+                return bindProvideDeclaration(node as ProvideDeclaration);
+
             case SyntaxKind.JsxAttributes:
                 return bindJsxAttributes(node as JsxAttributes);
             case SyntaxKind.JsxAttribute:
@@ -3161,6 +3244,23 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         }
     }
 
+    function bindNamespaceProvideDeclaration(node: NamespaceProvideDeclaration) {
+        if (some(node.modifiers)) {
+            file.bindDiagnostics.push(createDiagnosticForNode(node, Diagnostics.Modifiers_cannot_appear_here));
+        }
+        const diag = !isSourceFile(node.parent) ? Diagnostics.Global_module_exports_may_only_appear_at_top_level
+            : !isExternalModule(node.parent) ? Diagnostics.Global_module_exports_may_only_appear_in_module_files
+            : !node.parent.isDeclarationFile ? Diagnostics.Global_module_exports_may_only_appear_in_declaration_files
+            : undefined;
+        if (diag) {
+            file.bindDiagnostics.push(createDiagnosticForNode(node, diag));
+        }
+        else {
+            file.symbol.globalExports = file.symbol.globalExports || createSymbolTable();
+            declareSymbol(file.symbol.globalExports, file.symbol, node, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
+        }
+    }
+
     function bindExportDeclaration(node: ExportDeclaration) {
         if (!container.symbol || !container.symbol.exports) {
             // Export * in some sort of block construct
@@ -3179,6 +3279,12 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
     }
 
     function bindImportClause(node: ImportClause) {
+        if (node.name) {
+            declareSymbolAndAddToSymbolTable(node, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
+        }
+    }
+
+    function bindConsumeClause(node: ConsumeClause) {
         if (node.name) {
             declareSymbolAndAddToSymbolTable(node, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
         }
@@ -3826,6 +3932,7 @@ export function getContainerFlags(node: Node): ContainerFlags {
             return ContainerFlags.IsContainer | ContainerFlags.IsInterface;
 
         case SyntaxKind.ModuleDeclaration:
+        case SyntaxKind.ScopeDeclaration:
         case SyntaxKind.TypeAliasDeclaration:
         case SyntaxKind.MappedType:
         case SyntaxKind.IndexSignature:

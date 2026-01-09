@@ -1,0 +1,39 @@
+//// [tests/cases/compiler/scope/passing/pureScoped.ts] ////
+
+=== pureScoped.ts ===
+// Test pure scoped module functionality
+const config = { apiUrl: "https://api.com", timeout: 5000 };
+>config : { apiUrl: string; timeout: number; }
+>       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>{ apiUrl: "https://api.com", timeout: 5000 } : { apiUrl: string; timeout: number; }
+>                                             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>apiUrl : string
+>       : ^^^^^^
+>"https://api.com" : "https://api.com"
+>                  : ^^^^^^^^^^^^^^^^^
+>timeout : number
+>        : ^^^^^^
+>5000 : 5000
+>     : ^^^^
+
+const settings = { theme: "dark", language: "en" };
+>settings : { theme: string; language: string; }
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>{ theme: "dark", language: "en" } : { theme: string; language: string; }
+>                                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>theme : string
+>      : ^^^^^^
+>"dark" : "dark"
+>       : ^^^^^^
+>language : string
+>         : ^^^^^^
+>"en" : "en"
+>     : ^^^^
+
+provide { config, settings };
+>config : { apiUrl: string; timeout: number; }
+>       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>settings : { theme: string; language: string; }
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+export {};

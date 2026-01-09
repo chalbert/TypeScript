@@ -1,0 +1,32 @@
+//// [tests/cases/compiler/scope/passing/scriptThis.ts] ////
+
+=== scriptThis.ts ===
+// Test top-level 'this' without scope syntax (should be global object)
+
+console.log(this); // In script mode: points to global object
+>console.log(this) : void
+>                  : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>this : undefined
+>     : ^^^^^^^^^
+
+console.log(typeof this); // Should be "object" in script mode
+>console.log(typeof this) : void
+>                         : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>typeof this : "string" | "number" | "bigint" | "boolean" | "symbol" | "undefined" | "object" | "function"
+>            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>this : undefined
+>     : ^^^^^^^^^
+
+export {};

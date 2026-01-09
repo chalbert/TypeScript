@@ -1,0 +1,40 @@
+//// [tests/cases/compiler/scope/passing/scopeModuleVars.ts] ////
+
+=== scopeModuleVars.ts ===
+// Test global variable behavior with scope syntax (should be module-local)
+
+scope test {
+>test : error
+
+    let value = 42;
+>value : number
+>      : ^^^^^^
+>42 : 42
+>   : ^^
+}
+
+var globalVar = "I am a variable";
+>globalVar : string
+>          : ^^^^^^
+>"I am a variable" : "I am a variable"
+>                  : ^^^^^^^^^^^^^^^^^
+
+declare var window: any;
+>window : any
+
+console.log(window.globalVar); // Should be undefined in module mode
+>console.log(window.globalVar) : void
+>                              : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>window.globalVar : any
+>window : any
+>       : ^^^
+>globalVar : any
+>          : ^^^
+
+export {};

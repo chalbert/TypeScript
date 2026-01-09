@@ -1,0 +1,100 @@
+//// [tests/cases/compiler/scope/passing/scopeProvideConsume.ts] ////
+
+=== scopeProvideConsume.ts ===
+// Test comprehensive provide and consume functionality
+
+scope dataScope {
+    const message = "Hello TypeScript";
+>message : Symbol(message, Decl(scopeProvideConsume.ts, 3, 9))
+
+    const count = 100;
+>count : Symbol(count, Decl(scopeProvideConsume.ts, 4, 9))
+
+    const isActive = true;
+>isActive : Symbol(isActive, Decl(scopeProvideConsume.ts, 5, 9))
+
+    const items = [1, 2, 3];
+>items : Symbol(items, Decl(scopeProvideConsume.ts, 6, 9))
+    
+    provide { message, count, isActive, items };
+>message : Symbol(message, Decl(scopeProvideConsume.ts, 8, 13))
+>count : Symbol(count, Decl(scopeProvideConsume.ts, 8, 22))
+>isActive : Symbol(isActive, Decl(scopeProvideConsume.ts, 8, 29))
+>items : Symbol(items, Decl(scopeProvideConsume.ts, 8, 39))
+}
+
+// Test consuming different types (async)
+async function testConsume() {
+>testConsume : Symbol(testConsume, Decl(scopeProvideConsume.ts, 9, 1))
+
+    const text = await dataScope.consume('message');
+>text : Symbol(text, Decl(scopeProvideConsume.ts, 13, 9))
+>dataScope.consume : Symbol(consume)
+>dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
+>consume : Symbol(consume)
+
+    const num = await dataScope.consume('count');  
+>num : Symbol(num, Decl(scopeProvideConsume.ts, 14, 9))
+>dataScope.consume : Symbol(consume)
+>dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
+>consume : Symbol(consume)
+
+    const flag = await dataScope.consume('isActive');
+>flag : Symbol(flag, Decl(scopeProvideConsume.ts, 15, 9))
+>dataScope.consume : Symbol(consume)
+>dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
+>consume : Symbol(consume)
+
+    const list = await dataScope.consume('items');
+>list : Symbol(list, Decl(scopeProvideConsume.ts, 16, 9))
+>dataScope.consume : Symbol(consume)
+>dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
+>consume : Symbol(consume)
+    
+    console.log('All values consumed successfully');
+>console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>console : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+    
+    // Test that scope name still works
+    console.log('Scope name:', dataScope.name);
+>console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>console : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>dataScope.name : Symbol(name)
+>dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
+>name : Symbol(name)
+}
+
+testConsume();
+>testConsume : Symbol(testConsume, Decl(scopeProvideConsume.ts, 9, 1))
+
+// Test error for unknown key
+scope emptyScope {
+    // No provides
+}
+
+async function testError() {
+>testError : Symbol(testError, Decl(scopeProvideConsume.ts, 29, 1))
+
+    try {
+        await emptyScope.consume('anything');
+>emptyScope.consume : Symbol(consume)
+>emptyScope : Symbol(emptyScope, Decl(scopeProvideConsume.ts, 24, 14))
+>consume : Symbol(consume)
+
+    } catch (e) {
+>e : Symbol(e, Decl(scopeProvideConsume.ts, 34, 13))
+
+        console.log('Expected error:', e.message);
+>console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>console : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>e : Symbol(e, Decl(scopeProvideConsume.ts, 34, 13))
+    }
+}
+
+testError();
+>testError : Symbol(testError, Decl(scopeProvideConsume.ts, 29, 1))
+
+export {};

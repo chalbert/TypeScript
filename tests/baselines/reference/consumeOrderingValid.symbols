@@ -1,0 +1,28 @@
+//// [tests/cases/compiler/scope/passing/consumeOrderingValid.ts] ////
+
+=== consumeOrderingValid.ts ===
+// Test valid consume statement ordering at module level
+
+import fs from 'fs';
+>fs : Symbol(fs, Decl(consumeOrderingValid.ts, 2, 6))
+
+// This should be valid - consume after imports
+consume { config, settings };
+>config : Symbol(config, Decl(consumeOrderingValid.ts, 5, 9), Decl(consumeOrderingValid.ts, 7, 5))
+>settings : Symbol(settings, Decl(consumeOrderingValid.ts, 5, 17), Decl(consumeOrderingValid.ts, 8, 5))
+
+const config = { apiUrl: "https://api.com", timeout: 5000 };
+>config : Symbol(config, Decl(consumeOrderingValid.ts, 5, 9), Decl(consumeOrderingValid.ts, 7, 5))
+>apiUrl : Symbol(apiUrl, Decl(consumeOrderingValid.ts, 7, 16))
+>timeout : Symbol(timeout, Decl(consumeOrderingValid.ts, 7, 43))
+
+const settings = { theme: "dark", language: "en" };
+>settings : Symbol(settings, Decl(consumeOrderingValid.ts, 5, 17), Decl(consumeOrderingValid.ts, 8, 5))
+>theme : Symbol(theme, Decl(consumeOrderingValid.ts, 8, 18))
+>language : Symbol(language, Decl(consumeOrderingValid.ts, 8, 33))
+
+provide { config, settings };
+>config : Symbol(config, Decl(consumeOrderingValid.ts, 10, 9))
+>settings : Symbol(settings, Decl(consumeOrderingValid.ts, 10, 17))
+
+export {};

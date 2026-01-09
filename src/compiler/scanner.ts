@@ -217,6 +217,9 @@ export const textToKeywordObj: MapLike<KeywordSyntaxKind> = {
     async: SyntaxKind.AsyncKeyword,
     await: SyntaxKind.AwaitKeyword,
     of: SyntaxKind.OfKeyword,
+    scope: SyntaxKind.ScopeKeyword,
+    provide: SyntaxKind.ProvideKeyword,
+    consume: SyntaxKind.ConsumeKeyword,
 };
 
 const textToKeyword = new Map(Object.entries(textToKeywordObj));

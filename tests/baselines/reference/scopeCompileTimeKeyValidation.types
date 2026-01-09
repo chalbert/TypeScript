@@ -1,0 +1,105 @@
+//// [tests/cases/compiler/scope/passing/scopeCompileTimeKeyValidation.ts] ////
+
+=== scopeCompileTimeKeyValidation.ts ===
+// Test that unknown keys are rejected at compile time
+
+scope testScope {
+>testScope : any
+>          : ^^^
+
+    const message = "Hello";
+>message : "Hello"
+>        : ^^^^^^^
+>"Hello" : "Hello"
+>        : ^^^^^^^
+
+    const count = 42;
+>count : 42
+>      : ^^
+>42 : 42
+>   : ^^
+    
+    provide { message, count };
+>message : "Hello"
+>        : ^^^^^^^
+>count : 42
+>      : ^^
+}
+
+// Valid usage should work (async)
+async function testValidKeys() {
+>testValidKeys : () => Promise<void>
+>              : ^^^^^^^^^^^^^^^^^^^
+
+    const validMessage = await testScope.consume('message');
+>validMessage : "Hello"
+>             : ^^^^^^^
+>await testScope.consume('message') : "Hello"
+>                                   : ^^^^^^^
+>testScope.consume('message') : "Hello"
+>                             : ^^^^^^^
+>testScope.consume : { (key: "message"): "Hello"; (key: "count"): 42; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message"): "Hello"; consume(key: "count"): 42; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): "Hello"; (key: "count"): 42; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'message' : "message"
+>          : ^^^^^^^^^
+
+    const validCount = await testScope.consume('count');
+>validCount : 42
+>           : ^^
+>await testScope.consume('count') : 42
+>                                 : ^^
+>testScope.consume('count') : 42
+>                           : ^^
+>testScope.consume : { (key: "message"): "Hello"; (key: "count"): 42; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message"): "Hello"; consume(key: "count"): 42; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): "Hello"; (key: "count"): 42; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'count' : "count"
+>        : ^^^^^^^
+}
+
+// Invalid usage should cause compile errors
+async function testInvalidKeys() {
+>testInvalidKeys : () => Promise<void>
+>                : ^^^^^^^^^^^^^^^^^^^
+
+    const invalidKey1 = await testScope.consume('unknown'); // error: Argument of type '"unknown"' is not assignable
+>invalidKey1 : never
+>            : ^^^^^
+>await testScope.consume('unknown') : never
+>                                   : ^^^^^
+>testScope.consume('unknown') : never
+>                             : ^^^^^
+>testScope.consume : { (key: "message"): "Hello"; (key: "count"): 42; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message"): "Hello"; consume(key: "count"): 42; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): "Hello"; (key: "count"): 42; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'unknown' : "unknown"
+>          : ^^^^^^^^^
+
+    const invalidKey2 = await testScope.consume('missing'); // error: Argument of type '"missing"' is not assignable
+>invalidKey2 : never
+>            : ^^^^^
+>await testScope.consume('missing') : never
+>                                   : ^^^^^
+>testScope.consume('missing') : never
+>                             : ^^^^^
+>testScope.consume : { (key: "message"): "Hello"; (key: "count"): 42; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message"): "Hello"; consume(key: "count"): 42; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): "Hello"; (key: "count"): 42; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'missing' : "missing"
+>          : ^^^^^^^^^
+}
+
+export {};

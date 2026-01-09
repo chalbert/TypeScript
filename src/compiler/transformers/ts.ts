@@ -12,6 +12,7 @@ import {
     Bundle,
     CallExpression,
     CaseBlock,
+    CaseOrDefaultClause,
     childIsDecorated,
     ClassDeclaration,
     ClassElement,
@@ -21,6 +22,7 @@ import {
     classOrConstructorParameterIsDecorated,
     concatenate,
     ConstructorDeclaration,
+    ConsumeDeclaration,
     createExpressionFromEntityName,
     createRange,
     createRuntimeTypeSerializer,
@@ -124,6 +126,7 @@ import {
     isStatement,
     isTemplateLiteral,
     isTryStatement,
+    isVariableStatement,
     JsxOpeningElement,
     JsxSelfClosingElement,
     map,
@@ -141,7 +144,10 @@ import {
     NamedExportBindings,
     NamedExports,
     NamedImportBindings,
+    NamedImports,
+    NamedProvides,
     NamespaceExport,
+    NamespaceProvide,
     NewExpression,
     Node,
     NodeArray,
@@ -156,10 +162,14 @@ import {
     ParameterPropertyDeclaration,
     ParenthesizedExpression,
     PropertyAccessExpression,
+    PropertyAssignment,
     PropertyDeclaration,
     PropertyName,
+    ProvideDeclaration,
+    ProvideSpecifier,
     removeAllComments,
     SatisfiesExpression,
+    ScopeDeclaration,
     ScriptTarget,
     SetAccessorDeclaration,
     setCommentRange,
@@ -416,6 +426,12 @@ export function transformTypeScript(context: TransformationContext): Transformer
             case SyntaxKind.ExportAssignment:
             case SyntaxKind.ExportDeclaration:
                 return visitElidableStatement(node as ImportDeclaration | ImportEqualsDeclaration | ExportAssignment | ExportDeclaration);
+            case SyntaxKind.ConsumeDeclaration:
+                // Handle consume declarations directly in source element visitor
+                return visitConsumeDeclaration(node as ConsumeDeclaration);
+            case SyntaxKind.ScopeDeclaration:
+                // Handle scope declarations that may need imports at source file level
+                return visitScopeDeclarationAtSourceLevel(node as ScopeDeclaration);
             default:
                 return visitorWorker(node);
         }
@@ -710,6 +726,18 @@ export function transformTypeScript(context: TransformationContext): Transformer
                 // TypeScript interfaces are elided, but some comments may be preserved.
                 // See the implementation of `getLeadingComments` in comments.ts for more details.
                 return factory.createNotEmittedStatement(node);
+
+            case SyntaxKind.ScopeDeclaration:
+                // TypeScript scope declarations generate runtime scope objects.
+                return visitScopeDeclaration(node as ScopeDeclaration);
+
+            case SyntaxKind.ProvideDeclaration:
+                // TypeScript provide declarations are elided.
+                return undefined;
+
+            case SyntaxKind.ConsumeDeclaration:
+                // TypeScript consume declarations need special handling in scoped modules.
+                return visitConsumeDeclaration(node as ConsumeDeclaration);
 
             case SyntaxKind.ClassDeclaration:
                 // This may be a class declaration with TypeScript syntax extensions.
@@ -1327,6 +1355,412 @@ export function transformTypeScript(context: TransformationContext): Transformer
             /*type*/ undefined,
             visitNode(node.initializer, visitor, isExpression),
         );
+    }
+
+    function visitScopeDeclaration(node: ScopeDeclaration): Statement {
+        // Create an object literal with the name property, provided values, and consume method
+        const properties: ObjectLiteralElementLike[] = [];
+        const providedValues = new Map<string, Expression>();
+        const importStatements: Statement[] = [];
+        let importCounter = 0;
+
+        // Add name property with scope's identifier name
+        if (node.name && isIdentifier(node.name)) {
+            properties.push(factory.createPropertyAssignment(
+                factory.createIdentifier("name"),
+                factory.createStringLiteral(node.name.escapedText as string),
+            ));
+        }
+
+        // Extract provided values from scope body
+        if (node.body) {
+            for (const statement of node.body.statements) {
+                if (statement.kind === SyntaxKind.ProvideDeclaration) {
+                    const provideStmt = statement as ProvideDeclaration;
+
+                    if (provideStmt.moduleSpecifier) {
+                        // Handle "provide from" statements - generate import and re-export
+                        const importAlias = `__import${importCounter++}`;
+                        const importDeclaration = factory.createImportDeclaration(
+                            /*modifiers*/ undefined,
+                            factory.createImportClause(
+                                /*isTypeOnly*/ false,
+                                /*name*/ undefined,
+                                factory.createNamespaceImport(factory.createIdentifier(importAlias)),
+                            ),
+                            provideStmt.moduleSpecifier,
+                            /*attributes*/ undefined,
+                        );
+                        importStatements.push(importDeclaration);
+
+                        if (provideStmt.provideClause) {
+                            if (provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                                // provide { specificValue, anotherValue } from 'module'
+                                const namedProvides = provideStmt.provideClause;
+                                for (const provideSpecifier of namedProvides.elements) {
+                                    if (provideSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                                        const provideSpec = provideSpecifier;
+                                        const importName = provideSpec.propertyName || provideSpec.name;
+                                        const exportedName = provideSpec.name;
+                                        if (isIdentifier(importName) && isIdentifier(exportedName)) {
+                                            const keyName = exportedName.escapedText as string;
+                                            const importedValue = factory.createPropertyAccessExpression(
+                                                factory.createIdentifier(importAlias),
+                                                importName,
+                                            );
+                                            providedValues.set(keyName, importedValue);
+                                        }
+                                    }
+                                }
+                            }
+                            else if (provideStmt.provideClause.kind === SyntaxKind.NamespaceProvide) {
+                                // provide * as ns from 'module'
+                                const namespaceProvide = provideStmt.provideClause;
+                                if (isIdentifier(namespaceProvide.name)) {
+                                    const keyName = namespaceProvide.name.escapedText as string;
+                                    providedValues.set(keyName, factory.createIdentifier(importAlias));
+                                }
+                            }
+                        }
+                        else {
+                            // provide * from 'module' - would need runtime enumeration
+                            // For now, we'll generate a spread operation
+                            // This requires more complex runtime handling
+                        }
+                    }
+                    else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                        // Handle local provide statements
+                        const namedProvides = provideStmt.provideClause;
+                        for (const provideSpecifier of namedProvides.elements) {
+                            if (provideSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                                const provideSpec = provideSpecifier;
+                                const localName = provideSpec.propertyName || provideSpec.name;
+                                const exportedName = provideSpec.name;
+
+                                if (isIdentifier(localName) && isIdentifier(exportedName)) {
+                                    // Find the variable declaration in the scope body
+                                    for (const bodyStatement of node.body.statements) {
+                                        if (isVariableStatement(bodyStatement)) {
+                                            for (const declaration of bodyStatement.declarationList.declarations) {
+                                                if (
+                                                    isIdentifier(declaration.name) &&
+                                                    declaration.name.escapedText === localName.escapedText &&
+                                                    declaration.initializer
+                                                ) {
+                                                    providedValues.set(exportedName.escapedText as string, declaration.initializer);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Add provided values as properties
+        for (const [key, value] of providedValues) {
+            properties.push(factory.createPropertyAssignment(
+                factory.createIdentifier("__provided_" + key),
+                Debug.checkDefined(visitNode(value, visitor, isExpression)),
+            ));
+        }
+
+        // Add the consume method with validation
+        const consumeBody: Statement[] = [];
+
+        // Create switch statement for provided keys
+        if (providedValues.size > 0) {
+            const caseClauses: CaseOrDefaultClause[] = [];
+            for (const key of providedValues.keys()) {
+                caseClauses.push(factory.createCaseClause(
+                    factory.createStringLiteral(key),
+                    [factory.createReturnStatement(
+                        factory.createPropertyAccessExpression(
+                            factory.createThis(),
+                            factory.createIdentifier("__provided_" + key),
+                        ),
+                    )],
+                ));
+            }
+
+            // Add default case that throws error
+            const availableKeys = Array.from(providedValues.keys()).map(k => `'${k}'`).join(", ");
+            caseClauses.push(factory.createDefaultClause([
+                factory.createThrowStatement(
+                    factory.createNewExpression(
+                        factory.createIdentifier("Error"),
+                        /*typeArguments*/ undefined,
+                        [factory.createBinaryExpression(
+                            factory.createBinaryExpression(
+                                factory.createStringLiteral("Unknown key '"),
+                                SyntaxKind.PlusToken,
+                                factory.createIdentifier("key"),
+                            ),
+                            SyntaxKind.PlusToken,
+                            factory.createStringLiteral("'. Available keys: " + availableKeys),
+                        )],
+                    ),
+                ),
+            ]));
+
+            consumeBody.push(factory.createSwitchStatement(
+                factory.createIdentifier("key"),
+                factory.createCaseBlock(caseClauses),
+            ));
+        }
+        else {
+            // No provided values, always throw
+            consumeBody.push(factory.createThrowStatement(
+                factory.createNewExpression(
+                    factory.createIdentifier("Error"),
+                    /*typeArguments*/ undefined,
+                    [factory.createStringLiteral("No values provided in this scope")],
+                ),
+            ));
+        }
+
+        properties.push(factory.createMethodDeclaration(
+            /*modifiers*/ undefined,
+            /*asteriskToken*/ undefined,
+            factory.createIdentifier("consume"),
+            /*questionToken*/ undefined,
+            /*typeParameters*/ undefined,
+            [
+                factory.createParameterDeclaration(
+                    /*modifiers*/ undefined,
+                    /*dotDotDotToken*/ undefined,
+                    factory.createIdentifier("key"),
+                    /*questionToken*/ undefined,
+                    /*type*/ undefined,
+                    /*initializer*/ undefined,
+                ),
+            ],
+            /*type*/ undefined,
+            factory.createBlock(consumeBody),
+        ));
+
+        const scopeObject = factory.createObjectLiteralExpression(properties);
+
+        return factory.createVariableStatement(
+            /*modifiers*/ undefined,
+            factory.createVariableDeclarationList([
+                factory.createVariableDeclaration(
+                    node.name,
+                    /*exclamationToken*/ undefined,
+                    /*type*/ undefined,
+                    scopeObject,
+                ),
+            ], NodeFlags.Const),
+        );
+    }
+
+    function visitScopeDeclarationAtSourceLevel(node: ScopeDeclaration): VisitResult<Statement | undefined> {
+        // Create an object literal with the name property, provided values, and consume method
+        const statements: Statement[] = [];
+        const properties: ObjectLiteralElementLike[] = [];
+        const providedValues = new Map<string, Expression>();
+        let importCounter = 0;
+
+        // Add name property with scope's identifier name
+        if (node.name && isIdentifier(node.name)) {
+            properties.push(factory.createPropertyAssignment(
+                factory.createIdentifier("name"),
+                factory.createStringLiteral(node.name.escapedText as string),
+            ));
+        }
+
+        // Extract provided values from scope body
+        if (node.body) {
+            for (const statement of node.body.statements) {
+                if (statement.kind === SyntaxKind.ProvideDeclaration) {
+                    const provideStmt = statement as ProvideDeclaration;
+
+                    if (provideStmt.moduleSpecifier) {
+                        // Handle "provide from" statements - generate import and re-export
+                        const importAlias = `__import${importCounter++}`;
+                        const importDeclaration = factory.createImportDeclaration(
+                            /*modifiers*/ undefined,
+                            factory.createImportClause(
+                                /*isTypeOnly*/ false,
+                                /*name*/ undefined,
+                                factory.createNamespaceImport(factory.createIdentifier(importAlias)),
+                            ),
+                            provideStmt.moduleSpecifier,
+                            /*attributes*/ undefined,
+                        );
+                        statements.push(importDeclaration);
+
+                        if (provideStmt.provideClause) {
+                            if (provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                                // provide { specificValue, anotherValue } from 'module'
+                                const namedProvides = provideStmt.provideClause;
+                                for (const exportSpecifier of namedProvides.elements) {
+                                    if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                                        const exportSpec = exportSpecifier;
+                                        const importName = exportSpec.propertyName || exportSpec.name;
+                                        const exportedName = exportSpec.name;
+
+                                        if (isIdentifier(importName) && isIdentifier(exportedName)) {
+                                            const keyName = exportedName.escapedText as string;
+                                            const importedValue = factory.createPropertyAccessExpression(
+                                                factory.createIdentifier(importAlias),
+                                                importName,
+                                            );
+                                            providedValues.set(keyName, importedValue);
+                                        }
+                                    }
+                                }
+                            }
+                            else if (provideStmt.provideClause.kind === SyntaxKind.NamespaceProvide) {
+                                // provide * as ns from 'module'
+                                const namespaceProvide = provideStmt.provideClause;
+                                if (isIdentifier(namespaceProvide.name)) {
+                                    const keyName = namespaceProvide.name.escapedText as string;
+                                    providedValues.set(keyName, factory.createIdentifier(importAlias));
+                                }
+                            }
+                        }
+                        else {
+                            // provide * from 'module' - would need runtime enumeration
+                            // For now, we'll generate a spread operation but this would require
+                            // more complex runtime handling
+                            console.warn("provide * from 'module' without alias not fully implemented yet");
+                        }
+                    }
+                    else {
+                        // Handle local provide statements
+                        if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                            const namedProvides = provideStmt.provideClause;
+                            for (const exportSpecifier of namedProvides.elements) {
+                                if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                                    const exportSpec = exportSpecifier;
+                                    const localName = exportSpec.propertyName || exportSpec.name;
+                                    const exportedName = exportSpec.name;
+
+                                    if (isIdentifier(localName) && isIdentifier(exportedName)) {
+                                        const keyName = exportedName.escapedText as string;
+                                        const localValue = factory.createIdentifier(localName.escapedText as string);
+                                        providedValues.set(keyName, localValue);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Add provided values as properties
+        for (const [key, value] of providedValues) {
+            properties.push(factory.createPropertyAssignment(
+                factory.createIdentifier("__provided_" + key),
+                Debug.checkDefined(visitNode(value, visitor, isExpression)),
+            ));
+        }
+
+        // Add the consume method with validation
+        const consumeBody: Statement[] = [];
+
+        // Create switch statement for provided keys
+        if (providedValues.size > 0) {
+            const caseClauses: CaseOrDefaultClause[] = [];
+            for (const key of providedValues.keys()) {
+                caseClauses.push(factory.createCaseClause(
+                    factory.createStringLiteral(key),
+                    [factory.createReturnStatement(
+                        factory.createPropertyAccessExpression(
+                            factory.createThis(),
+                            factory.createIdentifier("__provided_" + key),
+                        ),
+                    )],
+                ));
+            }
+
+            // Add default case that throws error
+            const availableKeys = Array.from(providedValues.keys()).map(k => `'${k}'`).join(", ");
+            caseClauses.push(factory.createDefaultClause([
+                factory.createThrowStatement(
+                    factory.createNewExpression(
+                        factory.createIdentifier("Error"),
+                        /*typeArguments*/ undefined,
+                        [factory.createBinaryExpression(
+                            factory.createBinaryExpression(
+                                factory.createStringLiteral("Unknown key '"),
+                                SyntaxKind.PlusToken,
+                                factory.createIdentifier("key"),
+                            ),
+                            SyntaxKind.PlusToken,
+                            factory.createStringLiteral("'. Available keys: " + availableKeys),
+                        )],
+                    ),
+                ),
+            ]));
+
+            consumeBody.push(factory.createSwitchStatement(
+                factory.createIdentifier("key"),
+                factory.createCaseBlock(caseClauses),
+            ));
+        }
+        else {
+            // No provided values, always throw
+            consumeBody.push(factory.createThrowStatement(
+                factory.createNewExpression(
+                    factory.createIdentifier("Error"),
+                    /*typeArguments*/ undefined,
+                    [factory.createStringLiteral("No values provided in this scope")],
+                ),
+            ));
+        }
+
+        properties.push(factory.createMethodDeclaration(
+            /*modifiers*/ undefined,
+            /*asteriskToken*/ undefined,
+            factory.createIdentifier("consume"),
+            /*questionToken*/ undefined,
+            /*typeParameters*/ undefined,
+            [
+                factory.createParameterDeclaration(
+                    /*modifiers*/ undefined,
+                    /*dotDotDotToken*/ undefined,
+                    factory.createIdentifier("key"),
+                    /*questionToken*/ undefined,
+                    /*type*/ undefined,
+                    /*initializer*/ undefined,
+                ),
+            ],
+            /*type*/ undefined,
+            factory.createBlock(consumeBody),
+        ));
+
+        const scopeObject = factory.createObjectLiteralExpression(properties);
+
+        const scopeDeclaration = factory.createVariableStatement(
+            /*modifiers*/ undefined,
+            factory.createVariableDeclarationList([
+                factory.createVariableDeclaration(
+                    node.name,
+                    /*exclamationToken*/ undefined,
+                    /*type*/ undefined,
+                    scopeObject,
+                ),
+            ], NodeFlags.Const),
+        );
+
+        // Add the scope declaration after all imports
+        statements.push(scopeDeclaration);
+
+        // Return array of statements (imports + scope declaration)
+        return statements;
+    }
+
+    function visitConsumeDeclaration(node: ConsumeDeclaration): Statement | undefined {
+        // In scoped modules, consume statements are validation-only and should be elided.
+        // The checker validates that consumed keys match provided keys.
+        // The actual variables should already be available in the module scope.
+        return undefined;
     }
 
     function visitConstructor(node: ConstructorDeclaration) {

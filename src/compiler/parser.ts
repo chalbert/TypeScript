@@ -49,6 +49,9 @@ import {
     ConstructorDeclaration,
     ConstructorTypeNode,
     ConstructSignatureDeclaration,
+    ConsumeClause,
+    ConsumeDeclaration,
+    ConsumeSpecifier,
     containsParseError,
     ContinueStatement,
     convertToJson,
@@ -260,16 +263,23 @@ import {
     ModuleDeclaration,
     ModuleExportName,
     ModuleKind,
+    ModuleProvideName,
     Mutable,
+    NamedConsumes,
     NamedExportBindings,
     NamedExports,
     NamedImports,
     NamedImportsOrExports,
+    NamedProvideBindings,
+    NamedProvides,
     NamedTupleMember,
+    NamespaceConsume,
     NamespaceDeclaration,
     NamespaceExport,
     NamespaceExportDeclaration,
     NamespaceImport,
+    NamespaceProvide,
+    NamespaceProvideDeclaration,
     NewExpression,
     Node,
     NodeArray,
@@ -314,6 +324,8 @@ import {
     PropertyDeclaration,
     PropertyName,
     PropertySignature,
+    ProvideDeclaration,
+    ProvideSpecifier,
     PunctuationOrKeywordSyntaxKind,
     PunctuationSyntaxKind,
     QualifiedName,
@@ -325,6 +337,8 @@ import {
     RestTypeNode,
     ReturnStatement,
     SatisfiesExpression,
+    ScopeBlock,
+    ScopeDeclaration,
     ScriptKind,
     ScriptTarget,
     SetAccessorDeclaration,
@@ -940,6 +954,10 @@ const forEachChildTable: ForEachChildTable = {
         return visitNode(cbNode, node.name) ||
             visitNode(cbNode, node.namedBindings);
     },
+    [SyntaxKind.ConsumeClause]: function forEachChildInConsumeClause<T>(node: ConsumeClause, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+        return visitNode(cbNode, node.name) ||
+            visitNode(cbNode, node.namedBindings);
+    },
     [SyntaxKind.ImportAttributes]: function forEachChildInImportAttributes<T>(node: ImportAttributes, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
         return visitNodes(cbNode, cbNodes, node.elements);
     },
@@ -951,6 +969,10 @@ const forEachChildTable: ForEachChildTable = {
         return visitNodes(cbNode, cbNodes, node.modifiers) ||
             visitNode(cbNode, node.name);
     },
+    [SyntaxKind.NamespaceProvideDeclaration]: function forEachChildInNamespaceProvideDeclaration<T>(node: NamespaceProvideDeclaration, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+        return visitNodes(cbNode, cbNodes, node.modifiers) ||
+            visitNode(cbNode, node.name);
+    },
     [SyntaxKind.NamespaceImport]: function forEachChildInNamespaceImport<T>(node: NamespaceImport, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
         return visitNode(cbNode, node.name);
     },
@@ -958,7 +980,9 @@ const forEachChildTable: ForEachChildTable = {
         return visitNode(cbNode, node.name);
     },
     [SyntaxKind.NamedImports]: forEachChildInNamedImportsOrExports,
+    [SyntaxKind.NamedConsumes]: forEachChildInNamedConsumesOrProvides,
     [SyntaxKind.NamedExports]: forEachChildInNamedImportsOrExports,
+    [SyntaxKind.NamedProvides]: forEachChildInNamedConsumesOrProvides,
     [SyntaxKind.ExportDeclaration]: function forEachChildInExportDeclaration<T>(node: ExportDeclaration, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
         return visitNodes(cbNode, cbNodes, node.modifiers) ||
             visitNode(cbNode, node.exportClause) ||
@@ -966,7 +990,9 @@ const forEachChildTable: ForEachChildTable = {
             visitNode(cbNode, node.attributes);
     },
     [SyntaxKind.ImportSpecifier]: forEachChildInImportOrExportSpecifier,
+    [SyntaxKind.ConsumeSpecifier]: forEachChildInConsumeOrProvideSpecifier,
     [SyntaxKind.ExportSpecifier]: forEachChildInImportOrExportSpecifier,
+    [SyntaxKind.ProvideSpecifier]: forEachChildInConsumeOrProvideSpecifier,
     [SyntaxKind.ExportAssignment]: function forEachChildInExportAssignment<T>(node: ExportAssignment, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
         return visitNodes(cbNode, cbNodes, node.modifiers) ||
             visitNode(cbNode, node.expression);
@@ -1133,6 +1159,22 @@ const forEachChildTable: ForEachChildTable = {
     [SyntaxKind.JSDocOverrideTag]: forEachChildInJSDocTag,
     [SyntaxKind.JSDocImportTag]: forEachChildInJSDocImportTag,
     [SyntaxKind.PartiallyEmittedExpression]: forEachChildInPartiallyEmittedExpression,
+    [SyntaxKind.ScopeDeclaration]: function forEachChildInScopeDeclaration<T>(node: ScopeDeclaration, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+        return visitNodes(cbNode, cbNodes, node.modifiers) ||
+            visitNode(cbNode, node.name) ||
+            visitNode(cbNode, node.body);
+    },
+    [SyntaxKind.ScopeBlock]: function forEachChildInScopeBlock<T>(node: ScopeBlock, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+        return visitNodes(cbNode, cbNodes, node.statements);
+    },
+    [SyntaxKind.ProvideDeclaration]: function forEachChildInProvideDeclaration<T>(node: ProvideDeclaration, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+        return visitNode(cbNode, node.provideClause) ||
+            visitNode(cbNode, node.moduleSpecifier);
+    },
+    [SyntaxKind.ConsumeDeclaration]: function forEachChildInConsumeDeclaration<T>(node: ConsumeDeclaration, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+        return visitNode(cbNode, node.consumeClause) ||
+            visitNode(cbNode, node.consumeClause);
+    },
 };
 
 // shared
@@ -1183,7 +1225,16 @@ function forEachChildInNamedImportsOrExports<T>(node: NamedImports | NamedExport
     return visitNodes(cbNode, cbNodes, node.elements);
 }
 
+function forEachChildInNamedConsumesOrProvides<T>(node: NamedConsumes | NamedProvides, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+    return visitNodes(cbNode, cbNodes, node.elements);
+}
+
 function forEachChildInImportOrExportSpecifier<T>(node: ImportSpecifier | ExportSpecifier, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+    return visitNode(cbNode, node.propertyName) ||
+        visitNode(cbNode, node.name);
+}
+
+function forEachChildInConsumeOrProvideSpecifier<T>(node: ConsumeSpecifier | ProvideSpecifier, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
     return visitNode(cbNode, node.propertyName) ||
         visitNode(cbNode, node.name);
 }
@@ -2920,6 +2971,7 @@ namespace Parser {
             case ParsingContext.HeritageClauses:
                 return isHeritageClause();
             case ParsingContext.ImportOrExportSpecifiers:
+            case ParsingContext.ConsumeOrProvideSpecifiers:
                 // bail out if the next token is [FromKeyword StringLiteral].
                 // That means we're in something like `import { from "mod"`. Stop here can give better error message.
                 if (token() === SyntaxKind.FromKeyword && lookAhead(nextTokenIsStringLiteral)) {
@@ -2935,6 +2987,8 @@ namespace Parser {
                 return true;
             case ParsingContext.JSDocComment:
                 return true;
+            case ParsingContext.ScopeBlockStatements:
+                return !(token() === SyntaxKind.SemicolonToken && inErrorRecovery) && isStartOfStatement();
             case ParsingContext.Count:
                 return Debug.fail("ParsingContext.Count used as a context"); // Not a real context, only a marker.
             default:
@@ -3013,6 +3067,7 @@ namespace Parser {
             case ParsingContext.ObjectBindingElements:
             case ParsingContext.ImportOrExportSpecifiers:
             case ParsingContext.ImportAttributes:
+            case ParsingContext.ScopeBlockStatements:
                 return token() === SyntaxKind.CloseBraceToken;
             case ParsingContext.SwitchClauseStatements:
                 return token() === SyntaxKind.CloseBraceToken || token() === SyntaxKind.CaseKeyword || token() === SyntaxKind.DefaultKeyword;
@@ -3467,6 +3522,7 @@ namespace Parser {
             case ParsingContext.HeritageClauses:
                 return parseErrorAtCurrentToken(Diagnostics.Unexpected_token_expected);
             case ParsingContext.ImportOrExportSpecifiers:
+            case ParsingContext.ConsumeOrProvideSpecifiers:
                 if (token() === SyntaxKind.FromKeyword) {
                     return parseErrorAtCurrentToken(Diagnostics._0_expected, "}");
                 }
@@ -3479,6 +3535,8 @@ namespace Parser {
                 return parseErrorAtCurrentToken(Diagnostics.Identifier_or_string_literal_expected);
             case ParsingContext.JSDocComment:
                 return parseErrorAtCurrentToken(Diagnostics.Identifier_expected);
+            case ParsingContext.ScopeBlockStatements:
+                return parseErrorAtCurrentToken(Diagnostics.Declaration_or_statement_expected);
             case ParsingContext.Count:
                 return Debug.fail("ParsingContext.Count used as a context"); // Not a real context, only a marker.
             default:
@@ -7205,6 +7263,14 @@ namespace Parser {
                 case SyntaxKind.TypeKeyword:
                 case SyntaxKind.DeferKeyword:
                     return nextTokenIsIdentifierOnSameLine();
+                case SyntaxKind.ScopeKeyword:
+                    return true;
+                case SyntaxKind.ProvideKeyword:
+                    return true;
+                case SyntaxKind.ConsumeKeyword:
+                    // consume statement: "consume { ... }"
+                    nextToken();
+                    return token() === SyntaxKind.OpenBraceToken;
                 case SyntaxKind.ModuleKeyword:
                 case SyntaxKind.NamespaceKeyword:
                     return nextTokenIsIdentifierOrStringLiteralOnSameLine();
@@ -7296,8 +7362,11 @@ namespace Parser {
                 return true;
 
             case SyntaxKind.ImportKeyword:
+            case SyntaxKind.ConsumeKeyword:
                 return isStartOfDeclaration() || lookAhead(nextTokenIsOpenParenOrLessThanOrDot);
 
+            case SyntaxKind.ProvideKeyword:
+                return true;
             case SyntaxKind.ConstKeyword:
             case SyntaxKind.ExportKeyword:
                 return isStartOfDeclaration();
@@ -7309,6 +7378,7 @@ namespace Parser {
             case SyntaxKind.NamespaceKeyword:
             case SyntaxKind.TypeKeyword:
             case SyntaxKind.GlobalKeyword:
+            case SyntaxKind.ScopeKeyword:
             case SyntaxKind.DeferKeyword:
                 // When these don't start a declaration, they're an identifier in an expression statement
                 return true;
@@ -7434,6 +7504,7 @@ namespace Parser {
                 return parseDebuggerStatement();
             case SyntaxKind.AtToken:
                 return parseDeclaration();
+            case SyntaxKind.ProvideKeyword:
             case SyntaxKind.AsyncKeyword:
             case SyntaxKind.InterfaceKeyword:
             case SyntaxKind.TypeKeyword:
@@ -7444,6 +7515,8 @@ namespace Parser {
             case SyntaxKind.EnumKeyword:
             case SyntaxKind.ExportKeyword:
             case SyntaxKind.ImportKeyword:
+            case SyntaxKind.ScopeKeyword:
+            case SyntaxKind.ConsumeKeyword:
             case SyntaxKind.PrivateKeyword:
             case SyntaxKind.ProtectedKeyword:
             case SyntaxKind.PublicKeyword:
@@ -7521,6 +7594,12 @@ namespace Parser {
                 return parseTypeAliasDeclaration(pos, hasJSDoc, modifiersIn);
             case SyntaxKind.EnumKeyword:
                 return parseEnumDeclaration(pos, hasJSDoc, modifiersIn);
+            case SyntaxKind.ScopeKeyword:
+                return parseScopeDeclaration(pos, hasJSDoc, modifiersIn);
+            case SyntaxKind.ProvideKeyword:
+                return parseProvideDeclaration(pos);
+            case SyntaxKind.ConsumeKeyword:
+                return parseConsumeDeclaration(pos);
             case SyntaxKind.GlobalKeyword:
             case SyntaxKind.ModuleKeyword:
             case SyntaxKind.NamespaceKeyword:
@@ -8287,6 +8366,79 @@ namespace Parser {
         return withJSDoc(finishNode(node, pos), hasJSDoc);
     }
 
+    function parseScopeDeclaration(pos: number, hasJSDoc: boolean, modifiers: NodeArray<ModifierLike> | undefined): ScopeDeclaration {
+        parseExpected(SyntaxKind.ScopeKeyword);
+        const fs = require('fs');
+        fs.appendFileSync('/Users/nicolasgilbert/workspace/TypeScript/parser.txt', 'parseScopeDeclaration' + '\n');
+        const name = parseIdentifier();
+        const body = parseScopeBlock();
+        const node = factory.createScopeDeclaration(modifiers, name, body);
+        return withJSDoc(finishNode(node, pos), hasJSDoc);
+    }
+
+    function parseScopeBlock(): ScopeBlock {
+        const pos = getNodePos();
+        parseExpected(SyntaxKind.OpenBraceToken);
+        const statements = parseList(ParsingContext.ScopeBlockStatements, parseScopeBlockStatement);
+        parseExpected(SyntaxKind.CloseBraceToken);
+        return finishNode(factory.createScopeBlock(statements), pos);
+    }
+
+    function parseScopeBlockStatement(): Statement {
+        if (token() === SyntaxKind.ProvideKeyword) {
+            return parseProvideDeclaration();
+        }
+        return parseStatement();
+    }
+
+    function parseProvideDeclaration(pos: number = getNodePos()): ProvideDeclaration {
+        const fs = require('fs');
+        fs.appendFileSync('/Users/nicolasgilbert/workspace/TypeScript/parser.txt', 'parseProvideDeclaration' + '\n');
+        let provideClause: NamedProvideBindings | undefined;
+        let moduleSpecifier: Expression | undefined;
+        const namespaceProvidePos = getNodePos();
+        if (parseOptional(SyntaxKind.AsteriskToken)) {
+            if (parseOptional(SyntaxKind.AsKeyword)) {
+                provideClause = parseNamespaceProvide(namespaceProvidePos);
+            }
+            parseExpected(SyntaxKind.FromKeyword);
+            moduleSpecifier = parseModuleSpecifier();
+        }
+        else {
+            provideClause = parseNamedConsumesOrProvides(SyntaxKind.NamedProvides);
+            // It is not uncommon to accidentally omit the 'from' keyword. Additionally, in editing scenarios,
+            // the 'from' keyword can be parsed as a named export when the export clause is unterminated (i.e. `export { from "moduleName";`)
+            // If we don't have a 'from' keyword, see if we have a string literal such that ASI won't take effect.
+            if (token() === SyntaxKind.FromKeyword || (token() === SyntaxKind.StringLiteral && !scanner.hasPrecedingLineBreak())) {
+                parseExpected(SyntaxKind.FromKeyword);
+                moduleSpecifier = parseModuleSpecifier();
+            }
+        }
+        parseSemicolon();
+        const node = factory.createProvideDeclaration(provideClause, moduleSpecifier);
+        fs.appendFileSync('/Users/nicolasgilbert/workspace/TypeScript/parser.txt', '-- end of parseProvideDeclaration' + '\n');
+        return finishNode(node, pos);
+    }
+
+    function parseConsumeDeclaration(pos: number): ConsumeDeclaration {
+        parseExpected(SyntaxKind.ConsumeKeyword);
+
+        const afterImportPos = scanner.getTokenFullStart();
+
+        // We don't parse the identifier here in await context, instead we will report a grammar error in the checker.
+        let identifier: Identifier | undefined;
+        if (isIdentifier()) {
+            identifier = parseIdentifier();
+        }
+
+        const consumeClause = tryParseConsumeClause(identifier, afterImportPos);
+        const moduleSpecifier = parseModuleSpecifier();
+
+        parseSemicolon();
+        const node = factory.createConsumeDeclaration(consumeClause, moduleSpecifier);
+        return finishNode(node, pos);
+    }
+
     function parseModuleBlock(): ModuleBlock {
         const pos = getNodePos();
         let statements;
@@ -8437,6 +8589,21 @@ namespace Parser {
         }
         return importClause;
     }
+    function tryParseConsumeClause(identifier: Identifier | undefined, pos: number) {
+        // ConsumeDeclaration:
+        //  consume ConsumeClause from ModuleSpecifier ;
+        //  consume ModuleSpecifier;
+        let consumeClause: ConsumeClause | undefined;
+        if (
+            identifier || // import id
+            token() === SyntaxKind.AsteriskToken || // import *
+            token() === SyntaxKind.OpenBraceToken // import {
+        ) {
+            consumeClause = parseConsumeClause(identifier, pos);
+            parseExpected(SyntaxKind.FromKeyword);
+        }
+        return consumeClause;
+    }
 
     function tryParseImportAttributes() {
         const currentToken = token();
@@ -8526,6 +8693,31 @@ namespace Parser {
         return finishNode(factory.createImportClause(phaseModifier, identifier, namedBindings), pos);
     }
 
+    function parseConsumeClause(identifier: Identifier | undefined, pos: number) {
+        // ConsumeClause:
+        //  ConsumedDefaultBinding
+        //  NameSpaceConsume
+        //  NamedConsumes
+        //  ConsumedDefaultBinding, NameSpaceConsume
+        //  ConsumedDefaultBinding, NamedImports
+        // If there was no default import or if there is comma token after default import
+        // parse namespace or named imports
+        let namedBindings: NamespaceConsume | NamedConsumes | undefined;
+        if (
+            !identifier ||
+            parseOptional(SyntaxKind.CommaToken)
+        ) {
+            if (token() === SyntaxKind.AsteriskToken) {
+                namedBindings = parseNamespaceConsume();
+            }
+            else {
+                namedBindings = parseNamedConsumesOrProvides(SyntaxKind.NamedConsumes);
+            }
+        }
+
+        return finishNode(factory.createConsumeClause(identifier, namedBindings), pos);
+    }
+
     function parseModuleReference() {
         return isExternalModuleReference()
             ? parseExternalModuleReference()
@@ -8565,11 +8757,28 @@ namespace Parser {
         return finishNode(factory.createNamespaceImport(name), pos);
     }
 
+    function parseNamespaceConsume(): NamespaceConsume {
+        // NameSpaceConsume:
+        //  * as ConsumedBinding
+        const pos = getNodePos();
+        parseExpected(SyntaxKind.AsteriskToken);
+        parseExpected(SyntaxKind.AsKeyword);
+        const name = parseIdentifier();
+        return finishNode(factory.createNamespaceConsume(name), pos);
+    }
+
     function canParseModuleExportName(): boolean {
+        return tokenIsIdentifierOrKeyword(token()) || token() === SyntaxKind.StringLiteral;
+    }
+    function canParseModuleProvideName(): boolean {
         return tokenIsIdentifierOrKeyword(token()) || token() === SyntaxKind.StringLiteral;
     }
 
     function parseModuleExportName(parseName: () => Identifier): ModuleExportName {
+        return token() === SyntaxKind.StringLiteral ? parseLiteralNode() as StringLiteral : parseName();
+    }
+
+    function parseModuleProvideName(parseName: () => Identifier): ModuleExportName {
         return token() === SyntaxKind.StringLiteral ? parseLiteralNode() as StringLiteral : parseName();
     }
 
@@ -8592,6 +8801,25 @@ namespace Parser {
         return finishNode(node, pos);
     }
 
+    function parseNamedConsumesOrProvides(kind: SyntaxKind.NamedConsumes): NamedConsumes;
+    function parseNamedConsumesOrProvides(kind: SyntaxKind.NamedProvides): NamedProvides;
+    function parseNamedConsumesOrProvides(kind: SyntaxKind): NamedConsumes | NamedProvides {
+        const pos = getNodePos();
+
+        // NamedConsumes:
+        //  { }
+        //  { ConsumesList }
+        //  { ConsumesList, }
+
+        // ConsumesList:
+        //  ConsumeSpecifier
+        //  ConsumesList, ConsumeSpecifier
+        const node = kind === SyntaxKind.NamedConsumes
+            ? factory.createNamedConsumes(parseBracketedList(ParsingContext.ConsumeOrProvideSpecifiers, parseConsumeSpecifier, SyntaxKind.OpenBraceToken, SyntaxKind.CloseBraceToken))
+            : factory.createNamedProvides(parseBracketedList(ParsingContext.ConsumeOrProvideSpecifiers, parseProvideSpecifier, SyntaxKind.OpenBraceToken, SyntaxKind.CloseBraceToken));
+        return finishNode(node, pos);
+    }
+
     function parseExportSpecifier() {
         const hasJSDoc = hasPrecedingJSDocComment();
         return withJSDoc(parseImportOrExportSpecifier(SyntaxKind.ExportSpecifier) as ExportSpecifier, hasJSDoc);
@@ -8599,6 +8827,59 @@ namespace Parser {
 
     function parseImportSpecifier() {
         return parseImportOrExportSpecifier(SyntaxKind.ImportSpecifier) as ImportSpecifier;
+    }
+
+    function parseConsumeSpecifier() {
+        return parseConsumeOrProvideSpecifier(SyntaxKind.ConsumeSpecifier) as ConsumeSpecifier;
+    }
+
+    function parseProvideSpecifier() {
+        return parseConsumeOrProvideSpecifier(SyntaxKind.ProvideSpecifier) as ProvideSpecifier;
+    }
+
+    function parseConsumeOrProvideSpecifier(kind: SyntaxKind): ConsumeSpecifier | ProvideSpecifier {
+        const pos = getNodePos();
+        // ConsumeSpecifier/ProvideSpecifier:
+        //   BindingIdentifier
+        //   ModuleExportName as BindingIdentifier
+        let checkIdentifierIsKeyword = false;
+        let checkIdentifierStart = scanner.getTokenStart();
+        let checkIdentifierEnd = scanner.getTokenEnd();
+        let identifierName: ModuleProvideName | undefined;
+        let propertyName: ModuleProvideName | undefined;
+        let canParseAsKeyword = true;
+        let name: Identifier;
+        if (canParseModuleProvideName()) {
+            identifierName = parseModuleProvideName(() => {
+                checkIdentifierIsKeyword = isKeyword(token());
+                checkIdentifierStart = scanner.getTokenStart();
+                checkIdentifierEnd = scanner.getTokenEnd();
+                return parseIdentifier();
+            });
+        }
+        else {
+            identifierName = factory.createStringLiteral("", /*isSingleQuote*/ undefined);
+            canParseAsKeyword = false;
+        }
+
+        if (canParseAsKeyword && token() === SyntaxKind.AsKeyword && !scanner.hasPrecedingLineBreak()) {
+            propertyName = identifierName;
+            parseExpected(SyntaxKind.AsKeyword);
+            checkIdentifierIsKeyword = isKeyword(token());
+            checkIdentifierStart = scanner.getTokenStart();
+            checkIdentifierEnd = scanner.getTokenEnd();
+            name = parseIdentifier();
+        }
+        else {
+            name = identifierName as Identifier;
+        }
+
+        if (kind === SyntaxKind.ConsumeSpecifier) {
+            return finishNode(factory.createConsumeSpecifier(propertyName, name), pos);
+        }
+        else {
+            return finishNode(factory.createProvideSpecifier(propertyName, name), pos);
+        }
     }
 
     function parseImportOrExportSpecifier(kind: SyntaxKind): ImportOrExportSpecifier {
@@ -8698,6 +8979,10 @@ namespace Parser {
         return finishNode(factory.createNamespaceExport(parseModuleExportName(parseIdentifierName)), pos);
     }
 
+    function parseNamespaceProvide(pos: number): NamespaceProvide {
+        return finishNode(factory.createNamespaceProvide(parseModuleProvideName(parseIdentifierName)), pos);
+    }
+
     function parseExportDeclaration(pos: number, hasJSDoc: boolean, modifiers: NodeArray<ModifierLike> | undefined): ExportDeclaration {
         const savedAwaitContext = inAwaitContext();
         setAwaitContext(/*value*/ true);
@@ -8776,7 +9061,9 @@ namespace Parser {
         TupleElementTypes,         // Element types in tuple element type list
         HeritageClauses,           // Heritage clauses for a class or interface declaration.
         ImportOrExportSpecifiers,  // Named import clause's import specifier list,
+        ConsumeOrProvideSpecifiers,// Named consume clause's consume specifier list,
         ImportAttributes,          // Import attributes
+        ScopeBlockStatements,      // Statements in scope block
         JSDocComment,              // Parsing via JSDocParser
         Count,                     // Number of parsing contexts
     }

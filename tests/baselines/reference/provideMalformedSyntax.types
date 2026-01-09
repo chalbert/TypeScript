@@ -1,0 +1,18 @@
+//// [tests/cases/compiler/scope/failing/provideMalformedSyntax.ts] ////
+
+=== provideMalformedSyntax.ts ===
+// Test malformed provide syntax - should error like export { value: 42 }
+
+scope myScope {
+>myScope : any
+>        : ^^^
+
+    // This should error - provide uses object literal syntax instead of export specifier syntax
+    provide { value: 42 };
+>value : any
+>      : ^^^
+>42 : 42
+>   : ^^
+}
+
+export {};

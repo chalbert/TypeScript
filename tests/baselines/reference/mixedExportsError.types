@@ -1,0 +1,21 @@
+//// [tests/cases/compiler/scope/passing/mixedExportsError.ts] ////
+
+=== mixedExportsError.ts ===
+// Test that mixing exports and provides should error
+export const regularValue = "exported";
+>regularValue : "exported"
+>             : ^^^^^^^^^^
+>"exported" : "exported"
+>           : ^^^^^^^^^^
+
+const scopedValue = "scoped";
+>scopedValue : "scoped"
+>            : ^^^^^^^^
+>"scoped" : "scoped"
+>         : ^^^^^^^^
+
+provide { scopedValue }; // Should error - cannot mix exports and provides
+>scopedValue : "scoped"
+>            : ^^^^^^^^
+
+export {};

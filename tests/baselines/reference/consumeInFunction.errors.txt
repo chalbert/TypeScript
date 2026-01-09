@@ -1,0 +1,18 @@
+consumeInFunction.ts(8,5): error TS1550: A 'consume' declaration can only be used at the top level of a module.
+
+
+==== consumeInFunction.ts (1 errors) ====
+    // Test consume statements inside functions
+    
+    const config = { apiUrl: "https://api.com" };
+    provide { config };
+    
+    function test() {
+        // This should error - consume inside function
+        consume { config };
+        ~~~~~~~~~~~~~~~~~~~
+!!! error TS1550: A 'consume' declaration can only be used at the top level of a module.
+        return config;
+    }
+    
+    export {};

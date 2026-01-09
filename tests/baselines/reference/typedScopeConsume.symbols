@@ -1,0 +1,56 @@
+//// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
+
+=== typedScopeConsume.ts ===
+interface UserData {
+>UserData : Symbol(UserData, Decl(typedScopeConsume.ts, 0, 0))
+
+    id: number;
+>id : Symbol(UserData.id, Decl(typedScopeConsume.ts, 0, 20))
+
+    name: string;
+>name : Symbol(UserData.name, Decl(typedScopeConsume.ts, 1, 15))
+
+    role: string;
+>role : Symbol(UserData.role, Decl(typedScopeConsume.ts, 2, 17))
+}
+
+interface Config {
+>Config : Symbol(Config, Decl(typedScopeConsume.ts, 4, 1))
+
+    environment: string;
+>environment : Symbol(Config.environment, Decl(typedScopeConsume.ts, 6, 18))
+
+    debug: boolean;
+>debug : Symbol(Config.debug, Decl(typedScopeConsume.ts, 7, 24))
+}
+
+
+scope typedSource {
+    const userData: UserData = { id: 1, name: "John", role: "admin" };
+>userData : Symbol(userData, Decl(typedScopeConsume.ts, 13, 9))
+>UserData : Symbol(UserData, Decl(typedScopeConsume.ts, 0, 0))
+>id : Symbol(id, Decl(typedScopeConsume.ts, 13, 32))
+>name : Symbol(name, Decl(typedScopeConsume.ts, 13, 39))
+>role : Symbol(role, Decl(typedScopeConsume.ts, 13, 53))
+
+    const config: Config = { environment: "production", debug: false };
+>config : Symbol(config, Decl(typedScopeConsume.ts, 14, 9))
+>Config : Symbol(Config, Decl(typedScopeConsume.ts, 4, 1))
+>environment : Symbol(environment, Decl(typedScopeConsume.ts, 14, 28))
+>debug : Symbol(debug, Decl(typedScopeConsume.ts, 14, 55))
+
+    const version = "1.0.0";
+>version : Symbol(version, Decl(typedScopeConsume.ts, 15, 9))
+    
+    provide { userData, config, version };
+>userData : Symbol(userData, Decl(typedScopeConsume.ts, 17, 13))
+>config : Symbol(config, Decl(typedScopeConsume.ts, 17, 23))
+>version : Symbol(version, Decl(typedScopeConsume.ts, 17, 31))
+}
+
+scope typedConsumer {
+    // This should have correct type inference
+    consume { userData, config } from typedSource;
+}
+
+export {};

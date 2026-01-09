@@ -1,0 +1,82 @@
+//// [tests/cases/compiler/scope/passing/provideThenConsume.ts] ////
+
+=== provideThenConsume.ts ===
+// Test valid provide before consume at scope top
+
+// First provide some values at module level
+const externalValue = 100;
+>externalValue : 100
+>              : ^^^
+>100 : 100
+>    : ^^^
+
+const value = 200;
+>value : 200
+>      : ^^^
+>200 : 200
+>    : ^^^
+
+provide { externalValue, value };
+>externalValue : 100
+>              : ^^^
+>value : 200
+>      : ^^^
+
+scope provideThenConsume {
+>provideThenConsume : error
+
+    // This should be valid - provide first, then consume
+    const exportedValue = 42;
+>exportedValue : 42
+>              : ^^
+>42 : 42
+>   : ^^
+
+    provide { exportedValue };
+>exportedValue : 42
+>              : ^^
+
+    consume { externalValue };
+>externalValue : any
+>              : ^^^
+    
+    // Use the consumed value
+    const processed = externalValue * 2;
+>processed : number
+>          : ^^^^^^
+>externalValue * 2 : number
+>                  : ^^^^^^
+>externalValue : 100
+>              : ^^^
+>2 : 2
+>  : ^
+    
+    provide { processed };
+>processed : number
+>          : ^^^^^^
+}
+
+scope consumeOnly {
+>consumeOnly : error
+
+    // This should still be valid - consume at top when no provides
+    consume { value };
+>value : any
+>      : ^^^
+    
+    const result = value + 1;
+>result : number
+>       : ^^^^^^
+>value + 1 : number
+>          : ^^^^^^
+>value : 200
+>      : ^^^
+>1 : 1
+>  : ^
+
+    provide { result };
+>result : number
+>       : ^^^^^^
+}
+
+export {};

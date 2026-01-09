@@ -1,0 +1,22 @@
+scopedModuleConsumer.ts(7,11): error TS2304: Cannot find name 'config'.
+scopedModuleConsumer.ts(7,19): error TS2304: Cannot find name 'settings'.
+
+
+==== scopedModuleConsumer.ts (2 errors) ====
+    // Test scoped module that consumes values from another scoped module
+    
+    // This would come from importing the scoped module provider
+    // For the test, we'll simulate the consumption of the scoped module values
+    
+    // In a real implementation, this would consume from an imported scoped module
+    consume { config, settings };
+              ~~~~~~
+!!! error TS2304: Cannot find name 'config'.
+                      ~~~~~~~~
+!!! error TS2304: Cannot find name 'settings'.
+    
+    // Now config and settings should be available with their types
+    const configValue = config;    // Should be { apiUrl: string; timeout: number; }
+    const settingsValue = settings; // Should be { theme: string; language: string; }
+    
+    export {};

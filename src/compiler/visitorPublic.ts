@@ -27,6 +27,8 @@ import {
     isClassElement,
     isColonToken,
     isConciseBody,
+    isConsumeClause,
+    isConsumeSpecifier,
     isDotDotDotToken,
     isElementAccessChain,
     isEntityName,
@@ -61,19 +63,25 @@ import {
     isModuleBody,
     isModuleExportName,
     isModuleName,
+    isModuleProvideName,
     isModuleReference,
+    isNamedConsumeBindings,
     isNamedExportBindings,
     isNamedImportBindings,
+    isNamedProvideBindings,
     isObjectLiteralElementLike,
     isOptionalChain,
     isParameter,
     isPropertyAccessChain,
     isPropertyName,
+    isProvideDeclaration,
+    isProvideSpecifier,
     isQuestionDotToken,
     isQuestionOrExclamationToken,
     isQuestionOrPlusOrMinusToken,
     isQuestionToken,
     isReadonlyKeywordOrPlusOrMinusToken,
+    isScopeBlock,
     isStatement,
     isStringLiteralOrJsxExpression,
     isTemplateHead,
@@ -1496,6 +1504,22 @@ const visitEachChildTable: VisitEachChildTable = {
         );
     },
 
+    [SyntaxKind.ScopeDeclaration]: function visitEachChildOfScopeDeclaration(node, visitor, context, nodesVisitor, nodeVisitor, _tokenVisitor) {
+        return context.factory.updateScopeDeclaration(
+            node,
+            nodesVisitor(node.modifiers, visitor, isModifierLike),
+            nodeVisitor(node.name, visitor, isIdentifier),
+            Debug.checkDefined(nodeVisitor(node.body, visitor, isScopeBlock)),
+        );
+    },
+
+    [SyntaxKind.ScopeBlock]: function visitEachChildOfScopeBlock(node, visitor, context, nodesVisitor, _nodeVisitor, _tokenVisitor) {
+        return context.factory.updateScopeBlock(
+            node,
+            nodesVisitor(node.statements, visitor, isProvideDeclaration),
+        );
+    },
+
     [SyntaxKind.CaseBlock]: function visitEachChildOfCaseBlock(node, visitor, context, nodesVisitor, _nodeVisitor, _tokenVisitor) {
         return context.factory.updateCaseBlock(
             node,
@@ -1505,6 +1529,13 @@ const visitEachChildTable: VisitEachChildTable = {
 
     [SyntaxKind.NamespaceExportDeclaration]: function visitEachChildOfNamespaceExportDeclaration(node, visitor, context, _nodesVisitor, nodeVisitor, _tokenVisitor) {
         return context.factory.updateNamespaceExportDeclaration(
+            node,
+            Debug.checkDefined(nodeVisitor(node.name, visitor, isIdentifier)),
+        );
+    },
+
+    [SyntaxKind.NamespaceProvideDeclaration]: function visitEachChildOfNamespaceProvideDeclaration(node, visitor, context, _nodesVisitor, nodeVisitor, _tokenVisitor) {
+        return context.factory.updateNamespaceProvideDeclaration(
             node,
             Debug.checkDefined(nodeVisitor(node.name, visitor, isIdentifier)),
         );
@@ -1555,6 +1586,14 @@ const visitEachChildTable: VisitEachChildTable = {
         );
     },
 
+    [SyntaxKind.ConsumeClause]: function visitEachChildOfConsumeClause(node, visitor, context, _nodesVisitor, nodeVisitor, _tokenVisitor) {
+        return context.factory.updateConsumeClause(
+            node,
+            nodeVisitor(node.name, visitor, isIdentifier),
+            nodeVisitor(node.namedBindings, visitor, isNamedConsumeBindings),
+        );
+    },
+
     [SyntaxKind.NamespaceImport]: function visitEachChildOfNamespaceImport(node, visitor, context, _nodesVisitor, nodeVisitor, _tokenVisitor) {
         return context.factory.updateNamespaceImport(
             node,
@@ -1573,6 +1612,13 @@ const visitEachChildTable: VisitEachChildTable = {
         return context.factory.updateNamedImports(
             node,
             nodesVisitor(node.elements, visitor, isImportSpecifier),
+        );
+    },
+
+    [SyntaxKind.NamedConsumes]: function visitEachChildOfNamedConsumes(node, visitor, context, nodesVisitor, _nodeVisitor, _tokenVisitor) {
+        return context.factory.updateNamedConsumes(
+            node,
+            nodesVisitor(node.elements, visitor, isConsumeSpecifier),
         );
     },
 
@@ -1604,10 +1650,41 @@ const visitEachChildTable: VisitEachChildTable = {
         );
     },
 
+    [SyntaxKind.ProvideDeclaration]: function visitEachChildOfProvideDeclaration(node, visitor, context, _nodesVisitor, nodeVisitor, _tokenVisitor) {
+        return context.factory.updateProvideDeclaration(
+            node,
+            nodeVisitor(node.provideClause, visitor, isNamedProvideBindings),
+            nodeVisitor(node.moduleSpecifier, visitor, isExpression),
+        );
+    },
+
+    [SyntaxKind.ConsumeDeclaration]: function visitEachChildOfConsumeDeclaration(node, visitor, context, _nodesVisitor, nodeVisitor, _tokenVisitor) {
+        return context.factory.updateConsumeDeclaration(
+            node,
+            nodeVisitor(node.consumeClause, visitor, isConsumeClause),
+            Debug.checkDefined(nodeVisitor(node.moduleSpecifier, visitor, isExpression)),
+        );
+    },
+
+    [SyntaxKind.ConsumeSpecifier]: function visitEachChildOfConsumeSpecifier(node, visitor, context, _nodesVisitor, nodeVisitor, _tokenVisitor) {
+        return context.factory.updateConsumeSpecifier(
+            node,
+            nodeVisitor(node.name, visitor, isModuleExportName),
+            Debug.checkDefined(nodeVisitor(node.name, visitor, isIdentifier)),
+        );
+    },
+
     [SyntaxKind.NamedExports]: function visitEachChildOfNamedExports(node, visitor, context, nodesVisitor, _nodeVisitor, _tokenVisitor) {
         return context.factory.updateNamedExports(
             node,
             nodesVisitor(node.elements, visitor, isExportSpecifier),
+        );
+    },
+
+    [SyntaxKind.NamedProvides]: function visitEachChildOfNamedProvides(node, visitor, context, nodesVisitor, _nodeVisitor, _tokenVisitor) {
+        return context.factory.updateNamedProvides(
+            node,
+            nodesVisitor(node.elements, visitor, isProvideSpecifier),
         );
     },
 
@@ -1617,6 +1694,14 @@ const visitEachChildTable: VisitEachChildTable = {
             node.isTypeOnly,
             nodeVisitor(node.propertyName, visitor, isModuleExportName),
             Debug.checkDefined(nodeVisitor(node.name, visitor, isModuleExportName)),
+        );
+    },
+
+    [SyntaxKind.ProvideSpecifier]: function visitEachChildOfExportSpecifier(node, visitor, context, _nodesVisitor, nodeVisitor, _tokenVisitor) {
+        return context.factory.updateProvideSpecifier(
+            node,
+            nodeVisitor(node.propertyName, visitor, isModuleProvideName),
+            Debug.checkDefined(nodeVisitor(node.name, visitor, isModuleProvideName)),
         );
     },
 

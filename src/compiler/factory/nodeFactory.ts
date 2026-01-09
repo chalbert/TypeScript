@@ -53,6 +53,9 @@ import {
     ConstructorDeclaration,
     ConstructorTypeNode,
     ConstructSignatureDeclaration,
+    ConsumeDeclaration,
+    ConsumeClause,
+    ConsumeSpecifier,
     containsObjectRestOrSpread,
     ContinueStatement,
     createBaseNodeFactory,
@@ -315,10 +318,12 @@ import {
     ModuleReference,
     Mutable,
     MutableNodeArray,
+    NamedConsumes,
     NamedExportBindings,
     NamedExports,
     NamedImportBindings,
     NamedImports,
+    NamedProvides,
     NamedTupleMember,
     NamespaceExport,
     NamespaceExportDeclaration,
@@ -367,6 +372,8 @@ import {
     PropertyName,
     PropertyNameLiteral,
     PropertySignature,
+    ProvideDeclaration,
+    ProvideSpecifier,
     PseudoBigInt,
     pseudoBigIntToString,
     PunctuationSyntaxKind,
@@ -384,6 +391,8 @@ import {
     sameFlatMap,
     SatisfiesExpression,
     Scanner,
+    ScopeBlock,
+    ScopeDeclaration,
     ScriptTarget,
     SemicolonClassElement,
     SetAccessorDeclaration,
@@ -458,6 +467,12 @@ import {
     WhileStatement,
     WithStatement,
     YieldExpression,
+    NamedProvideBindings,
+    ModuleProvideName,
+    NamespaceProvideDeclaration,
+    NamedConsumeBindings,
+    NamespaceConsume,
+    NamespaceProvide,
 } from "../_namespaces/ts.js";
 
 let nextAutoGenerateId = 0;
@@ -755,6 +770,24 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         updateTypeAliasDeclaration,
         createEnumDeclaration,
         updateEnumDeclaration,
+        createScopeDeclaration,
+        updateScopeDeclaration,
+        createScopeBlock,
+        updateScopeBlock,
+        createProvideDeclaration,
+        updateProvideDeclaration,
+        createConsumeDeclaration,
+        updateConsumeDeclaration,
+        createConsumeSpecifier,
+        updateConsumeSpecifier,
+        createNamedConsumes,
+        updateNamedConsumes,
+        createNamedProvides,
+        updateNamedProvides,
+        createProvideSpecifier,
+        updateProvideSpecifier,
+        createConsumeClause,
+        updateConsumeClause,
         createModuleDeclaration,
         updateModuleDeclaration,
         createModuleBlock,
@@ -763,6 +796,8 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         updateCaseBlock,
         createNamespaceExportDeclaration,
         updateNamespaceExportDeclaration,
+        createNamespaceProvideDeclaration,
+        updateNamespaceProvideDeclaration,
         createImportEqualsDeclaration,
         updateImportEqualsDeclaration,
         createImportDeclaration,
@@ -781,6 +816,10 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         updateImportAttribute,
         createNamespaceImport,
         updateNamespaceImport,
+        createNamespaceConsume,
+        updateNamespaceConsume,
+        createNamespaceProvide,
+        updateNamespaceProvide,
         createNamespaceExport,
         updateNamespaceExport,
         createNamedImports,
@@ -4541,6 +4580,203 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     }
 
     // @api
+    function createScopeDeclaration(
+        modifiers: readonly ModifierLike[] | undefined,
+        name: string | Identifier,
+        body: ScopeBlock,
+    ) {
+        const node = createBaseDeclaration<ScopeDeclaration>(SyntaxKind.ScopeDeclaration);
+        node.modifiers = asNodeArray(modifiers);
+        node.name = asName(name);
+        node.body = body;
+        node.transformFlags |= propagateChildrenFlags(node.modifiers) |
+            propagateChildFlags(node.name) |
+            propagateChildFlags(node.body) |
+            TransformFlags.ContainsTypeScript;
+        node.transformFlags &= ~TransformFlags.ContainsPossibleTopLevelAwait;
+
+        node.jsDoc = undefined; // initialized by parser (JsDocContainer)
+        return node;
+    }
+
+    // @api
+    function updateScopeDeclaration(
+        node: ScopeDeclaration,
+        modifiers: readonly ModifierLike[] | undefined,
+        name: Identifier,
+        body: ScopeBlock,
+    ) {
+        return node.modifiers !== modifiers
+                || node.name !== name
+                || node.body !== body
+            ? update(createScopeDeclaration(modifiers, name, body), node)
+            : node;
+    }
+
+    // @api
+    function createScopeBlock(
+        statements: readonly Statement[],
+    ) {
+        const node = createBaseNode<ScopeBlock>(SyntaxKind.ScopeBlock);
+        node.statements = createNodeArray(statements);
+        node.transformFlags |= propagateChildrenFlags(node.statements);
+        return node;
+    }
+
+    // @api
+    function updateScopeBlock(
+        node: ScopeBlock,
+        statements: readonly Statement[],
+    ) {
+        return node.statements !== statements
+            ? update(createScopeBlock(statements), node)
+            : node;
+    }
+
+    // @api
+    function createProvideDeclaration(
+        provideClause: NamedProvideBindings | undefined,
+        moduleSpecifier: Expression,
+    ) {
+        const node = createBaseDeclaration<ProvideDeclaration>(SyntaxKind.ProvideDeclaration);
+        node.provideClause = provideClause;
+        node.moduleSpecifier = moduleSpecifier;
+        node.transformFlags |= propagateChildFlags(node.provideClause) |
+            propagateChildFlags(node.moduleSpecifier) |
+            TransformFlags.ContainsTypeScript;
+        return node;
+    }
+
+    // @api
+    function updateProvideDeclaration(
+        node: ProvideDeclaration,
+        namedProvides: NamedProvides | undefined,
+        moduleSpecifier: Expression,
+    ) {
+        return node.provideClause !== namedProvides
+                || node.moduleSpecifier !== moduleSpecifier
+            ? update(createProvideDeclaration(namedProvides, moduleSpecifier), node)
+            : node;
+    }
+
+    // @api
+    function createConsumeDeclaration(
+        consumeClause: ConsumeClause | undefined,
+        moduleSpecifier: Expression,
+    ): ConsumeDeclaration {
+        const node = createBaseNode<ConsumeDeclaration>(SyntaxKind.ConsumeDeclaration);
+        node.consumeClause = consumeClause;
+        node.moduleSpecifier = moduleSpecifier;
+        node.transformFlags |= propagateChildFlags(node.consumeClause) |
+            propagateChildFlags(node.consumeClause) |
+            TransformFlags.ContainsTypeScript;
+        node.transformFlags &= ~TransformFlags.ContainsPossibleTopLevelAwait; // always parsed in an Await context
+        return node;
+    }
+
+    // @api
+    function updateConsumeDeclaration(
+        node: ConsumeDeclaration,
+        consumeClause: ConsumeClause | undefined,
+        moduleSpecifier: Expression,
+    ) {
+        return node.consumeClause !== consumeClause
+            || node.moduleSpecifier !== moduleSpecifier
+            ? update(createConsumeDeclaration(consumeClause, moduleSpecifier), node)
+            : node;
+    }
+
+    // @api
+    function createConsumeSpecifier(
+        propertyName: ModuleExportName | undefined,
+        name: Identifier,
+    ): ConsumeSpecifier {
+        const node = createBaseNode<ConsumeSpecifier>(SyntaxKind.ConsumeSpecifier);
+        node.propertyName = propertyName;
+        node.name = name;
+        node.transformFlags |= propagateChildFlags(node.propertyName) |
+            propagateChildFlags(node.name) |
+            TransformFlags.ContainsTypeScript;
+        return node;
+    }
+
+    // @api
+    function updateConsumeSpecifier(
+        node: ConsumeSpecifier,
+        propertyName: ModuleExportName | undefined,
+        name: Identifier,
+    ) {
+        return node.propertyName !== propertyName
+            || node.name !== name
+            ? update(createConsumeSpecifier(propertyName, name), node)
+            : node;
+    }
+
+    // @api
+    function createNamedProvides(elements: readonly ProvideSpecifier[]): NamedProvides {
+        const node = createBaseNode<NamedProvides>(SyntaxKind.NamedProvides);
+        node.elements = createNodeArray(elements);
+        node.transformFlags |= propagateChildrenFlags(node.elements) |
+            TransformFlags.ContainsTypeScript;
+        return node;
+    }
+
+    // @api
+    function updateNamedProvides(
+        node: NamedProvides,
+        elements: readonly ProvideSpecifier[],
+    ) {
+        return node.elements !== elements
+            ? update(createNamedProvides(elements), node)
+            : node;
+    }
+
+    // @api
+    function createProvideSpecifier(
+        propertyName: ModuleExportName | undefined,
+        name: Identifier | StringLiteral,
+    ): ProvideSpecifier {
+        const node = createBaseNode<ProvideSpecifier>(SyntaxKind.ProvideSpecifier);
+        node.propertyName = propertyName;
+        node.name = name;
+        node.transformFlags |= propagateChildFlags(node.propertyName) |
+            propagateChildFlags(node.name) |
+            TransformFlags.ContainsTypeScript;
+        return node;
+    }
+
+    // @api
+    function updateProvideSpecifier(
+        node: ProvideSpecifier,
+        propertyName: ModuleProvideName | undefined,
+        name: Identifier | StringLiteral,
+    ) {
+        return node.propertyName !== propertyName
+            || node.name !== name
+            ? update(createProvideSpecifier(propertyName, name), node)
+            : node;
+    }
+
+    // @api
+    function createConsumeClause(name: Identifier | undefined, namedBindings: NamedConsumeBindings | undefined): ConsumeClause {
+        const node = createBaseDeclaration<ConsumeClause>(SyntaxKind.ConsumeClause);
+        node.name = name;
+        node.namedBindings = namedBindings;
+        node.transformFlags |= propagateChildFlags(node.name) |
+            propagateChildFlags(node.namedBindings);
+        node.transformFlags &= ~TransformFlags.ContainsPossibleTopLevelAwait; // always parsed in an Await context
+        return node;
+    }
+
+    // @api
+    function updateConsumeClause(node: ConsumeClause, name: Identifier | undefined, namedBindings: NamedConsumeBindings | undefined) {
+        return node.name !== name
+                || node.namedBindings !== namedBindings
+            ? update(createConsumeClause(name, namedBindings), node)
+            : node;
+    }
+
+    // @api
     function createModuleDeclaration(
         modifiers: readonly ModifierLike[] | undefined,
         name: ModuleName,
@@ -4619,6 +4855,24 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     }
 
     // @api
+    function createNamespaceProvideDeclaration(name: string | Identifier) {
+        const node = createBaseDeclaration<NamespaceProvideDeclaration>(SyntaxKind.NamespaceProvideDeclaration);
+        node.name = asName(name);
+        node.transformFlags |= propagateIdentifierNameFlags(node.name) |
+            TransformFlags.ContainsTypeScript;
+
+        node.modifiers = undefined; // initialized by parser to report grammar errors
+        node.jsDoc = undefined; // initialized by parser (JsDocContainer)
+        return node;
+    }
+
+    // @api
+    function updateNamespaceProvideDeclaration(node: NamespaceProvideDeclaration, name: Identifier) {
+        return node.name !== name
+            ? finishUpdateNamespaceProvideDeclaration(createNamespaceProvideDeclaration(name), node)
+            : node;
+    }
+    // @api
     function createNamespaceExportDeclaration(name: string | Identifier) {
         const node = createBaseDeclaration<NamespaceExportDeclaration>(SyntaxKind.NamespaceExportDeclaration);
         node.name = asName(name);
@@ -4638,6 +4892,14 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     }
 
     function finishUpdateNamespaceExportDeclaration(updated: Mutable<NamespaceExportDeclaration>, original: NamespaceExportDeclaration) {
+        if (updated !== original) {
+            // copy children used only for error reporting
+            updated.modifiers = original.modifiers;
+        }
+        return update(updated, original);
+    }
+
+    function finishUpdateNamespaceProvideDeclaration(updated: Mutable<NamespaceProvideDeclaration>, original: NamespaceProvideDeclaration) {
         if (updated !== original) {
             // copy children used only for error reporting
             updated.modifiers = original.modifiers;
@@ -4859,6 +5121,22 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     }
 
     // @api
+    function createNamespaceConsume(name: Identifier): NamespaceConsume {
+        const node = createBaseDeclaration<NamespaceConsume>(SyntaxKind.NamespaceConsume);
+        node.name = name;
+        node.transformFlags |= propagateChildFlags(node.name);
+        node.transformFlags &= ~TransformFlags.ContainsPossibleTopLevelAwait; // always parsed in an Await context
+        return node;
+    }
+
+    // @api
+    function updateNamespaceConsume(node: NamespaceConsume, name: Identifier) {
+        return node.name !== name
+            ? update(createNamespaceConsume(name), node)
+            : node;
+    }
+
+    // @api
     function createNamespaceExport(name: ModuleExportName): NamespaceExport {
         const node = createBaseDeclaration<NamespaceExport>(SyntaxKind.NamespaceExport);
         node.name = name;
@@ -4872,6 +5150,22 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     function updateNamespaceExport(node: NamespaceExport, name: ModuleExportName) {
         return node.name !== name
             ? update(createNamespaceExport(name), node)
+            : node;
+    }
+    // @api
+    function createNamespaceProvide(name: ModuleExportName): NamespaceProvide {
+        const node = createBaseDeclaration<NamespaceProvide>(SyntaxKind.NamespaceProvide);
+        node.name = name;
+        node.transformFlags |= propagateChildFlags(node.name) |
+            TransformFlags.ContainsES2020;
+        node.transformFlags &= ~TransformFlags.ContainsPossibleTopLevelAwait; // always parsed in an Await context
+        return node;
+    }
+
+    // @api
+    function updateNamespaceProvide(node: NamespaceProvide, name: ModuleExportName) {
+        return node.name !== name
+            ? update(createNamespaceProvide(name), node)
             : node;
     }
 
@@ -4888,6 +5182,22 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     function updateNamedImports(node: NamedImports, elements: readonly ImportSpecifier[]) {
         return node.elements !== elements
             ? update(createNamedImports(elements), node)
+            : node;
+    }
+
+    // @api
+    function createNamedConsumes(elements: readonly ConsumeSpecifier[]): NamedConsumes {
+        const node = createBaseNode<NamedConsumes>(SyntaxKind.NamedConsumes);
+        node.elements = createNodeArray(elements);
+        node.transformFlags |= propagateChildrenFlags(node.elements);
+        node.transformFlags &= ~TransformFlags.ContainsPossibleTopLevelAwait; // always parsed in an Await context
+        return node;
+    }
+
+    // @api
+    function updateNamedConsumes(node: NamedConsumes, elements: readonly ConsumeSpecifier[]) {
+        return node.elements !== elements
+            ? update(createNamedConsumes(elements), node)
             : node;
     }
 

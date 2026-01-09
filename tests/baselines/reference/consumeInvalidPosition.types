@@ -1,0 +1,21 @@
+//// [tests/cases/compiler/scope/failing/consumeInvalidPosition.ts] ////
+
+=== consumeInvalidPosition.ts ===
+// Test consume statements in invalid positions
+
+const value = 42;
+>value : 42
+>      : ^^
+>42 : 42
+>   : ^^
+
+provide { value };
+>value : 42
+>      : ^^
+
+// This should error - consume after other statements
+consume { value };
+>value : 42
+>      : ^^
+
+export {};

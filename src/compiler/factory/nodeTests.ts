@@ -36,6 +36,9 @@ import {
     ConstructorDeclaration,
     ConstructorTypeNode,
     ConstructSignatureDeclaration,
+    ConsumeClause,
+    ConsumeDeclaration,
+    ConsumeSpecifier,
     ContinueStatement,
     DebuggerStatement,
     Decorator,
@@ -147,12 +150,14 @@ import {
     ModuleBlock,
     ModuleDeclaration,
     ModuleExportName,
+    ModuleProvideName,
     NamedExports,
     NamedImports,
     NamedTupleMember,
     NamespaceExport,
     NamespaceExportDeclaration,
     NamespaceImport,
+    NamespaceProvide,
     NewExpression,
     Node,
     NonNullExpression,
@@ -176,6 +181,8 @@ import {
     PropertyAssignment,
     PropertyDeclaration,
     PropertySignature,
+    ProvideDeclaration,
+    ProvideSpecifier,
     QualifiedName,
     QuestionDotToken,
     QuestionToken,
@@ -184,6 +191,8 @@ import {
     RestTypeNode,
     ReturnStatement,
     SatisfiesExpression,
+    ScopeBlock,
+    ScopeDeclaration,
     SemicolonClassElement,
     SetAccessorDeclaration,
     ShorthandPropertyAssignment,
@@ -845,6 +854,10 @@ export function isImportClause(node: Node): node is ImportClause {
     return node.kind === SyntaxKind.ImportClause;
 }
 
+export function isConsumeClause(node: Node): node is ConsumeClause {
+    return node.kind === SyntaxKind.ConsumeClause;
+}
+
 export function isImportTypeAssertionContainer(node: Node): node is ImportTypeAssertionContainer {
     return node.kind === SyntaxKind.ImportTypeAssertionContainer;
 }
@@ -875,6 +888,10 @@ export function isNamespaceExport(node: Node): node is NamespaceExport {
     return node.kind === SyntaxKind.NamespaceExport;
 }
 
+export function isNamespaceProvide(node: Node): node is NamespaceProvide {
+    return node.kind === SyntaxKind.NamespaceProvide;
+}
+
 export function isNamedImports(node: Node): node is NamedImports {
     return node.kind === SyntaxKind.NamedImports;
 }
@@ -899,7 +916,15 @@ export function isExportSpecifier(node: Node): node is ExportSpecifier {
     return node.kind === SyntaxKind.ExportSpecifier;
 }
 
+export function isProvideSpecifier(node: Node): node is ProvideSpecifier {
+    return node.kind === SyntaxKind.ProvideSpecifier;
+}
+
 export function isModuleExportName(node: Node): node is ModuleExportName {
+    return node.kind === SyntaxKind.Identifier || node.kind === SyntaxKind.StringLiteral;
+}
+
+export function isModuleProvideName(node: Node): node is ModuleProvideName {
     return node.kind === SyntaxKind.Identifier || node.kind === SyntaxKind.StringLiteral;
 }
 
@@ -1191,6 +1216,26 @@ export function isJSDocThrowsTag(node: Node): node is JSDocThrowsTag {
 
 export function isJSDocImportTag(node: Node): node is JSDocImportTag {
     return node.kind === SyntaxKind.JSDocImportTag;
+}
+
+export function isScopeDeclaration(node: Node): node is ScopeDeclaration {
+    return node.kind === SyntaxKind.ScopeDeclaration;
+}
+
+export function isScopeBlock(node: Node): node is ScopeBlock {
+    return node.kind === SyntaxKind.ScopeBlock;
+}
+
+export function isProvideDeclaration(node: Node): node is ProvideDeclaration {
+    return node.kind === SyntaxKind.ProvideDeclaration;
+}
+
+export function isConsumeDeclaration(node: Node): node is ConsumeDeclaration {
+    return node.kind === SyntaxKind.ConsumeDeclaration;
+}
+
+export function isConsumeSpecifier(node: Node): node is ConsumeSpecifier {
+    return node.kind === SyntaxKind.ConsumeSpecifier;
 }
 
 // Synthesized list
