@@ -630,6 +630,11 @@ function getSymbolDisplayPartsDocumentationAndSymbolKindWorker(
                     displayParts.push(spacePart());
                     displayParts.push(keywordPart(SyntaxKind.NamespaceKeyword));
                     break;
+                case SyntaxKind.NamespaceProvideDeclaration:
+                    displayParts.push(keywordPart(SyntaxKind.ProvideKeyword));
+                    displayParts.push(spacePart());
+                    displayParts.push(keywordPart(SyntaxKind.NamespaceKeyword));
+                    break;
                 case SyntaxKind.ExportAssignment:
                     displayParts.push(keywordPart(SyntaxKind.ExportKeyword));
                     displayParts.push(spacePart());
@@ -637,6 +642,13 @@ function getSymbolDisplayPartsDocumentationAndSymbolKindWorker(
                     break;
                 case SyntaxKind.ExportSpecifier:
                     displayParts.push(keywordPart(SyntaxKind.ExportKeyword));
+                    break;
+                case SyntaxKind.ProvideSpecifier:
+                    displayParts.push(keywordPart(SyntaxKind.ProvideKeyword));
+                    break;
+                case SyntaxKind.ConsumeSpecifier:
+                case SyntaxKind.ConsumeDeclaration:
+                    displayParts.push(keywordPart(SyntaxKind.ProvideKeyword));
                     break;
                 default:
                     displayParts.push(keywordPart(SyntaxKind.ImportKeyword));

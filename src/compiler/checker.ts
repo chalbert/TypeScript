@@ -3693,8 +3693,12 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             || node.kind === SyntaxKind.ImportClause && !!(node as ImportClause).name
             || node.kind === SyntaxKind.NamespaceImport
             || node.kind === SyntaxKind.NamespaceExport
+            || node.kind === SyntaxKind.NamespaceConsume
+            || node.kind === SyntaxKind.NamespaceProvide
             || node.kind === SyntaxKind.ImportSpecifier
+            || node.kind === SyntaxKind.ConsumeSpecifier
             || node.kind === SyntaxKind.ExportSpecifier
+            || node.kind === SyntaxKind.ProvideSpecifier
             || node.kind === SyntaxKind.ExportAssignment && exportAssignmentIsAlias(node as ExportAssignment)
             || isBinaryExpression(node) && getAssignmentDeclarationKind(node) === AssignmentDeclarationKind.ModuleExports && exportAssignmentIsAlias(node)
             || isAccessExpression(node)

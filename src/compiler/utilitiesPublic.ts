@@ -2162,7 +2162,7 @@ export function needsScopeMarker(result: Statement): boolean {
 /** @internal */
 export function isExternalModuleIndicator(result: Statement): boolean {
     // Exported top-level member indicates moduleness
-    return isAnyImportOrReExport(result) || isExportAssignment(result) || hasSyntacticModifier(result, ModifierFlags.Export) || isScopeDeclaration(result);
+    return isAnyImportOrReExport(result) || isExportAssignment(result) || hasSyntacticModifier(result, ModifierFlags.Export) || isScopeDeclaration(result) || isAnyConsumeOrProvide(result);
 }
 
 /** @internal */

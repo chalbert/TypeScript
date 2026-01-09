@@ -139,6 +139,7 @@ import {
     isAssignmentOperator,
     isAsyncModifier,
     isClassMemberModifier,
+    isConsumeDeclaration,
     isExportAssignment,
     isExportDeclaration,
     isExportModifier,
@@ -164,6 +165,7 @@ import {
     isModifierKind,
     isNonNullExpression,
     isPrivateIdentifier,
+    isProvideDeclaration,
     isSetAccessorDeclaration,
     isStringOrNumericLiteralLike,
     isTaggedTemplateExpression,
@@ -492,7 +494,9 @@ function isAnExternalModuleIndicatorNode(node: Node) {
             || isImportEqualsDeclaration(node) && isExternalModuleReference(node.moduleReference)
             || isImportDeclaration(node)
             || isExportAssignment(node)
-            || isExportDeclaration(node) ? node : undefined;
+            || isExportDeclaration(node)
+            || isProvideDeclaration(node)
+            || isConsumeDeclaration(node) ? node : undefined;
 }
 
 function getImportMetaIfNecessary(sourceFile: SourceFile) {
