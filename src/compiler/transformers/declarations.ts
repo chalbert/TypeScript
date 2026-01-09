@@ -18,6 +18,7 @@ import {
     ConstructorDeclaration,
     ConstructorTypeNode,
     ConstructSignatureDeclaration,
+    ConsumeDeclaration,
     contains,
     createDiagnosticForNode,
     createEmptyExports,
@@ -177,6 +178,7 @@ import {
     parseNodeFactory,
     PropertyDeclaration,
     PropertySignature,
+    ProvideDeclaration,
     pushIfUnique,
     removeAllComments,
     ScriptTarget,
@@ -728,8 +730,10 @@ export function transformDeclarations(context: TransformationContext): Transform
             case SyntaxKind.VariableDeclaration:
                 return !getBindingNameVisible(node as VariableDeclaration);
             case SyntaxKind.ImportEqualsDeclaration:
-            case SyntaxKind.ImportDeclaration:
+            case SyntaxKind.ConsumeDeclaration:
             case SyntaxKind.ExportDeclaration:
+            case SyntaxKind.ImportDeclaration:
+            case SyntaxKind.ProvideDeclaration:
             case SyntaxKind.ExportAssignment:
                 return false;
             case SyntaxKind.ClassStaticBlockDeclaration:
@@ -827,7 +831,7 @@ export function transformDeclarations(context: TransformationContext): Transform
         return setCommentRange(updated, getCommentRange(original));
     }
 
-    function rewriteModuleSpecifier<T extends Node>(parent: ImportEqualsDeclaration | ImportDeclaration | ExportDeclaration | ModuleDeclaration | ImportTypeNode, input: T | undefined): T | StringLiteral {
+    function rewriteModuleSpecifier<T extends Node>(parent: ImportEqualsDeclaration | ImportDeclaration | ConsumeDeclaration | ExportDeclaration | ProvideDeclaration | ModuleDeclaration | ImportTypeNode, input: T | undefined): T | StringLiteral {
         if (!input) return undefined!; // TODO: GH#18217
         resultHasExternalModuleIndicator = resultHasExternalModuleIndicator || (parent.kind !== SyntaxKind.ModuleDeclaration && parent.kind !== SyntaxKind.ImportType);
         if (isStringLiteralLike(input)) {
@@ -935,6 +939,73 @@ export function transformDeclarations(context: TransformationContext): Transform
                 /*importClause*/ undefined,
                 rewriteModuleSpecifier(decl, decl.moduleSpecifier),
                 tryGetResolutionModeOverride(decl.attributes),
+            );
+        }
+        // Nothing visible
+    }
+
+    function transformConsumeDeclaration(decl: ConsumeDeclaration) {
+        if (!decl.consumeClause) {
+            // import "mod" - possibly needed for side effects? (global interface patches, module augmentations, etc)
+            return factory.updateConsumeDeclaration(
+                decl,
+                decl.consumeClause,
+                rewriteModuleSpecifier(decl, decl.moduleSpecifier),
+            );
+        }
+        // const phaseModifier = decl.consumeClause.phaseModifier === SyntaxKind.DeferKeyword ? undefined : decl.consumeClause.phaseModifier;
+        // The `importClause` visibility corresponds to the default's visibility.
+        const visibleDefaultBinding = decl.consumeClause && decl.consumeClause.name && resolver.isDeclarationVisible(decl.consumeClause) ? decl.consumeClause.name : undefined;
+        if (!decl.consumeClause.namedBindings) {
+            // No named bindings (either namespace or list), meaning the import is just default or should be elided
+            return visibleDefaultBinding && factory.updateConsumeDeclaration(
+                decl,
+                factory.updateConsumeClause(
+                    decl.consumeClause,
+                    visibleDefaultBinding,
+                    /*namedBindings*/ undefined,
+                ),
+                rewriteModuleSpecifier(decl, decl.moduleSpecifier),
+                // tryGetResolutionModeOverride(decl.attributes),
+            );
+        }
+        if (decl.consumeClause.namedBindings.kind === SyntaxKind.NamespaceConsume) {
+            // Namespace import (optionally with visible default)
+            const namedBindings = resolver.isDeclarationVisible(decl.consumeClause.namedBindings) ? decl.consumeClause.namedBindings : /*namedBindings*/ undefined;
+            return visibleDefaultBinding || namedBindings ? factory.updateConsumeDeclaration(
+                decl,
+                factory.updateConsumeClause(
+                    decl.consumeClause,
+                    visibleDefaultBinding,
+                    namedBindings,
+                ),
+                rewriteModuleSpecifier(decl, decl.moduleSpecifier),
+                // tryGetResolutionModeOverride(decl.attributes),
+            ) : undefined;
+        }
+        // Named imports (optionally with visible default)
+        const bindingList = mapDefined(decl.consumeClause.namedBindings.elements, b => resolver.isDeclarationVisible(b) ? b : undefined);
+        if ((bindingList && bindingList.length) || visibleDefaultBinding) {
+            return factory.updateConsumeDeclaration(
+                decl,
+                factory.updateConsumeClause(
+                    decl.consumeClause,
+                    visibleDefaultBinding,
+                    bindingList && bindingList.length ? factory.updateNamedConsumes(decl.consumeClause.namedBindings, bindingList) : undefined,
+                ),
+                rewriteModuleSpecifier(decl, decl.moduleSpecifier),
+                // tryGetResolutionModeOverride(decl.attributes),
+            );
+        }
+        // Augmentation of export depends on import
+        if (resolver.isConsumeRequiredByAugmentation(decl)) {
+            if (isolatedDeclarations) {
+                context.addDiagnostic(createDiagnosticForNode(decl, Diagnostics.Declaration_emit_for_this_file_requires_preserving_this_import_for_augmentations_This_is_not_supported_with_isolatedDeclarations));
+            }
+            return factory.updateConsumeDeclaration(
+                decl,
+                /*consumeClause*/ undefined,
+                rewriteModuleSpecifier(decl, decl.moduleSpecifier),
             );
         }
         // Nothing visible
@@ -1309,6 +1380,18 @@ export function transformDeclarations(context: TransformationContext): Transform
                     tryGetResolutionModeOverride(input.attributes),
                 );
             }
+            case SyntaxKind.ProvideDeclaration: {
+                if (isSourceFile(input.parent)) {
+                    resultHasExternalModuleIndicator = true;
+                }
+                resultHasScopeMarker = true;
+                // Rewrite external module names if necessary
+                return factory.updateProvideDeclaration(
+                    input,
+                    input.provideClause,
+                    rewriteModuleSpecifier(input, input.moduleSpecifier),
+                );
+            }
             case SyntaxKind.ExportAssignment: {
                 // Always visible if the parent node isn't dropped for being not visible
                 if (isSourceFile(input.parent)) {
@@ -1390,6 +1473,9 @@ export function transformDeclarations(context: TransformationContext): Transform
             }
             case SyntaxKind.ImportDeclaration: {
                 return transformImportDeclaration(input);
+            }
+            case SyntaxKind.ConsumeDeclaration: {
+                return transformConsumeDeclaration(input);
             }
         }
         if (isDeclaration(input) && isDeclarationAndNotVisible(input)) return;
@@ -1904,7 +1990,10 @@ type ProcessedDeclarationStatement =
     | EnumDeclaration
     | VariableStatement
     | ImportDeclaration
+    | ConsumeDeclaration
+    | ImportDeclaration
     | ExportDeclaration
+    | ProvideDeclaration
     | ExportAssignment;
 
 function isPreservedDeclarationStatement(node: Node): node is ProcessedDeclarationStatement {
@@ -1919,6 +2008,8 @@ function isPreservedDeclarationStatement(node: Node): node is ProcessedDeclarati
         case SyntaxKind.VariableStatement:
         case SyntaxKind.ImportDeclaration:
         case SyntaxKind.ExportDeclaration:
+        case SyntaxKind.ConsumeDeclaration:
+        case SyntaxKind.ProvideDeclaration:
         case SyntaxKind.ExportAssignment:
             return true;
     }

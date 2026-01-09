@@ -607,6 +607,10 @@ import {
     WriteFileCallback,
     WriteFileCallbackData,
     YieldExpression,
+    ConsumeDeclaration,
+    ProvideDeclaration,
+    isConsumeDeclaration,
+    isProvideDeclaration,
 } from "./_namespaces/ts.js";
 
 /** @internal */
@@ -2273,6 +2277,11 @@ export function hasPossibleExternalModuleReference(node: Node): node is AnyImpor
 /** @internal */
 export function isAnyImportOrReExport(node: Node): node is AnyImportOrReExport {
     return isAnyImportSyntax(node) || isExportDeclaration(node);
+}
+
+/** @internal */
+export function isAnyConsumeOrProvide(node: Node): node is AnyProvideOrProvide {
+    return isConsumeDeclaration(node) || isProvideDeclaration(node);
 }
 
 /** @internal */
@@ -6478,7 +6487,7 @@ function getCanonicalAbsolutePath(host: ResolveModuleNameResolutionHost, path: s
 }
 
 /** @internal */
-export function getExternalModuleNameFromDeclaration(host: ResolveModuleNameResolutionHost, resolver: EmitResolver, declaration: ImportEqualsDeclaration | ImportDeclaration | ExportDeclaration | ModuleDeclaration | ImportTypeNode): string | undefined {
+export function getExternalModuleNameFromDeclaration(host: ResolveModuleNameResolutionHost, resolver: EmitResolver, declaration: ImportEqualsDeclaration | ImportDeclaration | ConsumeDeclaration | ExportDeclaration | ProvideDeclaration | ModuleDeclaration | ImportTypeNode): string | undefined {
     const file = resolver.getExternalModuleFileFromDeclaration(declaration);
     if (!file || file.isDeclarationFile) {
         return undefined;

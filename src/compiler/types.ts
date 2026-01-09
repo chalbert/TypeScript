@@ -3431,9 +3431,10 @@ export interface NamedProvides extends Node {
     readonly elements: NodeArray<ProvideSpecifier>;
 }
 
-export interface ProvideSpecifier extends NamedDeclaration {
+export interface ProvideSpecifier extends NamedDeclaration, JSDocContainer {
     readonly kind: SyntaxKind.ProvideSpecifier;
     readonly parent: NamedProvides;
+    readonly isTypeOnly: boolean;
     readonly propertyName?: ModuleProvideName; // Name preceding "as" keyword (or undefined when "as" is absent)
     readonly name: Identifier | StringLiteral; // Declared name
 }
@@ -3939,7 +3940,8 @@ export type ModuleProvideName = Identifier | StringLiteral;
 
 export type ImportOrExportSpecifier =
     | ImportSpecifier
-    | ExportSpecifier;
+    | ExportSpecifier
+    | ProvideSpecifier;
 
 export type TypeOnlyCompatibleAliasDeclaration =
     | ImportClause
@@ -5919,6 +5921,7 @@ export type CanHaveModuleSpecifier = AnyImportOrBareOrAccessedRequire | AliasDec
 /** @internal */
 export type LateVisibilityPaintedStatement =
     | AnyImportOrJsDocImport
+    | ConsumeDeclaration
     | VariableStatement
     | ClassDeclaration
     | FunctionDeclaration
@@ -6052,13 +6055,14 @@ export interface EmitResolver {
     getTypeReferenceSerializationKind(typeName: EntityName, location?: Node): TypeReferenceSerializationKind;
     isOptionalParameter(node: ParameterDeclaration): boolean;
     isArgumentsLocalBinding(node: Identifier): boolean;
-    getExternalModuleFileFromDeclaration(declaration: ImportEqualsDeclaration | ImportDeclaration | ExportDeclaration | ModuleDeclaration | ImportTypeNode | ImportCall): SourceFile | undefined;
+    getExternalModuleFileFromDeclaration(declaration: ImportEqualsDeclaration | ImportDeclaration | ConsumeDeclaration | ExportDeclaration | ProvideDeclaration | ModuleDeclaration | ImportTypeNode | ImportCall): SourceFile | undefined;
     isLiteralConstDeclaration(node: VariableDeclaration | PropertyDeclaration | PropertySignature | ParameterDeclaration): boolean;
     getJsxFactoryEntity(location?: Node): EntityName | undefined;
     getJsxFragmentFactoryEntity(location?: Node): EntityName | undefined;
     isBindingCapturedByNode(node: Node, decl: VariableDeclaration | BindingElement): boolean;
     getDeclarationStatementsForSourceFile(node: SourceFile, flags: NodeBuilderFlags, internalFlags: InternalNodeBuilderFlags, tracker: SymbolTracker): Statement[] | undefined;
     isImportRequiredByAugmentation(decl: ImportDeclaration): boolean;
+    isConsumeRequiredByAugmentation(decl: ConsumeDeclaration): boolean;
     isDefinitelyReferenceToGlobalSymbolObject(node: Node): boolean;
     createLateBoundIndexSignatures(cls: ClassLikeDeclaration, enclosingDeclaration: Node, flags: NodeBuilderFlags, internalFlags: InternalNodeBuilderFlags, tracker: SymbolTracker): (IndexSignatureDeclaration | PropertyDeclaration)[] | undefined;
     symbolToDeclarations(symbol: Symbol, meaning: SymbolFlags, flags: NodeBuilderFlags, maximumLength?: number, verbosityLevel?: number, out?: WriterContextOut): Declaration[];

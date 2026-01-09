@@ -715,6 +715,7 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
             case SyntaxKind.IndexSignature:
                 return InternalSymbolName.Index;
             case SyntaxKind.ExportDeclaration:
+            case SyntaxKind.ProvideDeclaration:
                 return InternalSymbolName.ExportStar;
             case SyntaxKind.SourceFile:
                 // json file should behave as
@@ -892,7 +893,7 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
     function declareModuleMember(node: Declaration, symbolFlags: SymbolFlags, symbolExcludes: SymbolFlags): Symbol {
         const hasExportModifier = !!(getCombinedModifierFlags(node) & ModifierFlags.Export) || jsdocTreatAsExported(node);
         if (symbolFlags & SymbolFlags.Alias) {
-            if (node.kind === SyntaxKind.ExportSpecifier || (node.kind === SyntaxKind.ImportEqualsDeclaration && hasExportModifier)) {
+            if (node.kind === SyntaxKind.ExportSpecifier || node.kind === SyntaxKind.ProvideSpecifier || (node.kind === SyntaxKind.ImportEqualsDeclaration && hasExportModifier)) {
                 return declareSymbol(container.symbol.exports!, container.symbol, node, symbolFlags, symbolExcludes);
             }
             else {
@@ -2419,11 +2420,11 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
 
     function bindProvideDeclaration(node: ProvideDeclaration) {
         if (!container.symbol || !container.symbol.exports) {
-            // Export * in some sort of block construct
+            // Provide * in some sort of block construct
             bindAnonymousDeclaration(node, SymbolFlags.ExportStar, getDeclarationName(node)!);
         }
         else if (!node.provideClause) {
-            // All export * declarations are collected in an __export symbol
+            // All provide * declarations are collected in an __provide symbol
             declareSymbol(container.symbol.exports, container.symbol, node, SymbolFlags.ExportStar, SymbolFlags.None);
         }
         else if (isNamespaceProvide(node.provideClause)) {
@@ -2432,36 +2433,10 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
             setParent(node.provideClause, node);
             declareSymbol(container.symbol.exports, container.symbol, node.provideClause, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
         }
-    }
-
-    function bindConsumeDeclaration(node: ConsumeDeclaration) {
-        // If there's a 'from' clause, we need to bind the consumed variables
-        if (node.consumeClause && node.consumeClause) {
-            // Ensure the container has a locals table
-            if (canHaveLocals(container) && !container.locals) {
-                container.locals = createSymbolTable();
-            }
-
-            // Bind the consumed variables as locals in this scope
-            if (node.consumeClause.kind === SyntaxKind.ConsumeClause) {
-                const namedConsumes = node.consumeClause;
-                if (namedConsumes.namedBindings?.kind === SyntaxKind.NamespaceConsume) {
-                    // TODO handle *
-                } else if (namedConsumes.namedBindings?.kind === SyntaxKind.NamedConsumes) {
-                    for (const consumeSpecifier of namedConsumes.namedBindings.elements) {
-                        const localName = consumeSpecifier.name;
-                        if (isIdentifier(localName)) {
-                            // Create and declare a symbol for the consumed variable
-                            if (canHaveLocals(container)) {
-                                declareSymbol(container.locals!, /*parent*/ undefined, consumeSpecifier, SymbolFlags.FunctionScopedVariable, SymbolFlags.FunctionScopedVariableExcludes);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        // For consume declarations without 'from' clause, keep the old behavior
-        // (validation-only and should not create symbols)
+        // NOTE: For named provides without moduleSpecifier (like `provide { foo }`),
+        // we don't create any symbols here. The individual specifiers will be bound
+        // by the normal binding process, but only if there's a moduleSpecifier.
+        // This matches the behavior of export declarations.
     }
 
     function bindFunctionOrConstructorType(node: SignatureDeclaration | JSDocSignature): void {

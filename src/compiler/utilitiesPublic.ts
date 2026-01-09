@@ -298,6 +298,8 @@ import {
     TypeReferenceType,
     UnaryExpression,
     VariableDeclaration,
+    isProvideDeclaration,
+    isAnyConsumeOrProvide,
 } from "./_namespaces/ts.js";
 
 export function isExternalModuleNameRelative(moduleName: string): boolean {
@@ -2144,7 +2146,7 @@ export function isIterationStatement(node: Node, lookInLabeledStatements: boolea
 }
 
 function isScopeMarker(node: Node) {
-    return isExportAssignment(node) || isExportDeclaration(node);
+    return isExportAssignment(node) || isExportDeclaration(node) || isProvideDeclaration(node);
 }
 
 /** @internal */
@@ -2154,7 +2156,7 @@ export function hasScopeMarker(statements: readonly Statement[]): boolean {
 
 /** @internal */
 export function needsScopeMarker(result: Statement): boolean {
-    return !isAnyImportOrReExport(result) && !isExportAssignment(result) && !hasSyntacticModifier(result, ModifierFlags.Export) && !isAmbientModule(result);
+    return !isAnyImportOrReExport(result) && !isAnyConsumeOrProvide(result) && !isExportAssignment(result) && !hasSyntacticModifier(result, ModifierFlags.Export) && !isAmbientModule(result);
 }
 
 /** @internal */
@@ -2348,12 +2350,15 @@ function isDeclarationKind(kind: SyntaxKind) {
         || kind === SyntaxKind.EnumDeclaration
         || kind === SyntaxKind.EnumMember
         || kind === SyntaxKind.ExportSpecifier
+        || kind === SyntaxKind.ProvideSpecifier
         || kind === SyntaxKind.FunctionDeclaration
         || kind === SyntaxKind.FunctionExpression
         || kind === SyntaxKind.GetAccessor
         || kind === SyntaxKind.ImportClause
+        || kind === SyntaxKind.ConsumeClause
         || kind === SyntaxKind.ImportEqualsDeclaration
         || kind === SyntaxKind.ImportSpecifier
+        || kind === SyntaxKind.ConsumeSpecifier
         || kind === SyntaxKind.InterfaceDeclaration
         || kind === SyntaxKind.JsxAttribute
         || kind === SyntaxKind.MethodDeclaration
@@ -2361,7 +2366,9 @@ function isDeclarationKind(kind: SyntaxKind) {
         || kind === SyntaxKind.ModuleDeclaration
         || kind === SyntaxKind.NamespaceExportDeclaration
         || kind === SyntaxKind.NamespaceImport
+        || kind === SyntaxKind.NamespaceConsume
         || kind === SyntaxKind.NamespaceExport
+        || kind === SyntaxKind.NamespaceProvide
         || kind === SyntaxKind.Parameter
         || kind === SyntaxKind.PropertyAssignment
         || kind === SyntaxKind.PropertyDeclaration
@@ -2386,12 +2393,13 @@ function isDeclarationStatementKind(kind: SyntaxKind) {
         || kind === SyntaxKind.EnumDeclaration
         || kind === SyntaxKind.ModuleDeclaration
         || kind === SyntaxKind.ImportDeclaration
+        || kind === SyntaxKind.ConsumeDeclaration
         || kind === SyntaxKind.ImportEqualsDeclaration
         || kind === SyntaxKind.ExportDeclaration
+        || kind === SyntaxKind.ProvideDeclaration
         || kind === SyntaxKind.ExportAssignment
         || kind === SyntaxKind.NamespaceExportDeclaration
-        || kind === SyntaxKind.ProvideDeclaration
-        || kind === SyntaxKind.ConsumeDeclaration
+        || kind === SyntaxKind.NamespaceProvideDeclaration
         || kind === SyntaxKind.ScopeDeclaration;
 }
 

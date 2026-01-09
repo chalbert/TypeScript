@@ -3925,7 +3925,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         return exportDefaultSymbol;
     }
 
-    function getModuleSpecifierForImportOrExport(node: ImportEqualsDeclaration | ImportClause | NamespaceImport | ImportOrExportSpecifier): Expression | undefined {
+    function getModuleSpecifierForImportOrExport(node: ImportEqualsDeclaration | ImportClause | NamespaceImport | ImportOrExportSpecifier | ProvideSpecifier): Expression | undefined {
         switch (node.kind) {
             case SyntaxKind.ImportClause:
                 return node.parent.moduleSpecifier;
@@ -3936,6 +3936,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             case SyntaxKind.ImportSpecifier:
                 return node.parent.parent.parent.moduleSpecifier;
             case SyntaxKind.ExportSpecifier:
+                return node.parent.parent.moduleSpecifier;
+            case SyntaxKind.ProvideSpecifier:
                 return node.parent.parent.moduleSpecifier;
             default:
                 return Debug.assertNever(node);
@@ -4038,8 +4040,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
-    function getExternalModuleMember(node: ImportDeclaration | ExportDeclaration | VariableDeclaration | JSDocImportTag, specifier: ImportOrExportSpecifier | BindingElement | PropertyAccessExpression, dontResolveAlias = false): Symbol | undefined {
-        const moduleSpecifier = getExternalModuleRequireArgument(node) || (node as ImportDeclaration | ExportDeclaration | JSDocImportTag).moduleSpecifier!;
+    function getExternalModuleMember(node: ImportDeclaration | ExportDeclaration | ProvideDeclaration | VariableDeclaration | JSDocImportTag, specifier: ImportOrExportSpecifier | ProvideSpecifier | BindingElement | PropertyAccessExpression, dontResolveAlias = false): Symbol | undefined {
+        const moduleSpecifier = getExternalModuleRequireArgument(node) || (node as ImportDeclaration | ExportDeclaration | ProvideDeclaration | JSDocImportTag).moduleSpecifier!;
         const moduleSymbol = resolveExternalModuleName(node, moduleSpecifier)!; // TODO: GH#18217
         const name = !isPropertyAccessExpression(specifier) && specifier.propertyName || specifier.name;
         if (!isIdentifier(name) && name.kind !== SyntaxKind.StringLiteral) {
@@ -4223,6 +4225,23 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         return resolved;
     }
 
+    function getTargetOfProvideSpecifier(node: ProvideSpecifier, meaning: SymbolFlags, dontResolveAlias?: boolean) {
+        const name = node.propertyName || node.name;
+        if (moduleExportNameIsDefault(name)) {
+            const specifier = getModuleSpecifierForImportOrExport(node);
+            const moduleSymbol = specifier && resolveExternalModuleName(node, specifier);
+            if (moduleSymbol) {
+                return getTargetofModuleDefault(moduleSymbol, node, !!dontResolveAlias);
+            }
+        }
+        const resolved = node.parent.parent.moduleSpecifier ?
+            getExternalModuleMember(node.parent.parent, node, dontResolveAlias) :
+            name.kind === SyntaxKind.StringLiteral ? undefined : // Skip for invalid syntax like this: provide { "x" }
+            resolveEntityName(name, meaning, /*ignoreErrors*/ false, dontResolveAlias);
+        markSymbolOfAliasDeclarationIfTypeOnly(node, /*immediateTarget*/ undefined, resolved, /*overwriteEmpty*/ false);
+        return resolved;
+    }
+
     function getTargetOfExportAssignment(node: ExportAssignment | BinaryExpression, dontResolveAlias: boolean): Symbol | undefined {
         const expression = isExportAssignment(node) ? node.expression : node.right;
         const resolved = getTargetOfAliasLikeExpression(expression, dontResolveAlias);
@@ -4269,6 +4288,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 return getTargetOfImportSpecifier(node as ImportSpecifier | BindingElement, dontRecursivelyResolve);
             case SyntaxKind.ExportSpecifier:
                 return getTargetOfExportSpecifier(node as ExportSpecifier, SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace, dontRecursivelyResolve);
+            case SyntaxKind.ProvideSpecifier:
+                return getTargetOfProvideSpecifier(node as ProvideSpecifier, SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace, dontRecursivelyResolve);
             case SyntaxKind.ExportAssignment:
             case SyntaxKind.BinaryExpression:
                 return getTargetOfExportAssignment(node as ExportAssignment | BinaryExpression, dontRecursivelyResolve);
@@ -11367,8 +11388,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 // Default binding, import specifier and namespace import is visible
                 // only on demand so by default it is not visible
                 case SyntaxKind.ImportClause:
+                case SyntaxKind.ConsumeClause:
                 case SyntaxKind.NamespaceImport:
-                case SyntaxKind.ImportSpecifier:
+                case SyntaxKind.NamespaceConsume:
+                case SyntaxKind.ConsumeSpecifier:
                     return false;
 
                 // Type parameters are always visible
@@ -11378,6 +11401,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 // falls through
                 case SyntaxKind.SourceFile:
                 case SyntaxKind.NamespaceExportDeclaration:
+                case SyntaxKind.NamespaceProvideDeclaration:
                     return true;
 
                 // Export assignments do not create name bindings outside the module
@@ -52219,6 +52243,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 return !sym.exports ? [] : nodeBuilder.symbolTableToDeclarationStatements(sym.exports, node, flags, internalFlags, tracker);
             },
             isImportRequiredByAugmentation,
+            isConsumeRequiredByAugmentation,
             isDefinitelyReferenceToGlobalSymbolObject,
             createLateBoundIndexSignatures: (cls, enclosing, flags, internalFlags, tracker) => {
                 const sym = cls.symbol;
@@ -52303,9 +52328,32 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
             return false;
         }
+
+        function isConsumeRequiredByAugmentation(node: ConsumeDeclaration) {
+            const file = getSourceFileOfNode(node);
+            if (!file.symbol) return false;
+            const importTarget = getExternalModuleFileFromDeclaration(node);
+            if (!importTarget) return false;
+            if (importTarget === file) return false;
+            const exports = getExportsOfModule(file.symbol);
+            for (const s of arrayFrom(exports.values())) {
+                if (s.mergeId) {
+                    const merged = getMergedSymbol(s);
+                    if (merged.declarations) {
+                        for (const d of merged.declarations) {
+                            const declFile = getSourceFileOfNode(d);
+                            if (declFile === importTarget) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
     }
 
-    function getExternalModuleFileFromDeclaration(declaration: AnyImportOrReExport | ModuleDeclaration | ImportTypeNode | ImportCall): SourceFile | undefined {
+    function getExternalModuleFileFromDeclaration(declaration: AnyImportOrReExport | ModuleDeclaration | ImportTypeNode | ImportCall | ProvideDeclaration | ConsumeDeclaration): SourceFile | undefined {
         const specifier = declaration.kind === SyntaxKind.ModuleDeclaration ? tryCast(declaration.name, isStringLiteral) : getExternalModuleName(declaration);
         const moduleSymbol = resolveExternalModuleNameWorker(specifier!, specifier!, /*moduleNotFoundError*/ undefined); // TODO: GH#18217
         if (!moduleSymbol) {
