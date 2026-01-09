@@ -597,6 +597,7 @@ import {
     isImportEqualsDeclaration,
     isImportKeyword,
     isImportOrExportSpecifier,
+    isConsumeOrProvideSpecifier,
     isImportSpecifier,
     isImportTypeNode,
     isInCompoundLikeAssignment,
@@ -50963,7 +50964,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         if (isDeclarationNameOrImportPropertyName(node)) {
             // This is a declaration, call getSymbolOfNode
             const parentSymbol = getSymbolOfDeclaration(parent as Declaration);
-            return isImportOrExportSpecifier(node.parent) && node.parent.propertyName === node
+            return (isImportOrExportSpecifier(node.parent) || isConsumeOrProvideSpecifier(node.parent)) && node.parent.propertyName === node
                 ? getImmediateAliasedSymbol(parentSymbol)
                 : parentSymbol;
         }
@@ -54586,6 +54587,8 @@ function isDeclarationNameOrImportPropertyName(name: Node): boolean {
     switch (name.parent.kind) {
         case SyntaxKind.ImportSpecifier:
         case SyntaxKind.ExportSpecifier:
+        case SyntaxKind.ConsumeSpecifier:
+        case SyntaxKind.ProvideSpecifier:
             return isIdentifier(name) || name.kind === SyntaxKind.StringLiteral;
         default:
             return isDeclarationName(name);

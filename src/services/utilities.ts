@@ -185,6 +185,7 @@ import {
     isImportDeclaration,
     isImportEqualsDeclaration,
     isImportOrExportSpecifier,
+    isConsumeOrProvideSpecifier,
     isImportSpecifier,
     isInferTypeNode,
     isInJSFile,
@@ -3099,6 +3100,11 @@ export function signatureToDisplayParts(
 /** @internal */
 export function isImportOrExportSpecifierName(location: Node): location is Identifier {
     return !!location.parent && isImportOrExportSpecifier(location.parent) && location.parent.propertyName === location;
+}
+
+/** @internal */
+export function isConsumeOrProvideSpecifierName(location: Node): location is Identifier {
+    return !!location.parent && isConsumeOrProvideSpecifier(location.parent) && location.parent.propertyName === location;
 }
 
 /** @internal */

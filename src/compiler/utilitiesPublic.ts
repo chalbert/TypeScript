@@ -105,6 +105,8 @@ import {
     ImportClause,
     ImportEqualsDeclaration,
     ImportSpecifier,
+    ConsumeSpecifier,
+    ProvideSpecifier,
     ImportTypeNode,
     isAccessExpression,
     isAmbientModule,
@@ -133,6 +135,8 @@ import {
     isFunctionTypeNode,
     isIdentifier,
     isImportSpecifier,
+    isConsumeSpecifier,
+    isProvideSpecifier,
     isInJSFile,
     isJSDoc,
     isJSDocAugmentsTag,
@@ -1536,6 +1540,10 @@ export function isTemplateMiddleOrTemplateTail(node: Node): node is TemplateMidd
 
 export function isImportOrExportSpecifier(node: Node): node is ImportSpecifier | ExportSpecifier {
     return isImportSpecifier(node) || isExportSpecifier(node);
+}
+
+export function isConsumeOrProvideSpecifier(node: Node): node is ConsumeSpecifier | ProvideSpecifier {
+    return isConsumeSpecifier(node) || isProvideSpecifier(node);
 }
 
 export function isTypeOnlyImportDeclaration(node: Node): node is TypeOnlyImportDeclaration {

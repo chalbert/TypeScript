@@ -136,6 +136,7 @@ import {
     isIdentifierPart,
     isImportMeta,
     isImportOrExportSpecifier,
+    isConsumeOrProvideSpecifier,
     isImportSpecifier,
     isImportTypeNode,
     isInJSFile,
@@ -393,7 +394,7 @@ function getContextNodeForNodeEntry(node: Node): ContextNode | undefined {
         isConstructorDeclaration(node.parent) ||
         isExportAssignment(node.parent) ||
         // Property name of the import export specifier or binding pattern, use parent
-        ((isImportOrExportSpecifier(node.parent) || isBindingElement(node.parent))
+        (((isImportOrExportSpecifier(node.parent) || isConsumeOrProvideSpecifier(node.parent)) || isBindingElement(node.parent))
             && node.parent.propertyName === node) ||
         // Is default export
         (node.kind === SyntaxKind.DefaultKeyword && hasSyntacticModifier(node.parent, ModifierFlags.ExportDefault))
@@ -1578,7 +1579,7 @@ export namespace Core {
                 // Import specifiers should be handled by importSearches
                 const symbol = checker.getSymbolAtLocation(node);
                 const hasExportAssignmentDeclaration = some(symbol?.declarations, d => tryCast(d, isExportAssignment) ? true : false);
-                if (isIdentifier(node) && !isImportOrExportSpecifier(node.parent) && (symbol === exportSymbol || hasExportAssignmentDeclaration)) {
+                if (isIdentifier(node) && !(isImportOrExportSpecifier(node.parent) || isConsumeOrProvideSpecifier(node.parent)) && (symbol === exportSymbol || hasExportAssignmentDeclaration)) {
                     cb(node);
                 }
             }
@@ -1589,9 +1590,9 @@ export namespace Core {
         if (!hasMatchingMeaning(singleRef, state)) return false;
         if (state.options.use !== FindReferencesUse.Rename) return true;
         // Don't rename an import type `import("./module-name")` when renaming `name` in `export = name;`
-        if (!isIdentifier(singleRef) && !isImportOrExportSpecifier(singleRef.parent)) return false;
+        if (!isIdentifier(singleRef) && !(isImportOrExportSpecifier(singleRef.parent) || isConsumeOrProvideSpecifier(singleRef.parent))) return false;
         // At `default` in `import { default as x }` or `export { default as x }`, do add a reference, but do not rename.
-        return !(isImportOrExportSpecifier(singleRef.parent) && moduleExportNameIsDefault(singleRef));
+        return !((isImportOrExportSpecifier(singleRef.parent) || isConsumeOrProvideSpecifier(singleRef.parent)) && moduleExportNameIsDefault(singleRef));
     }
 
     // Go to the symbol we imported from and find references for it.
@@ -1843,7 +1844,7 @@ export namespace Core {
                     isNameOfModuleDeclaration(node) ||
                     isExpressionOfExternalModuleImportEqualsDeclaration(node) ||
                     (isCallExpression(node.parent) && isBindableObjectDefinePropertyCall(node.parent) && node.parent.arguments[1] === node) ||
-                    isImportOrExportSpecifier(node.parent)
+                    (isImportOrExportSpecifier(node.parent) || isConsumeOrProvideSpecifier(node.parent))
                 );
             }
 

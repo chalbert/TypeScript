@@ -63,6 +63,7 @@ import {
     isIdentifier,
     isImportMeta,
     isImportOrExportSpecifier,
+    isConsumeOrProvideSpecifier,
     isJSDocOverrideTag,
     isJsxOpeningLikeElement,
     isJumpStatementTarget,
@@ -585,7 +586,7 @@ function shouldSkipAlias(node: Node, declaration: Node): boolean {
     //   import { "an alias" as foo } from "./foo";
     //   export { foo as "an alias" };
     //
-    if (node.kind !== SyntaxKind.Identifier && (node.kind !== SyntaxKind.StringLiteral || !isImportOrExportSpecifier(node.parent))) {
+    if (node.kind !== SyntaxKind.Identifier && (node.kind !== SyntaxKind.StringLiteral || !(isImportOrExportSpecifier(node.parent) || isConsumeOrProvideSpecifier(node.parent)))) {
         return false;
     }
     if (node.parent === declaration) {

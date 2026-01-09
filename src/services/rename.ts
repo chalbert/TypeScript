@@ -19,6 +19,7 @@ import {
     isExternalModuleNameRelative,
     isIdentifier,
     isImportOrExportSpecifierName,
+    isConsumeOrProvideSpecifierName,
     isImportSpecifier,
     isInsideNodeModules,
     isLabelName,
@@ -114,7 +115,7 @@ function getRenameInfoForNode(
     }
 
     const kind = SymbolDisplay.getSymbolKind(typeChecker, symbol, node);
-    const specifierName = (isImportOrExportSpecifierName(node) || isStringOrNumericLiteralLike(node) && node.parent.kind === SyntaxKind.ComputedPropertyName)
+    const specifierName = ((isImportOrExportSpecifierName(node) || isConsumeOrProvideSpecifierName(node)) || isStringOrNumericLiteralLike(node) && node.parent.kind === SyntaxKind.ComputedPropertyName)
         ? stripQuotes(getTextOfIdentifierOrLiteral(node))
         : undefined;
     const displayName = specifierName || typeChecker.symbolToString(symbol);

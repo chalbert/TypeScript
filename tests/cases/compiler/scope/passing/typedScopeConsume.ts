@@ -10,13 +10,26 @@ interface Config {
 }
 
 
-scope typedSource {
-    const userData: UserData = { id: 1, name: "John", role: "admin" };
-    const config: Config = { environment: "production", debug: false };
-    const version = "1.0.0";
+// scope typedSource {
+//     const userData: UserData = { id: 1, name: "John", role: "admin" };
+//     const config: Config = { environment: "production", debug: false };
+//     const version = "1.0.0";
     
-    provide { userData, config, version };
-}
+//     provide { userData, config, version };
+// }
+
+
+const foo = 'test';
+
+// export { foo };
+
+provide { foo };
+
+// const userData: UserData = { id: 1, name: "John", role: "admin" };
+// const config: Config = { environment: "production", debug: false };
+// const version = "1.0.0";
+
+// provide { userData, config, version };
 
 // scope typedConsumer {
 //     // This should have correct type inference
