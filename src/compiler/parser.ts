@@ -3066,6 +3066,7 @@ namespace Parser {
             case ParsingContext.ObjectLiteralMembers:
             case ParsingContext.ObjectBindingElements:
             case ParsingContext.ImportOrExportSpecifiers:
+            case ParsingContext.ConsumeOrProvideSpecifiers:
             case ParsingContext.ImportAttributes:
             case ParsingContext.ScopeBlockStatements:
                 return token() === SyntaxKind.CloseBraceToken;
@@ -8368,8 +8369,6 @@ namespace Parser {
 
     function parseScopeDeclaration(pos: number, hasJSDoc: boolean, modifiers: NodeArray<ModifierLike> | undefined): ScopeDeclaration {
         parseExpected(SyntaxKind.ScopeKeyword);
-        const fs = require('fs');
-        fs.appendFileSync('/Users/nicolasgilbert/workspace/TypeScript/parser.txt', 'parseScopeDeclaration' + '\n');
         const name = parseIdentifier();
         const body = parseScopeBlock();
         const node = factory.createScopeDeclaration(modifiers, name, body);
@@ -8379,21 +8378,14 @@ namespace Parser {
     function parseScopeBlock(): ScopeBlock {
         const pos = getNodePos();
         parseExpected(SyntaxKind.OpenBraceToken);
-        const statements = parseList(ParsingContext.ScopeBlockStatements, parseScopeBlockStatement);
+        // const statements = parseList(ParsingContext.ScopeBlockStatements, parseScopeBlockStatement);
+        const statements = parseList(ParsingContext.BlockStatements, parseStatement);
         parseExpected(SyntaxKind.CloseBraceToken);
         return finishNode(factory.createScopeBlock(statements), pos);
     }
 
-    function parseScopeBlockStatement(): Statement {
-        if (token() === SyntaxKind.ProvideKeyword) {
-            return parseProvideDeclaration();
-        }
-        return parseStatement();
-    }
-
     function parseProvideDeclaration(pos: number = getNodePos()): ProvideDeclaration {
-        const fs = require('fs');
-        fs.appendFileSync('/Users/nicolasgilbert/workspace/TypeScript/parser.txt', 'parseProvideDeclaration' + '\n');
+        parseExpected(SyntaxKind.ProvideKeyword);
         let provideClause: NamedProvideBindings | undefined;
         let moduleSpecifier: Expression | undefined;
         const namespaceProvidePos = getNodePos();
@@ -8416,7 +8408,6 @@ namespace Parser {
         }
         parseSemicolon();
         const node = factory.createProvideDeclaration(provideClause, moduleSpecifier);
-        fs.appendFileSync('/Users/nicolasgilbert/workspace/TypeScript/parser.txt', '-- end of parseProvideDeclaration' + '\n');
         return finishNode(node, pos);
     }
 
@@ -8839,46 +8830,44 @@ namespace Parser {
 
     function parseConsumeOrProvideSpecifier(kind: SyntaxKind): ConsumeSpecifier | ProvideSpecifier {
         const pos = getNodePos();
-        // ConsumeSpecifier/ProvideSpecifier:
+        // ConsumeSpecifier:
         //   BindingIdentifier
         //   ModuleExportName as BindingIdentifier
-        let checkIdentifierIsKeyword = false;
+        // ProvideSpecifier:
+        //   ModuleProvideName
+        //   ModuleProvideName as ModuleProvideName
+        let checkIdentifierIsKeyword = isKeyword(token()) && !isIdentifier();
         let checkIdentifierStart = scanner.getTokenStart();
         let checkIdentifierEnd = scanner.getTokenEnd();
-        let identifierName: ModuleProvideName | undefined;
         let propertyName: ModuleProvideName | undefined;
-        let canParseAsKeyword = true;
-        let name: Identifier;
-        if (canParseModuleProvideName()) {
-            identifierName = parseModuleProvideName(() => {
-                checkIdentifierIsKeyword = isKeyword(token());
-                checkIdentifierStart = scanner.getTokenStart();
-                checkIdentifierEnd = scanner.getTokenEnd();
-                return parseIdentifier();
-            });
-        }
-        else {
-            identifierName = factory.createStringLiteral("", /*isSingleQuote*/ undefined);
-            canParseAsKeyword = false;
-        }
+        const canParseAsKeyword = true;
+        let name = parseModuleProvideName(parseIdentifierName);
 
-        if (canParseAsKeyword && token() === SyntaxKind.AsKeyword && !scanner.hasPrecedingLineBreak()) {
-            propertyName = identifierName;
+        if (canParseAsKeyword && token() === SyntaxKind.AsKeyword) {
+            propertyName = name;
             parseExpected(SyntaxKind.AsKeyword);
-            checkIdentifierIsKeyword = isKeyword(token());
+            name = parseModuleProvideName(parseNameWithKeywordCheck);
+        }
+        if (kind === SyntaxKind.ConsumeSpecifier) {
+            if (name.kind !== SyntaxKind.Identifier) {
+                // ImportSpecifier casts "name" to Identifier below, so make sure it's an identifier
+                parseErrorAt(skipTrivia(sourceText, name.pos), name.end, Diagnostics.Identifier_expected);
+                name = setTextRangePosEnd(createMissingNode<Identifier>(SyntaxKind.Identifier, /*reportAtCurrentPosition*/ false), name.pos, name.pos);
+            }
+            else if (checkIdentifierIsKeyword) {
+                parseErrorAt(checkIdentifierStart, checkIdentifierEnd, Diagnostics.Identifier_expected);
+            }
+        }
+        const node = kind === SyntaxKind.ConsumeSpecifier
+            ? factory.createConsumeSpecifier(propertyName, name as Identifier)
+            : factory.createProvideSpecifier(propertyName, name);
+        return finishNode(node, pos);
+
+        function parseNameWithKeywordCheck() {
+            checkIdentifierIsKeyword = isKeyword(token()) && !isIdentifier();
             checkIdentifierStart = scanner.getTokenStart();
             checkIdentifierEnd = scanner.getTokenEnd();
-            name = parseIdentifier();
-        }
-        else {
-            name = identifierName as Identifier;
-        }
-
-        if (kind === SyntaxKind.ConsumeSpecifier) {
-            return finishNode(factory.createConsumeSpecifier(propertyName, name), pos);
-        }
-        else {
-            return finishNode(factory.createProvideSpecifier(propertyName, name), pos);
+            return parseIdentifierName();
         }
     }
 
