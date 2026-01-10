@@ -53,8 +53,8 @@ import {
     ConstructorDeclaration,
     ConstructorTypeNode,
     ConstructSignatureDeclaration,
-    ConsumeDeclaration,
     ConsumeClause,
+    ConsumeDeclaration,
     ConsumeSpecifier,
     containsObjectRestOrSpread,
     ContinueStatement,
@@ -315,19 +315,25 @@ import {
     ModuleDeclaration,
     ModuleExportName,
     ModuleName,
+    ModuleProvideName,
     ModuleReference,
     Mutable,
     MutableNodeArray,
+    NamedConsumeBindings,
     NamedConsumes,
     NamedExportBindings,
     NamedExports,
     NamedImportBindings,
     NamedImports,
+    NamedProvideBindings,
     NamedProvides,
     NamedTupleMember,
+    NamespaceConsume,
     NamespaceExport,
     NamespaceExportDeclaration,
     NamespaceImport,
+    NamespaceProvide,
+    NamespaceProvideDeclaration,
     NewExpression,
     Node,
     NodeArray,
@@ -467,12 +473,6 @@ import {
     WhileStatement,
     WithStatement,
     YieldExpression,
-    NamedProvideBindings,
-    ModuleProvideName,
-    NamespaceProvideDeclaration,
-    NamedConsumeBindings,
-    NamespaceConsume,
-    NamespaceProvide,
 } from "../_namespaces/ts.js";
 
 let nextAutoGenerateId = 0;
@@ -4682,7 +4682,7 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         moduleSpecifier: Expression,
     ) {
         return node.consumeClause !== consumeClause
-            || node.moduleSpecifier !== moduleSpecifier
+                || node.moduleSpecifier !== moduleSpecifier
             ? update(createConsumeDeclaration(consumeClause, moduleSpecifier), node)
             : node;
     }
@@ -4708,7 +4708,7 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         name: Identifier,
     ) {
         return node.propertyName !== propertyName
-            || node.name !== name
+                || node.name !== name
             ? update(createConsumeSpecifier(propertyName, name), node)
             : node;
     }
@@ -4753,7 +4753,7 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         name: Identifier | StringLiteral,
     ) {
         return node.propertyName !== propertyName
-            || node.name !== name
+                || node.name !== name
             ? update(createProvideSpecifier(propertyName, name), node)
             : node;
     }
