@@ -37905,7 +37905,66 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
         }
 
+        // Bind string literals in scope.consume() calls to their provide symbols
+        // Only process if this is a property access call to a method named 'consume'
+        if (node.kind === SyntaxKind.CallExpression &&
+            isPropertyAccessExpression(node.expression) &&
+            node.expression.name.escapedText === "consume") {
+            bindConsumeCallStringLiterals(node, signature);
+        }
+
         return returnType;
+    }
+
+    function getConsumeStringLiteralSymbol(callExpr: CallExpression, stringLiteral: StringLiteral): Symbol | undefined {
+        // Check if this is a call to a consume method on a scope object
+        if (!isPropertyAccessExpression(callExpr.expression) ||
+            callExpr.expression.name.escapedText !== "consume") {
+            return undefined;
+        }
+
+        // Get the expression before .consume (e.g., 'typedSource' in typedSource.consume)
+        const scopeExpression = callExpr.expression.expression;
+
+        // Get the symbol of the scope variable
+        const scopeVarSymbol = getSymbolAtLocation(scopeExpression);
+        if (!scopeVarSymbol) {
+            return undefined;
+        }
+
+        // Get the declaration of the scope variable - should be a ScopeDeclaration
+        const scopeDeclaration = scopeVarSymbol.declarations?.[0];
+        if (!scopeDeclaration || scopeDeclaration.kind !== SyntaxKind.ScopeDeclaration) {
+            return undefined;
+        }
+
+        const providedKey = stringLiteral.text;
+
+        // Look for the provided variable in the scope's locals
+        const locals = (scopeDeclaration as any).locals;
+        if (!locals) {
+            return undefined;
+        }
+
+        return locals.get(providedKey as __String);
+    }
+
+    function bindConsumeCallStringLiterals(node: CallExpression, signature: Signature): void {
+        // Check if this is a call to a consume method with a string literal argument
+        if (!isPropertyAccessExpression(node.expression) ||
+            node.expression.name.escapedText !== "consume" ||
+            node.arguments.length !== 1 ||
+            !isStringLiteral(node.arguments[0])) {
+            return;
+        }
+
+        const stringLiteral = node.arguments[0] as StringLiteral;
+        const providedSymbol = getConsumeStringLiteralSymbol(node, stringLiteral);
+
+        if (providedSymbol) {
+            // Link the string literal to the original provided variable symbol
+            getNodeLinks(stringLiteral).resolvedSymbol = providedSymbol;
+        }
     }
 
     function checkDeprecatedSignature(signature: Signature, node: CallLikeExpression) {
@@ -51094,6 +51153,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 }
                 if (isCallExpression(parent) && isBindableObjectDefinePropertyCall(parent) && parent.arguments[1] === node) {
                     return getSymbolOfDeclaration(parent);
+                }
+                // Handle scope.consume('key') - bind string literal to provided symbol
+                if (isCallExpression(parent) && parent.arguments[0] === node) {
+                    const consumeSymbol = getConsumeStringLiteralSymbol(parent, node as StringLiteral);
+                    if (consumeSymbol) {
+                        return consumeSymbol;
+                    }
                 }
                 // falls through
 
