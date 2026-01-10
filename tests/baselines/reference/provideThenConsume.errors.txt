@@ -1,0 +1,37 @@
+provideThenConsume.ts(12,30): error TS1005: 'from' expected.
+provideThenConsume.ts(22,22): error TS1005: 'from' expected.
+
+
+==== provideThenConsume.ts (2 errors) ====
+    // Test valid provide before consume at scope top
+    
+    // First provide some values at module level
+    const externalValue = 100;
+    const value = 200;
+    provide { externalValue, value };
+    
+    scope provideThenConsume {
+        // This should be valid - provide first, then consume
+        const exportedValue = 42;
+        provide { exportedValue };
+        consume { externalValue };
+                                 ~
+!!! error TS1005: 'from' expected.
+        
+        // Use the consumed value
+        const processed = externalValue * 2;
+        
+        provide { processed };
+    }
+    
+    scope consumeOnly {
+        // This should still be valid - consume at top when no provides
+        consume { value };
+                         ~
+!!! error TS1005: 'from' expected.
+        
+        const result = value + 1;
+        provide { result };
+    }
+    
+    export {};

@@ -5,10 +5,10 @@
 
 // These should error - consume conflicts with local declaration  
 consume { config };
->config : Symbol(config, Decl(consumeConflictWithLocal.ts, 3, 9), Decl(consumeConflictWithLocal.ts, 21, 5))
+>config : Symbol(config, Decl(consumeConflictWithLocal.ts, 3, 9))
 
 consume { helper };
->helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 21, 29), Decl(consumeConflictWithLocal.ts, 4, 9))
+>helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 4, 9))
 
 consume { value };
 >value : Symbol(value, Decl(consumeConflictWithLocal.ts, 5, 9))
@@ -33,20 +33,20 @@ scope valueProvider {
 
     provide { externalConfig as config, externalHelper as helper, externalValue as value, validValue };
 >externalConfig : Symbol(externalConfig, Decl(consumeConflictWithLocal.ts, 12, 9))
->config : Symbol(config, Decl(consumeConflictWithLocal.ts, 17, 13))
+>config : Symbol(valueProvider.config, Decl(consumeConflictWithLocal.ts, 17, 13))
 >externalHelper : Symbol(externalHelper, Decl(consumeConflictWithLocal.ts, 13, 9))
->helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 17, 39))
+>helper : Symbol(valueProvider.helper, Decl(consumeConflictWithLocal.ts, 17, 39))
 >externalValue : Symbol(externalValue, Decl(consumeConflictWithLocal.ts, 14, 9))
->value : Symbol(value, Decl(consumeConflictWithLocal.ts, 17, 65))
->validValue : Symbol(validValue, Decl(consumeConflictWithLocal.ts, 17, 89))
+>value : Symbol(valueProvider.value, Decl(consumeConflictWithLocal.ts, 17, 65))
+>validValue : Symbol(valueProvider.validValue, Decl(consumeConflictWithLocal.ts, 17, 89))
 }
 
 // Local declarations that create conflicts
 const config = "local value";
->config : Symbol(config, Decl(consumeConflictWithLocal.ts, 3, 9), Decl(consumeConflictWithLocal.ts, 21, 5))
+>config : Symbol(config, Decl(consumeConflictWithLocal.ts, 21, 5))
 
 function helper() {
->helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 21, 29), Decl(consumeConflictWithLocal.ts, 4, 9))
+>helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 21, 29))
 
     return 42;
 }

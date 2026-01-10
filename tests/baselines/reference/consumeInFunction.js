@@ -20,5 +20,5 @@ export {};
 Object.defineProperty(exports, "__esModule", { value: true });
 var config = { apiUrl: "https://api.com" };
 function test() {
-    return _a.config;
+    return config;
 }

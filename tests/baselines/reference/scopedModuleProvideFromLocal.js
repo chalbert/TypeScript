@@ -63,12 +63,21 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.myScope = void 0;
-var myScope = { name: "myScope", __provided_apiUrl: importedApiUrl, __provided_timeout: importedTimeout, __provided_localValue: localValue, consume: function (key) { switch (key) {
-        case "apiUrl": return this.__provided_apiUrl;
-        case "timeout": return this.__provided_timeout;
-        case "localValue": return this.__provided_localValue;
-        default: throw new Error("Unknown key '" + key + "'. Available keys: 'apiUrl', 'timeout', 'localValue'");
-    } } };
+// Simulating imported values with local variables
+var importedApiUrl = "https://api.example.com";
+var importedTimeout = 5000;
+var localValue = "local";
+var myScope = { name: "myScope", __provided_apiUrl: importedApiUrl, __provided_timeout: importedTimeout, __provided_localValue: localValue, consume: function (key) {
+        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
+            switch (key) {
+                case "apiUrl": return [2 /*return*/, this.__provided_apiUrl];
+                case "timeout": return [2 /*return*/, this.__provided_timeout];
+                case "localValue": return [2 /*return*/, this.__provided_localValue];
+                default: throw new Error("Unknown key '" + key + "'. Available keys: 'apiUrl', 'timeout', 'localValue'");
+            }
+            return [2 /*return*/];
+        }); });
+    } };
 exports.myScope = myScope;
 // Test consuming the provided values (async)
 function testConsume() {

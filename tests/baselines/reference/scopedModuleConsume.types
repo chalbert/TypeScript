@@ -39,10 +39,12 @@ provide { config, settings };
 
 // Test consume statement with destructuring syntax - at module level
 consume { config, settings };
->config : { apiUrl: string; timeout: number; }
->       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->settings : { theme: string; language: string; }
->         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>config : any
+>       : ^^^
+>settings : any
+>         : ^^^
+> : any
+> : ^^^
 
 export {};
 

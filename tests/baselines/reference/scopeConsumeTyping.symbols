@@ -1,0 +1,106 @@
+//// [tests/cases/compiler/scope/scopeConsumeTyping.ts] ////
+
+=== scopeConsumeTyping.ts ===
+// Test that consume method has proper type checking
+
+interface UserData {
+>UserData : Symbol(UserData, Decl(scopeConsumeTyping.ts, 0, 0))
+
+    id: number;
+>id : Symbol(UserData.id, Decl(scopeConsumeTyping.ts, 2, 20))
+
+    name: string;
+>name : Symbol(UserData.name, Decl(scopeConsumeTyping.ts, 3, 15))
+
+    role: string;
+>role : Symbol(UserData.role, Decl(scopeConsumeTyping.ts, 4, 17))
+}
+
+interface Config {
+>Config : Symbol(Config, Decl(scopeConsumeTyping.ts, 6, 1))
+
+    environment: string;
+>environment : Symbol(Config.environment, Decl(scopeConsumeTyping.ts, 8, 18))
+
+    debug: boolean;
+>debug : Symbol(Config.debug, Decl(scopeConsumeTyping.ts, 9, 24))
+}
+
+scope typedSource {
+    const userData: UserData = { id: 1, name: "John", role: "admin" };
+>userData : Symbol(userData, Decl(scopeConsumeTyping.ts, 14, 9))
+>UserData : Symbol(UserData, Decl(scopeConsumeTyping.ts, 0, 0))
+>id : Symbol(id, Decl(scopeConsumeTyping.ts, 14, 32))
+>name : Symbol(name, Decl(scopeConsumeTyping.ts, 14, 39))
+>role : Symbol(role, Decl(scopeConsumeTyping.ts, 14, 53))
+
+    const config: Config = { environment: "production", debug: false };
+>config : Symbol(config, Decl(scopeConsumeTyping.ts, 15, 9))
+>Config : Symbol(Config, Decl(scopeConsumeTyping.ts, 6, 1))
+>environment : Symbol(environment, Decl(scopeConsumeTyping.ts, 15, 28))
+>debug : Symbol(debug, Decl(scopeConsumeTyping.ts, 15, 55))
+
+    const version = "1.0.0";
+>version : Symbol(version, Decl(scopeConsumeTyping.ts, 16, 9))
+    
+    provide { userData, config, version };
+>userData : Symbol(typedSource.userData, Decl(scopeConsumeTyping.ts, 18, 13))
+>config : Symbol(typedSource.config, Decl(scopeConsumeTyping.ts, 18, 23))
+>version : Symbol(typedSource.version, Decl(scopeConsumeTyping.ts, 18, 31))
+}
+
+// Valid consume calls with correct types
+const userData = typedSource.consume('userData');
+>userData : Symbol(userData, Decl(scopeConsumeTyping.ts, 22, 5))
+>typedSource.consume : Symbol(consume)
+>typedSource : Symbol(typedSource, Decl(scopeConsumeTyping.ts, 11, 1))
+>consume : Symbol(consume)
+>'userData' : Symbol(userData, Decl(scopeConsumeTyping.ts, 14, 9))
+
+const config = typedSource.consume('config');
+>config : Symbol(config, Decl(scopeConsumeTyping.ts, 23, 5))
+>typedSource.consume : Symbol(consume)
+>typedSource : Symbol(typedSource, Decl(scopeConsumeTyping.ts, 11, 1))
+>consume : Symbol(consume)
+>'config' : Symbol(config, Decl(scopeConsumeTyping.ts, 15, 9))
+
+const version = typedSource.consume('version');
+>version : Symbol(version, Decl(scopeConsumeTyping.ts, 24, 5))
+>typedSource.consume : Symbol(consume)
+>typedSource : Symbol(typedSource, Decl(scopeConsumeTyping.ts, 11, 1))
+>consume : Symbol(consume)
+>'version' : Symbol(version, Decl(scopeConsumeTyping.ts, 16, 9))
+
+// Verify types are inferred correctly
+const userName: string = userData.name;       // OK
+>userName : Symbol(userName, Decl(scopeConsumeTyping.ts, 27, 5))
+>userData : Symbol(userData, Decl(scopeConsumeTyping.ts, 22, 5))
+
+const userId: number = userData.id;           // OK
+>userId : Symbol(userId, Decl(scopeConsumeTyping.ts, 28, 5))
+>userData : Symbol(userData, Decl(scopeConsumeTyping.ts, 22, 5))
+
+const env: string = config.environment;       // OK
+>env : Symbol(env, Decl(scopeConsumeTyping.ts, 29, 5))
+>config : Symbol(config, Decl(scopeConsumeTyping.ts, 23, 5))
+
+const isDebug: boolean = config.debug;        // OK
+>isDebug : Symbol(isDebug, Decl(scopeConsumeTyping.ts, 30, 5))
+>config : Symbol(config, Decl(scopeConsumeTyping.ts, 23, 5))
+
+const ver: string = version;                  // OK
+>ver : Symbol(ver, Decl(scopeConsumeTyping.ts, 31, 5))
+>version : Symbol(version, Decl(scopeConsumeTyping.ts, 24, 5))
+
+// Test method calls work with proper typing
+const upperName = userData.name.toUpperCase(); // OK - string method
+>upperName : Symbol(upperName, Decl(scopeConsumeTyping.ts, 34, 5))
+>userData : Symbol(userData, Decl(scopeConsumeTyping.ts, 22, 5))
+
+const configKeys = Object.keys(config);        // OK - object method
+>configKeys : Symbol(configKeys, Decl(scopeConsumeTyping.ts, 35, 5))
+>Object.keys : Symbol(ObjectConstructor.keys, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --))
+>Object : Symbol(Object, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>keys : Symbol(ObjectConstructor.keys, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --))
+>config : Symbol(config, Decl(scopeConsumeTyping.ts, 23, 5))
+

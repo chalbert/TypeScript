@@ -4,7 +4,8 @@
 // Test invalid consume positioning - after non-provide/consume statements
 
 scope invalidConsumeOrder {
->invalidConsumeOrder : error
+>invalidConsumeOrder : any
+>                    : ^^^
 
     // This should error - consume after variable declaration
     const temp = 42;
@@ -16,6 +17,8 @@ scope invalidConsumeOrder {
     consume { value };  // Error: TS1551
 >value : any
 >      : ^^^
+> : any
+> : ^^^
     
     provide { temp };
 >temp : 42

@@ -78,8 +78,6 @@ scope serverConfig {
 
     // Import entire module as namespace
     provide * as serverModule from "./serverModule";
->serverModule : any
->             : ^^^
     
     // Import specific values from different module (different from first scope)
     provide { maxRetries } from "./providerModule";
@@ -108,14 +106,14 @@ async function testFirstScope() {
 >    : ^^^^^^^^^^^
 >await appConfig.consume("apiUrl") : "app-local"
 >                                  : ^^^^^^^^^^^
->appConfig.consume("apiUrl") : "app-local"
->                            : ^^^^^^^^^^^
->appConfig.consume : (key: "localValue") => "app-local"
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "localValue"): "app-local"; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "localValue") => "app-local"
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume("apiUrl") : Promise<"app-local">
+>                            : ^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume : (key: "localValue") => Promise<"app-local">
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "localValue") => Promise<"app-local">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"apiUrl" : "apiUrl"
 >         : ^^^^^^^^
 
@@ -124,14 +122,14 @@ async function testFirstScope() {
 >           : ^^^^^^^^^^^
 >await appConfig.consume("timeout") : "app-local"
 >                                   : ^^^^^^^^^^^
->appConfig.consume("timeout") : "app-local"
->                             : ^^^^^^^^^^^
->appConfig.consume : (key: "localValue") => "app-local"
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "localValue"): "app-local"; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "localValue") => "app-local"
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume("timeout") : Promise<"app-local">
+>                             : ^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume : (key: "localValue") => Promise<"app-local">
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "localValue") => Promise<"app-local">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"timeout" : "timeout"
 >          : ^^^^^^^^^
 
@@ -140,14 +138,14 @@ async function testFirstScope() {
 >      : ^^^^^^^^^^^
 >await appConfig.consume("debugMode") : "app-local"
 >                                     : ^^^^^^^^^^^
->appConfig.consume("debugMode") : "app-local"
->                               : ^^^^^^^^^^^
->appConfig.consume : (key: "localValue") => "app-local"
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "localValue"): "app-local"; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "localValue") => "app-local"
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume("debugMode") : Promise<"app-local">
+>                               : ^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume : (key: "localValue") => Promise<"app-local">
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "localValue") => Promise<"app-local">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"debugMode" : "debugMode"
 >            : ^^^^^^^^^^^
 
@@ -156,14 +154,14 @@ async function testFirstScope() {
 >         : ^^^^^^^^^^^
 >await appConfig.consume("localValue") : "app-local"
 >                                      : ^^^^^^^^^^^
->appConfig.consume("localValue") : "app-local"
->                                : ^^^^^^^^^^^
->appConfig.consume : (key: "localValue") => "app-local"
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "localValue"): "app-local"; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "localValue") => "app-local"
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume("localValue") : Promise<"app-local">
+>                                : ^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume : (key: "localValue") => Promise<"app-local">
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "localValue") => Promise<"app-local">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"localValue" : "localValue"
 >             : ^^^^^^^^^^^^
 }
@@ -178,14 +176,14 @@ async function testSecondScope() {
 >       : ^^^^^^^^^^^^^
 >await serverConfig.consume("serverModule") : "development"
 >                                           : ^^^^^^^^^^^^^
->serverConfig.consume("serverModule") : "development"
->                                     : ^^^^^^^^^^^^^
->serverConfig.consume : (key: "environment") => "development"
->                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "environment"): "development"; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "environment") => "development"
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig.consume("serverModule") : Promise<"development">
+>                                     : ^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig.consume : (key: "environment") => Promise<"development">
+>                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig : { name: string; consume(key: "environment"): Promise<"development">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "environment") => Promise<"development">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"serverModule" : "serverModule"
 >               : ^^^^^^^^^^^^^^
 
@@ -194,14 +192,14 @@ async function testSecondScope() {
 >        : ^^^^^^^^^^^^^
 >await serverConfig.consume("maxRetries") : "development"
 >                                         : ^^^^^^^^^^^^^
->serverConfig.consume("maxRetries") : "development"
->                                   : ^^^^^^^^^^^^^
->serverConfig.consume : (key: "environment") => "development"
->                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "environment"): "development"; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "environment") => "development"
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig.consume("maxRetries") : Promise<"development">
+>                                   : ^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig.consume : (key: "environment") => Promise<"development">
+>                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig : { name: string; consume(key: "environment"): Promise<"development">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "environment") => Promise<"development">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"maxRetries" : "maxRetries"
 >             : ^^^^^^^^^^^^
 
@@ -210,21 +208,21 @@ async function testSecondScope() {
 >    : ^^^^^^^^^^^^^
 >await serverConfig.consume("environment") : "development"
 >                                          : ^^^^^^^^^^^^^
->serverConfig.consume("environment") : "development"
->                                    : ^^^^^^^^^^^^^
->serverConfig.consume : (key: "environment") => "development"
->                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "environment"): "development"; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "environment") => "development"
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig.consume("environment") : Promise<"development">
+>                                    : ^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig.consume : (key: "environment") => Promise<"development">
+>                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig : { name: string; consume(key: "environment"): Promise<"development">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "environment") => Promise<"development">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"environment" : "environment"
 >              : ^^^^^^^^^^^^^
 }
 
 export { appConfig, serverConfig };
->appConfig : { name: string; consume(key: "localValue"): "app-local"; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "environment"): "development"; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig : { name: string; consume(key: "environment"): Promise<"development">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

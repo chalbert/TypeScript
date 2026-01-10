@@ -1,35 +1,20 @@
-consumeNoConflictWithImports.ts(3,8): error TS2300: Duplicate identifier 'fs'.
-consumeNoConflictWithImports.ts(3,16): error TS2307: Cannot find module 'fs' or its corresponding type declarations.
-consumeNoConflictWithImports.ts(4,11): error TS2300: Duplicate identifier 'fs'.
-consumeNoConflictWithImports.ts(4,11): error TS2304: Cannot find name 'fs'.
-consumeNoConflictWithImports.ts(6,11): error TS2300: Duplicate identifier 'config'.
-consumeNoConflictWithImports.ts(6,11): error TS2304: Cannot find name 'config'.
-consumeNoConflictWithImports.ts(7,10): error TS2300: Duplicate identifier 'config'.
+consumeNoConflictWithImports.ts(4,15): error TS1005: 'from' expected.
+consumeNoConflictWithImports.ts(6,19): error TS1005: 'from' expected.
 consumeNoConflictWithImports.ts(7,24): error TS2307: Cannot find module 'some-module' or its corresponding type declarations.
 
 
-==== consumeNoConflictWithImports.ts (8 errors) ====
+==== consumeNoConflictWithImports.ts (3 errors) ====
     // Test that consume doesn't conflict with imports (should be allowed)
     
     import fs from 'fs';
-           ~~
-!!! error TS2300: Duplicate identifier 'fs'.
-                   ~~~~
-!!! error TS2307: Cannot find module 'fs' or its corresponding type declarations.
     consume { fs }; // Should be allowed - consume can reference imported names
-              ~~
-!!! error TS2300: Duplicate identifier 'fs'.
-              ~~
-!!! error TS2304: Cannot find name 'fs'.
+                  ~
+!!! error TS1005: 'from' expected.
     
     consume { config };
-              ~~~~~~
-!!! error TS2300: Duplicate identifier 'config'.
-              ~~~~~~
-!!! error TS2304: Cannot find name 'config'.
+                      ~
+!!! error TS1005: 'from' expected.
     import { config } from 'some-module'; // Should be allowed - import and consume of same name
-             ~~~~~~
-!!! error TS2300: Duplicate identifier 'config'.
                            ~~~~~~~~~~~~~
 !!! error TS2307: Cannot find module 'some-module' or its corresponding type declarations.
     

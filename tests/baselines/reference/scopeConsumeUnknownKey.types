@@ -1,0 +1,68 @@
+//// [tests/cases/compiler/scope/scopeConsumeUnknownKey.ts] ////
+
+=== scopeConsumeUnknownKey.ts ===
+// Test that consume method rejects unknown keys
+
+interface UserData {
+    id: number;
+>id : number
+>   : ^^^^^^
+
+    name: string;
+>name : string
+>     : ^^^^^^
+}
+
+scope myScope {
+>myScope : any
+>        : ^^^
+
+    const userData: UserData = { id: 1, name: "John" };
+>userData : UserData
+>         : ^^^^^^^^
+>{ id: 1, name: "John" } : { id: number; name: string; }
+>                        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>id : number
+>   : ^^^^^^
+>1 : 1
+>  : ^
+>name : string
+>     : ^^^^^^
+>"John" : "John"
+>       : ^^^^^^
+
+    const version = "1.0.0";
+>version : "1.0.0"
+>        : ^^^^^^^
+>"1.0.0" : "1.0.0"
+>        : ^^^^^^^
+    
+    provide { userData, version };
+>userData : UserData
+>         : ^^^^^^^^
+>version : "1.0.0"
+>        : ^^^^^^^
+}
+
+async function testUnknownKey() {
+>testUnknownKey : () => Promise<void>
+>               : ^^^^^^^^^^^^^^^^^^^
+
+    // This should cause a type error - unknown key
+    const invalid = await myScope.consume('unknownKey');
+>invalid : "1.0.0" & UserData
+>        : ^^^^^^^^^^^^^^^^^^
+>await myScope.consume('unknownKey') : "1.0.0" & UserData
+>                                    : ^^^^^^^^^^^^^^^^^^
+>myScope.consume('unknownKey') : Promise<"1.0.0"> & Promise<UserData>
+>                              : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "userData"): Promise<UserData>; consume(key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'unknownKey' : "unknownKey"
+>             : ^^^^^^^^^^^^
+}
+

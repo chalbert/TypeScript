@@ -1,0 +1,17 @@
+consumeAfterVariables.ts(6,22): error TS1005: 'from' expected.
+
+
+==== consumeAfterVariables.ts (1 errors) ====
+    // Test invalid consume positioning - after non-provide/consume statements
+    
+    scope invalidConsumeOrder {
+        // This should error - consume after variable declaration
+        const temp = 42;
+        consume { value };  // Error: TS1551
+                         ~
+!!! error TS1005: 'from' expected.
+        
+        provide { temp };
+    }
+    
+    export {};

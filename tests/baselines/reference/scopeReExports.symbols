@@ -5,10 +5,10 @@
 scope platform {
     provide * from 'auth';
     provide { DatabaseService } from 'db';  
->DatabaseService : Symbol(DatabaseService, Decl(scopeReExports.ts, 3, 13))
+>DatabaseService : Symbol(platform.DatabaseService, Decl(scopeReExports.ts, 3, 13))
 
     provide { Logger as AppLogger } from 'logging';
->AppLogger : Symbol(AppLogger, Decl(scopeReExports.ts, 4, 13))
+>AppLogger : Symbol(platform.AppLogger, Decl(scopeReExports.ts, 4, 13))
 }
 
 export {};

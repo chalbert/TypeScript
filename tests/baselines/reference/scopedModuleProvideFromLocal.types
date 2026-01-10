@@ -50,14 +50,14 @@ async function testConsume() {
 >    : ^^^^^^^^^^^^^^^^^^^^^^^^^
 >await myScope.consume("apiUrl") : "https://api.example.com"
 >                                : ^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume("apiUrl") : "https://api.example.com"
->                          : ^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume : { (key: "apiUrl"): "https://api.example.com"; (key: "timeout"): 5000; (key: "localValue"): "local"; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "apiUrl"): "https://api.example.com"; consume(key: "timeout"): 5000; consume(key: "localValue"): "local"; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl"): "https://api.example.com"; (key: "timeout"): 5000; (key: "localValue"): "local"; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume("apiUrl") : Promise<"https://api.example.com">
+>                          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume : { (key: "apiUrl"): Promise<"https://api.example.com">; (key: "timeout"): Promise<5000>; (key: "localValue"): Promise<"local">; }
+>                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "apiUrl"): Promise<"https://api.example.com">; consume(key: "timeout"): Promise<5000>; consume(key: "localValue"): Promise<"local">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "apiUrl"): Promise<"https://api.example.com">; (key: "timeout"): Promise<5000>; (key: "localValue"): Promise<"local">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"apiUrl" : "apiUrl"
 >         : ^^^^^^^^
 
@@ -66,14 +66,14 @@ async function testConsume() {
 >           : ^^^^
 >await myScope.consume("timeout") : 5000
 >                                 : ^^^^
->myScope.consume("timeout") : 5000
->                           : ^^^^
->myScope.consume : { (key: "apiUrl"): "https://api.example.com"; (key: "timeout"): 5000; (key: "localValue"): "local"; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "apiUrl"): "https://api.example.com"; consume(key: "timeout"): 5000; consume(key: "localValue"): "local"; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl"): "https://api.example.com"; (key: "timeout"): 5000; (key: "localValue"): "local"; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume("timeout") : Promise<5000>
+>                           : ^^^^^^^^^^^^^
+>myScope.consume : { (key: "apiUrl"): Promise<"https://api.example.com">; (key: "timeout"): Promise<5000>; (key: "localValue"): Promise<"local">; }
+>                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "apiUrl"): Promise<"https://api.example.com">; consume(key: "timeout"): Promise<5000>; consume(key: "localValue"): Promise<"local">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "apiUrl"): Promise<"https://api.example.com">; (key: "timeout"): Promise<5000>; (key: "localValue"): Promise<"local">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"timeout" : "timeout"
 >          : ^^^^^^^^^
 
@@ -82,19 +82,19 @@ async function testConsume() {
 >      : ^^^^^^^
 >await myScope.consume("localValue") : "local"
 >                                    : ^^^^^^^
->myScope.consume("localValue") : "local"
->                              : ^^^^^^^
->myScope.consume : { (key: "apiUrl"): "https://api.example.com"; (key: "timeout"): 5000; (key: "localValue"): "local"; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "apiUrl"): "https://api.example.com"; consume(key: "timeout"): 5000; consume(key: "localValue"): "local"; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl"): "https://api.example.com"; (key: "timeout"): 5000; (key: "localValue"): "local"; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume("localValue") : Promise<"local">
+>                              : ^^^^^^^^^^^^^^^^
+>myScope.consume : { (key: "apiUrl"): Promise<"https://api.example.com">; (key: "timeout"): Promise<5000>; (key: "localValue"): Promise<"local">; }
+>                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "apiUrl"): Promise<"https://api.example.com">; consume(key: "timeout"): Promise<5000>; consume(key: "localValue"): Promise<"local">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "apiUrl"): Promise<"https://api.example.com">; (key: "timeout"): Promise<5000>; (key: "localValue"): Promise<"local">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"localValue" : "localValue"
 >             : ^^^^^^^^^^^^
 }
 
 export { myScope };
->myScope : { name: string; consume(key: "apiUrl"): "https://api.example.com"; consume(key: "timeout"): 5000; consume(key: "localValue"): "local"; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "apiUrl"): Promise<"https://api.example.com">; consume(key: "timeout"): Promise<5000>; consume(key: "localValue"): Promise<"local">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

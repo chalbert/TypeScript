@@ -64,11 +64,18 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-var testScope = { name: "testScope", __provided_message: message, __provided_count: count, consume: function (key) { switch (key) {
-        case "message": return this.__provided_message;
-        case "count": return this.__provided_count;
-        default: throw new Error("Unknown key '" + key + "'. Available keys: 'message', 'count'");
-    } } };
+var message = "Hello";
+var count = 42;
+var testScope = { name: "testScope", __provided_message: message, __provided_count: count, consume: function (key) {
+        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
+            switch (key) {
+                case "message": return [2 /*return*/, this.__provided_message];
+                case "count": return [2 /*return*/, this.__provided_count];
+                default: throw new Error("Unknown key '" + key + "'. Available keys: 'message', 'count'");
+            }
+            return [2 /*return*/];
+        }); });
+    } };
 // Valid usage should work (async)
 function testValidKeys() {
     return __awaiter(this, void 0, void 0, function () {

@@ -7,7 +7,6 @@ const settings = { theme: "dark", language: "en" };
 
 provide { config, settings };
 
-export {};
 
 //// [pureScoped.js]
 "use strict";

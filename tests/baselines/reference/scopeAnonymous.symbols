@@ -10,8 +10,6 @@ scope namedScope {
 >service : Symbol(service, Decl(scopeAnonymous.ts, 5, 7))
 
   provide { service };
->service : Symbol(service, Decl(scopeAnonymous.ts, 6, 11))
+>service : Symbol(namedScope.service, Decl(scopeAnonymous.ts, 6, 11))
 }
-
-export {};
 

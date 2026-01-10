@@ -1,12 +1,12 @@
 scopeCompileTimeKeyValidation.ts(18,49): error TS2769: No overload matches this call.
-  Overload 1 of 2, '(key: "count"): 42', gave the following error.
+  Overload 1 of 2, '(key: "count"): Promise<42>', gave the following error.
     Argument of type '"unknown"' is not assignable to parameter of type '"count"'.
-  Overload 2 of 2, '(key: "message"): "Hello"', gave the following error.
+  Overload 2 of 2, '(key: "message"): Promise<"Hello">', gave the following error.
     Argument of type '"unknown"' is not assignable to parameter of type '"message"'.
 scopeCompileTimeKeyValidation.ts(19,49): error TS2769: No overload matches this call.
-  Overload 1 of 2, '(key: "count"): 42', gave the following error.
+  Overload 1 of 2, '(key: "count"): Promise<42>', gave the following error.
     Argument of type '"missing"' is not assignable to parameter of type '"count"'.
-  Overload 2 of 2, '(key: "message"): "Hello"', gave the following error.
+  Overload 2 of 2, '(key: "message"): Promise<"Hello">', gave the following error.
     Argument of type '"missing"' is not assignable to parameter of type '"message"'.
 
 
@@ -31,16 +31,16 @@ scopeCompileTimeKeyValidation.ts(19,49): error TS2769: No overload matches this 
         const invalidKey1 = await testScope.consume('unknown'); // error: Argument of type '"unknown"' is not assignable
                                                     ~~~~~~~~~
 !!! error TS2769: No overload matches this call.
-!!! error TS2769:   Overload 1 of 2, '(key: "count"): 42', gave the following error.
+!!! error TS2769:   Overload 1 of 2, '(key: "count"): Promise<42>', gave the following error.
 !!! error TS2769:     Argument of type '"unknown"' is not assignable to parameter of type '"count"'.
-!!! error TS2769:   Overload 2 of 2, '(key: "message"): "Hello"', gave the following error.
+!!! error TS2769:   Overload 2 of 2, '(key: "message"): Promise<"Hello">', gave the following error.
 !!! error TS2769:     Argument of type '"unknown"' is not assignable to parameter of type '"message"'.
         const invalidKey2 = await testScope.consume('missing'); // error: Argument of type '"missing"' is not assignable
                                                     ~~~~~~~~~
 !!! error TS2769: No overload matches this call.
-!!! error TS2769:   Overload 1 of 2, '(key: "count"): 42', gave the following error.
+!!! error TS2769:   Overload 1 of 2, '(key: "count"): Promise<42>', gave the following error.
 !!! error TS2769:     Argument of type '"missing"' is not assignable to parameter of type '"count"'.
-!!! error TS2769:   Overload 2 of 2, '(key: "message"): "Hello"', gave the following error.
+!!! error TS2769:   Overload 2 of 2, '(key: "message"): Promise<"Hello">', gave the following error.
 !!! error TS2769:     Argument of type '"missing"' is not assignable to parameter of type '"message"'.
     }
     

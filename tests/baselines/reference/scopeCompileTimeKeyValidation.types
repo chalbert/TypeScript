@@ -36,14 +36,14 @@ async function testValidKeys() {
 >             : ^^^^^^^
 >await testScope.consume('message') : "Hello"
 >                                   : ^^^^^^^
->testScope.consume('message') : "Hello"
->                             : ^^^^^^^
->testScope.consume : { (key: "message"): "Hello"; (key: "count"): 42; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message"): "Hello"; consume(key: "count"): 42; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message"): "Hello"; (key: "count"): 42; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume('message') : Promise<"Hello">
+>                             : ^^^^^^^^^^^^^^^^
+>testScope.consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message"): Promise<"Hello">; consume(key: "count"): Promise<42>; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'message' : "message"
 >          : ^^^^^^^^^
 
@@ -52,14 +52,14 @@ async function testValidKeys() {
 >           : ^^
 >await testScope.consume('count') : 42
 >                                 : ^^
->testScope.consume('count') : 42
->                           : ^^
->testScope.consume : { (key: "message"): "Hello"; (key: "count"): 42; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message"): "Hello"; consume(key: "count"): 42; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message"): "Hello"; (key: "count"): 42; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume('count') : Promise<42>
+>                           : ^^^^^^^^^^^
+>testScope.consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message"): Promise<"Hello">; consume(key: "count"): Promise<42>; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'count' : "count"
 >        : ^^^^^^^
 }
@@ -74,14 +74,14 @@ async function testInvalidKeys() {
 >            : ^^^^^
 >await testScope.consume('unknown') : never
 >                                   : ^^^^^
->testScope.consume('unknown') : never
->                             : ^^^^^
->testScope.consume : { (key: "message"): "Hello"; (key: "count"): 42; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message"): "Hello"; consume(key: "count"): 42; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message"): "Hello"; (key: "count"): 42; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume('unknown') : Promise<42> & Promise<"Hello">
+>                             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message"): Promise<"Hello">; consume(key: "count"): Promise<42>; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'unknown' : "unknown"
 >          : ^^^^^^^^^
 
@@ -90,14 +90,14 @@ async function testInvalidKeys() {
 >            : ^^^^^
 >await testScope.consume('missing') : never
 >                                   : ^^^^^
->testScope.consume('missing') : never
->                             : ^^^^^
->testScope.consume : { (key: "message"): "Hello"; (key: "count"): 42; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message"): "Hello"; consume(key: "count"): 42; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message"): "Hello"; (key: "count"): 42; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume('missing') : Promise<42> & Promise<"Hello">
+>                             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message"): Promise<"Hello">; consume(key: "count"): Promise<42>; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'missing' : "missing"
 >          : ^^^^^^^^^
 }

@@ -16,4 +16,3 @@ provide { config, settings };
 >config : Symbol(config, Decl(pureScoped.ts, 4, 9))
 >settings : Symbol(settings, Decl(pureScoped.ts, 4, 17))
 
-export {};

@@ -1,0 +1,104 @@
+//// [tests/cases/compiler/scope/scopeConsumeErrors.ts] ////
+
+=== scopeConsumeErrors.ts ===
+// Test that consume method rejects invalid keys
+
+interface UserData {
+    id: number;
+>id : number
+>   : ^^^^^^
+
+    name: string;
+>name : string
+>     : ^^^^^^
+}
+
+scope myScope {
+>myScope : any
+>        : ^^^
+
+    const userData: UserData = { id: 1, name: "John" };
+>userData : UserData
+>         : ^^^^^^^^
+>{ id: 1, name: "John" } : { id: number; name: string; }
+>                        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>id : number
+>   : ^^^^^^
+>1 : 1
+>  : ^
+>name : string
+>     : ^^^^^^
+>"John" : "John"
+>       : ^^^^^^
+
+    const version = "1.0.0";
+>version : "1.0.0"
+>        : ^^^^^^^
+>"1.0.0" : "1.0.0"
+>        : ^^^^^^^
+    
+    provide { userData, version };
+>userData : UserData
+>         : ^^^^^^^^
+>version : "1.0.0"
+>        : ^^^^^^^
+}
+
+// These should error - invalid keys
+const invalid1 = myScope.consume('notProvided');
+>invalid1 : Promise<"1.0.0"> & Promise<UserData>
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume('notProvided') : Promise<"1.0.0"> & Promise<UserData>
+>                               : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "userData"): Promise<UserData>; consume(key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'notProvided' : "notProvided"
+>              : ^^^^^^^^^^^^^
+
+const invalid2 = myScope.consume('config');
+>invalid2 : Promise<"1.0.0"> & Promise<UserData>
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume('config') : Promise<"1.0.0"> & Promise<UserData>
+>                          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "userData"): Promise<UserData>; consume(key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'config' : "config"
+>         : ^^^^^^^^
+
+const invalid3 = myScope.consume('data');
+>invalid3 : Promise<"1.0.0"> & Promise<UserData>
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume('data') : Promise<"1.0.0"> & Promise<UserData>
+>                        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "userData"): Promise<UserData>; consume(key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'data' : "data"
+>       : ^^^^^^
+
+// This should error - wrong type assignment
+const wrongType: number = myScope.consume('version');
+>wrongType : number
+>          : ^^^^^^
+>myScope.consume('version') : Promise<"1.0.0">
+>                           : ^^^^^^^^^^^^^^^^
+>myScope.consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "userData"): Promise<UserData>; consume(key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'version' : "version"
+>          : ^^^^^^^^^
+

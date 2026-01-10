@@ -1,0 +1,41 @@
+//// [tests/cases/compiler/scope/scopeConsumeUnknownKey.ts] ////
+
+=== scopeConsumeUnknownKey.ts ===
+// Test that consume method rejects unknown keys
+
+interface UserData {
+>UserData : Symbol(UserData, Decl(scopeConsumeUnknownKey.ts, 0, 0))
+
+    id: number;
+>id : Symbol(UserData.id, Decl(scopeConsumeUnknownKey.ts, 2, 20))
+
+    name: string;
+>name : Symbol(UserData.name, Decl(scopeConsumeUnknownKey.ts, 3, 15))
+}
+
+scope myScope {
+    const userData: UserData = { id: 1, name: "John" };
+>userData : Symbol(userData, Decl(scopeConsumeUnknownKey.ts, 8, 9))
+>UserData : Symbol(UserData, Decl(scopeConsumeUnknownKey.ts, 0, 0))
+>id : Symbol(id, Decl(scopeConsumeUnknownKey.ts, 8, 32))
+>name : Symbol(name, Decl(scopeConsumeUnknownKey.ts, 8, 39))
+
+    const version = "1.0.0";
+>version : Symbol(version, Decl(scopeConsumeUnknownKey.ts, 9, 9))
+    
+    provide { userData, version };
+>userData : Symbol(myScope.userData, Decl(scopeConsumeUnknownKey.ts, 11, 13))
+>version : Symbol(myScope.version, Decl(scopeConsumeUnknownKey.ts, 11, 23))
+}
+
+async function testUnknownKey() {
+>testUnknownKey : Symbol(testUnknownKey, Decl(scopeConsumeUnknownKey.ts, 12, 1))
+
+    // This should cause a type error - unknown key
+    const invalid = await myScope.consume('unknownKey');
+>invalid : Symbol(invalid, Decl(scopeConsumeUnknownKey.ts, 16, 9))
+>myScope.consume : Symbol(consume)
+>myScope : Symbol(myScope, Decl(scopeConsumeUnknownKey.ts, 5, 1))
+>consume : Symbol(consume)
+}
+

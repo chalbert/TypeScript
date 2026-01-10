@@ -10,10 +10,14 @@ import fs from 'fs';
 consume { fs }; // Should be allowed - consume can reference imported names
 >fs : any
 >   : ^^^
+> : any
+> : ^^^
 
 consume { config };
 >config : any
 >       : ^^^
+> : any
+> : ^^^
 
 import { config } from 'some-module'; // Should be allowed - import and consume of same name
 >config : any

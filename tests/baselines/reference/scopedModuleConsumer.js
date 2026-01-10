@@ -20,5 +20,5 @@ export {};
 // Test scoped module that consumes values from another scoped module
 Object.defineProperty(exports, "__esModule", { value: true });
 // Now config and settings should be available with their types
-var configValue = _a.config; // Should be { apiUrl: string; timeout: number; }
-var settingsValue = _a.settings; // Should be { theme: string; language: string; }
+var configValue = config; // Should be { apiUrl: string; timeout: number; }
+var settingsValue = settings; // Should be { theme: string; language: string; }

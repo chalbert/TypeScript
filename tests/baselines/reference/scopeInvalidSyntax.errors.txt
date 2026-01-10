@@ -1,13 +1,15 @@
 scopeInvalidSyntax.ts(4,7): error TS1003: Identifier expected.
 scopeInvalidSyntax.ts(10,5): error TS1005: '{' expected.
+scopeInvalidSyntax.ts(18,6): error TS2451: Cannot redeclare block-scoped variable '(Missing)'.
 scopeInvalidSyntax.ts(18,7): error TS1003: Identifier expected.
-scopeInvalidSyntax.ts(24,1): error TS1434: Unexpected keyword or identifier.
+scopeInvalidSyntax.ts(24,6): error TS2451: Cannot redeclare block-scoped variable '(Missing)'.
+scopeInvalidSyntax.ts(24,7): error TS1003: Identifier expected.
 scopeInvalidSyntax.ts(24,10): error TS1005: ';' expected.
 scopeInvalidSyntax.ts(24,10): error TS1351: An identifier or keyword cannot immediately follow a numeric literal.
 scopeInvalidSyntax.ts(26,2): error TS1005: '}' expected.
 
 
-==== scopeInvalidSyntax.ts (7 errors) ====
+==== scopeInvalidSyntax.ts (9 errors) ====
     // Test invalid scope syntax cases
     
     // Case 1: Missing name (anonymous scope) - should error
@@ -30,6 +32,8 @@ scopeInvalidSyntax.ts(26,2): error TS1005: '}' expected.
     
     // Case 4: Empty scope name
     scope {
+         
+!!! error TS2451: Cannot redeclare block-scoped variable '(Missing)'.
           ~
 !!! error TS1003: Identifier expected.
     }
@@ -38,8 +42,10 @@ scopeInvalidSyntax.ts(26,2): error TS1005: '}' expected.
     
     // Case 5: Invalid characters in scope name
     scope 123invalid {
-    ~~~~~
-!!! error TS1434: Unexpected keyword or identifier.
+         
+!!! error TS2451: Cannot redeclare block-scoped variable '(Missing)'.
+          ~~~
+!!! error TS1003: Identifier expected.
              ~~~~~~~
 !!! error TS1005: ';' expected.
              ~~~~~~~

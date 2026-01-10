@@ -1,0 +1,26 @@
+consumeAtScopeTop.ts(5,15): error TS2451: Cannot redeclare block-scoped variable 'value'.
+consumeAtScopeTop.ts(5,22): error TS1005: 'from' expected.
+consumeAtScopeTop.ts(8,11): error TS2451: Cannot redeclare block-scoped variable 'value'.
+
+
+==== consumeAtScopeTop.ts (3 errors) ====
+    // Test valid consume at top of scope
+    
+    scope myScope {
+        // This should be valid - consume at top of scope
+        consume { value };
+                  ~~~~~
+!!! error TS2451: Cannot redeclare block-scoped variable 'value'.
+                         ~
+!!! error TS1005: 'from' expected.
+        
+        // Define the value we want to provide
+        const value = 42;
+              ~~~~~
+!!! error TS2451: Cannot redeclare block-scoped variable 'value'.
+        
+        // Provide using export specifier syntax (not object literal)
+        provide { value };
+    }
+    
+    export {};

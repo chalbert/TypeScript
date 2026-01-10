@@ -9200,7 +9200,7 @@ export interface NodeFactory {
     createProvideDeclaration(exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined): ProvideDeclaration;
     updateProvideDeclaration(node: ProvideDeclaration, exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined): ProvideDeclaration;
     createConsumeDeclaration(consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined): ConsumeDeclaration;
-    updateConsumeDeclaration(node: ConsumeDeclaration, consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression     | undefined): ConsumeDeclaration;
+    updateConsumeDeclaration(node: ConsumeDeclaration, consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined): ConsumeDeclaration;
     createConsumeSpecifier(propertyName: ModuleExportName | undefined, name: Identifier): ConsumeSpecifier;
     updateConsumeSpecifier(node: ConsumeSpecifier, propertyName: ModuleExportName | undefined, name: Identifier): ConsumeSpecifier;
     createNamedConsumes(elements: readonly ConsumeSpecifier[]): NamedConsumes;

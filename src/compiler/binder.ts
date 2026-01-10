@@ -3108,10 +3108,14 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
 
             // Consumers and provides
             case SyntaxKind.ConsumeDeclaration:
+                return bindConsumeDeclaration(node as ConsumeDeclaration);
             case SyntaxKind.NamespaceConsume:
-            case SyntaxKind.ConsumeSpecifier:
             case SyntaxKind.ProvideSpecifier:
                 return declareSymbolAndAddToSymbolTable(node as Declaration, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
+            case SyntaxKind.ConsumeSpecifier:
+                // ConsumeSpecifiers create local bindings bound to their source provide symbols
+                // They are declared as block-scoped variables with type info from their source
+                return declareSymbolAndAddToSymbolTable(node as Declaration, SymbolFlags.BlockScopedVariable, SymbolFlags.BlockScopedVariableExcludes);
             case SyntaxKind.NamespaceProvideDeclaration:
                 return bindNamespaceProvideDeclaration(node as NamespaceProvideDeclaration);
             case SyntaxKind.ConsumeClause:
@@ -3286,6 +3290,12 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         if (node.name) {
             declareSymbolAndAddToSymbolTable(node, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
         }
+    }
+
+    function bindConsumeDeclaration(node: ConsumeDeclaration) {
+        // ConsumeDeclaration is treated similarly to ImportDeclaration -
+        // its children (consumeClause, moduleSpecifier) will be bound via bindChildren in the main bind() flow
+        // No special binding needed here
     }
 
     function setCommonJsModuleIndicator(node: Node) {

@@ -13,15 +13,15 @@ scope myScope {
     // Local provides
     provide { importedApiUrl as apiUrl, importedTimeout as timeout };
 >importedApiUrl : Symbol(importedApiUrl, Decl(scopedModuleProvideFromLocal.ts, 3, 9))
->apiUrl : Symbol(apiUrl, Decl(scopedModuleProvideFromLocal.ts, 7, 13))
+>apiUrl : Symbol(myScope.apiUrl, Decl(scopedModuleProvideFromLocal.ts, 7, 13))
 >importedTimeout : Symbol(importedTimeout, Decl(scopedModuleProvideFromLocal.ts, 4, 9))
->timeout : Symbol(timeout, Decl(scopedModuleProvideFromLocal.ts, 7, 39))
+>timeout : Symbol(myScope.timeout, Decl(scopedModuleProvideFromLocal.ts, 7, 39))
     
     const localValue = "local";
 >localValue : Symbol(localValue, Decl(scopedModuleProvideFromLocal.ts, 9, 9))
 
     provide { localValue };
->localValue : Symbol(localValue, Decl(scopedModuleProvideFromLocal.ts, 10, 13))
+>localValue : Symbol(myScope.localValue, Decl(scopedModuleProvideFromLocal.ts, 10, 13))
 }
 
 // Test consuming the provided values (async)
@@ -45,6 +45,7 @@ async function testConsume() {
 >myScope.consume : Symbol(consume)
 >myScope : Symbol(myScope, Decl(scopedModuleProvideFromLocal.ts, 0, 0))
 >consume : Symbol(consume)
+>"localValue" : Symbol(localValue, Decl(scopedModuleProvideFromLocal.ts, 9, 9))
 }
 
 export { myScope };

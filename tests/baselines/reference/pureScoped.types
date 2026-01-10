@@ -36,4 +36,3 @@ provide { config, settings };
 >settings : { theme: string; language: string; }
 >         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-export {};

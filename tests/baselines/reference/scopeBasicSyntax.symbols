@@ -8,7 +8,7 @@ scope app {
 >plateau : Symbol(plateau, Decl(scopeBasicSyntax.ts, 3, 7))
 
   provide { plateau };
->plateau : Symbol(plateau, Decl(scopeBasicSyntax.ts, 4, 11))
+>plateau : Symbol(app.plateau, Decl(scopeBasicSyntax.ts, 4, 11))
 }
 
 // Expected AST structure:

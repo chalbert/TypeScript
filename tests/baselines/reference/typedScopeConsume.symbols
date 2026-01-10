@@ -42,15 +42,113 @@ scope typedSource {
     const version = "1.0.0";
 >version : Symbol(version, Decl(typedScopeConsume.ts, 15, 9))
     
-    provide { userData, config, version };
->userData : Symbol(userData, Decl(typedScopeConsume.ts, 17, 13))
->config : Symbol(config, Decl(typedScopeConsume.ts, 17, 23))
->version : Symbol(version, Decl(typedScopeConsume.ts, 17, 31))
+    provide { userData as userData2, config, version };
+>userData : Symbol(userData, Decl(typedScopeConsume.ts, 13, 9))
+>userData2 : Symbol(typedSource.userData2, Decl(typedScopeConsume.ts, 17, 13))
+>config : Symbol(typedSource.config, Decl(typedScopeConsume.ts, 17, 36))
+>version : Symbol(typedSource.version, Decl(typedScopeConsume.ts, 17, 44))
 }
 
 scope typedConsumer {
-    // This should have correct type inference
-    consume { userData, config } from typedSource;
+    consume { config } from typedSource;
+>config : Symbol(config, Decl(typedScopeConsume.ts, 21, 13))
 }
 
-export {};
+console.log(typedSource.name === 'typedSource');
+>console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>console : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>typedSource.name : Symbol(name)
+>typedSource : Symbol(typedSource, Decl(typedScopeConsume.ts, 9, 1))
+>name : Symbol(name)
+
+async function test() {
+>test : Symbol(test, Decl(typedScopeConsume.ts, 24, 48))
+
+    const userData = await typedSource.consume('userData2');
+>userData : Symbol(userData, Decl(typedScopeConsume.ts, 27, 9))
+>typedSource.consume : Symbol(consume)
+>typedSource : Symbol(typedSource, Decl(typedScopeConsume.ts, 9, 1))
+>consume : Symbol(consume)
+
+    const config = await typedSource.consume('config');
+>config : Symbol(config, Decl(typedScopeConsume.ts, 28, 9))
+>typedSource.consume : Symbol(consume)
+>typedSource : Symbol(typedSource, Decl(typedScopeConsume.ts, 9, 1))
+>consume : Symbol(consume)
+>'config' : Symbol(config, Decl(typedScopeConsume.ts, 14, 9))
+
+    const version = await typedSource.consume('version');
+>version : Symbol(version, Decl(typedScopeConsume.ts, 29, 9))
+>typedSource.consume : Symbol(consume)
+>typedSource : Symbol(typedSource, Decl(typedScopeConsume.ts, 9, 1))
+>consume : Symbol(consume)
+>'version' : Symbol(version, Decl(typedScopeConsume.ts, 15, 9))
+
+    const foo = await typedSource.consume('unknown');
+>foo : Symbol(foo, Decl(typedScopeConsume.ts, 30, 9))
+>typedSource.consume : Symbol(consume)
+>typedSource : Symbol(typedSource, Decl(typedScopeConsume.ts, 9, 1))
+>consume : Symbol(consume)
+
+    // Verify types are correct
+    const userName = userData.name;  // Should work
+>userName : Symbol(userName, Decl(typedScopeConsume.ts, 33, 9))
+>userData.name : Symbol(UserData.name, Decl(typedScopeConsume.ts, 1, 15))
+>userData : Symbol(userData, Decl(typedScopeConsume.ts, 27, 9))
+>name : Symbol(UserData.name, Decl(typedScopeConsume.ts, 1, 15))
+
+    const userId = userData.id;       // Should work
+>userId : Symbol(userId, Decl(typedScopeConsume.ts, 34, 9))
+>userData.id : Symbol(UserData.id, Decl(typedScopeConsume.ts, 0, 20))
+>userData : Symbol(userData, Decl(typedScopeConsume.ts, 27, 9))
+>id : Symbol(UserData.id, Decl(typedScopeConsume.ts, 0, 20))
+
+    const env = config.environment;   // Should work
+>env : Symbol(env, Decl(typedScopeConsume.ts, 35, 9))
+>config.environment : Symbol(Config.environment, Decl(typedScopeConsume.ts, 6, 18))
+>config : Symbol(config, Decl(typedScopeConsume.ts, 28, 9))
+>environment : Symbol(Config.environment, Decl(typedScopeConsume.ts, 6, 18))
+
+    const isDebug = config.debug;    // Should work
+>isDebug : Symbol(isDebug, Decl(typedScopeConsume.ts, 36, 9))
+>config.debug : Symbol(Config.debug, Decl(typedScopeConsume.ts, 7, 24))
+>config : Symbol(config, Decl(typedScopeConsume.ts, 28, 9))
+>debug : Symbol(Config.debug, Decl(typedScopeConsume.ts, 7, 24))
+
+    const ver = version;              // Should work
+>ver : Symbol(ver, Decl(typedScopeConsume.ts, 37, 9))
+>version : Symbol(version, Decl(typedScopeConsume.ts, 29, 9))
+}
+
+const foo = 'test';
+>foo : Symbol(foo, Decl(typedScopeConsume.ts, 40, 5))
+
+// export { foo };
+
+provide { foo };
+>foo : Symbol(foo, Decl(typedScopeConsume.ts, 44, 9))
+
+// const userData: UserData = { id: 1, name: "John", role: "admin" };
+// const config: Config = { environment: "production", debug: false };
+// const version = "1.0.0";
+
+// provide { userData, config, version };
+
+// scope typedConsumer {
+//     // This should have correct type inference
+//     consume { userData, config } from typedSource;
+    
+//     // Test that the consumed variables have correct types
+//     const userName = userData.name;       // should be string
+//     const userId = userData.id;           // should be number
+//     const env = config.environment;       // should be string
+//     const isDebug = config.debug;         // should be boolean
+    
+//     // Test method calls work with proper typing
+//     const upperName = userData.name.toUpperCase();  // should work - string method
+//     const configKeys = Object.keys(config);         // should work - object method
+    
+//     provide { userName, userId, env, isDebug, upperName, configKeys };
+// }
+

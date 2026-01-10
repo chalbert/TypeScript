@@ -8,13 +8,13 @@ scope mixed {
 >apiEndpoint : Symbol(apiEndpoint, Decl(mixedStatements.ts, 3, 9))
 
     provide { apiEndpoint };
->apiEndpoint : Symbol(apiEndpoint, Decl(mixedStatements.ts, 4, 13))
+>apiEndpoint : Symbol(mixed.apiEndpoint, Decl(mixedStatements.ts, 4, 13))
 
     let config = "localhost:3000";
 >config : Symbol(config, Decl(mixedStatements.ts, 5, 7))
 
     provide { config };
->config : Symbol(config, Decl(mixedStatements.ts, 6, 13))
+>config : Symbol(mixed.config, Decl(mixedStatements.ts, 6, 13))
 
     const port = 8080;
 >port : Symbol(port, Decl(mixedStatements.ts, 7, 9))

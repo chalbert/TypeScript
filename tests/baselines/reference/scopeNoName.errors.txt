@@ -1,5 +1,5 @@
 scopeNoName.ts(2,7): error TS1003: Identifier expected.
-scopeNoName.ts(4,13): error TS1005: ';' expected.
+scopeNoName.ts(4,13): error TS1005: '{' expected.
 
 
 ==== scopeNoName.ts (2 errors) ====
@@ -10,7 +10,7 @@ scopeNoName.ts(4,13): error TS1005: ';' expected.
         let x = 42;
         provide x;
                 ~
-!!! error TS1005: ';' expected.
+!!! error TS1005: '{' expected.
     }
     
     export {};

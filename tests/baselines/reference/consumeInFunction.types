@@ -25,6 +25,8 @@ function test() {
     consume { config };
 >config : any
 >       : ^^^
+> : any
+> : ^^^
 
     return config;
 >config : any

@@ -20,29 +20,31 @@ scope provideThenConsume {
 >exportedValue : Symbol(exportedValue, Decl(provideThenConsume.ts, 9, 9))
 
     provide { exportedValue };
->exportedValue : Symbol(exportedValue, Decl(provideThenConsume.ts, 10, 13))
+>exportedValue : Symbol(provideThenConsume.exportedValue, Decl(provideThenConsume.ts, 10, 13))
 
     consume { externalValue };
+>externalValue : Symbol(externalValue, Decl(provideThenConsume.ts, 11, 13))
     
     // Use the consumed value
     const processed = externalValue * 2;
 >processed : Symbol(processed, Decl(provideThenConsume.ts, 14, 9))
->externalValue : Symbol(externalValue, Decl(provideThenConsume.ts, 3, 5))
+>externalValue : Symbol(externalValue, Decl(provideThenConsume.ts, 11, 13))
     
     provide { processed };
->processed : Symbol(processed, Decl(provideThenConsume.ts, 16, 13))
+>processed : Symbol(provideThenConsume.processed, Decl(provideThenConsume.ts, 16, 13))
 }
 
 scope consumeOnly {
     // This should still be valid - consume at top when no provides
     consume { value };
+>value : Symbol(value, Decl(provideThenConsume.ts, 21, 13))
     
     const result = value + 1;
 >result : Symbol(result, Decl(provideThenConsume.ts, 23, 9))
->value : Symbol(value, Decl(provideThenConsume.ts, 4, 5))
+>value : Symbol(value, Decl(provideThenConsume.ts, 21, 13))
 
     provide { result };
->result : Symbol(result, Decl(provideThenConsume.ts, 24, 13))
+>result : Symbol(consumeOnly.result, Decl(provideThenConsume.ts, 24, 13))
 }
 
 export {};

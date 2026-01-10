@@ -1,0 +1,109 @@
+//// [tests/cases/compiler/scope/scopeNameProperty.ts] ////
+
+=== scopeNameProperty.ts ===
+// Test that scope declarations create objects with a name property
+
+scope myScope {
+>myScope : error
+
+    const value = 42;
+>value : 42
+>      : ^^
+>42 : 42
+>   : ^^
+
+    provide { value };
+>value : 42
+>      : ^^
+}
+
+// Verify scope has a name property
+console.log(myScope.name); // Should output "myScope"
+>console.log(myScope.name) : void
+>                          : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>myScope.name : string
+>             : ^^^^^^
+>myScope : { name: string; consume(key: "value"): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>name : string
+>     : ^^^^^^
+
+console.log(typeof myScope.name); // Should output "string"
+>console.log(typeof myScope.name) : void
+>                                 : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>typeof myScope.name : "string" | "number" | "bigint" | "boolean" | "symbol" | "undefined" | "object" | "function"
+>                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.name : string
+>             : ^^^^^^
+>myScope : { name: string; consume(key: "value"): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>name : string
+>     : ^^^^^^
+
+console.log(myScope.name === "myScope"); // Should output true
+>console.log(myScope.name === "myScope") : void
+>                                        : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>myScope.name === "myScope" : boolean
+>                           : ^^^^^^^
+>myScope.name : string
+>             : ^^^^^^
+>myScope : { name: string; consume(key: "value"): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>name : string
+>     : ^^^^^^
+>"myScope" : "myScope"
+>          : ^^^^^^^^^
+
+// Test with different scope names
+scope anotherScope {
+>anotherScope : error
+
+    const data = "hello";
+>data : "hello"
+>     : ^^^^^^^
+>"hello" : "hello"
+>        : ^^^^^^^
+
+    provide { data };
+>data : "hello"
+>     : ^^^^^^^
+}
+
+console.log(anotherScope.name === "anotherScope"); // Should output true
+>console.log(anotherScope.name === "anotherScope") : void
+>                                                  : ^^^^
+>console.log : (...data: any[]) => void
+>            : ^^^^    ^^     ^^^^^    
+>console : Console
+>        : ^^^^^^^
+>log : (...data: any[]) => void
+>    : ^^^^    ^^     ^^^^^    
+>anotherScope.name === "anotherScope" : boolean
+>                                     : ^^^^^^^
+>anotherScope.name : string
+>                  : ^^^^^^
+>anotherScope : { name: string; consume(key: "data"): Promise<"hello">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>name : string
+>     : ^^^^^^
+>"anotherScope" : "anotherScope"
+>               : ^^^^^^^^^^^^^^
+

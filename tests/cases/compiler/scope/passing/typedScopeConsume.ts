@@ -23,13 +23,14 @@ scope typedSource {
 }
 
 scope typedConsumer {
-    consume { allo2 } from typedSource;
+    consume { config } from typedSource;
 }
 
 console.log(typedSource.name === 'typedSource');
 
 async function test() {
     const userData = await typedSource.consume('userData');
+    const userData2 = await typedSource.consume('userData2');
     const config = await typedSource.consume('config');
     const version = await typedSource.consume('version');
     const foo = await typedSource.consume('unknown');

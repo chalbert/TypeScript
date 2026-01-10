@@ -1,0 +1,57 @@
+//// [tests/cases/compiler/scope/scopeConsumeErrors.ts] ////
+
+=== scopeConsumeErrors.ts ===
+// Test that consume method rejects invalid keys
+
+interface UserData {
+>UserData : Symbol(UserData, Decl(scopeConsumeErrors.ts, 0, 0))
+
+    id: number;
+>id : Symbol(UserData.id, Decl(scopeConsumeErrors.ts, 2, 20))
+
+    name: string;
+>name : Symbol(UserData.name, Decl(scopeConsumeErrors.ts, 3, 15))
+}
+
+scope myScope {
+    const userData: UserData = { id: 1, name: "John" };
+>userData : Symbol(userData, Decl(scopeConsumeErrors.ts, 8, 9))
+>UserData : Symbol(UserData, Decl(scopeConsumeErrors.ts, 0, 0))
+>id : Symbol(id, Decl(scopeConsumeErrors.ts, 8, 32))
+>name : Symbol(name, Decl(scopeConsumeErrors.ts, 8, 39))
+
+    const version = "1.0.0";
+>version : Symbol(version, Decl(scopeConsumeErrors.ts, 9, 9))
+    
+    provide { userData, version };
+>userData : Symbol(myScope.userData, Decl(scopeConsumeErrors.ts, 11, 13))
+>version : Symbol(myScope.version, Decl(scopeConsumeErrors.ts, 11, 23))
+}
+
+// These should error - invalid keys
+const invalid1 = myScope.consume('notProvided');
+>invalid1 : Symbol(invalid1, Decl(scopeConsumeErrors.ts, 15, 5))
+>myScope.consume : Symbol(consume)
+>myScope : Symbol(myScope, Decl(scopeConsumeErrors.ts, 5, 1))
+>consume : Symbol(consume)
+
+const invalid2 = myScope.consume('config');
+>invalid2 : Symbol(invalid2, Decl(scopeConsumeErrors.ts, 16, 5))
+>myScope.consume : Symbol(consume)
+>myScope : Symbol(myScope, Decl(scopeConsumeErrors.ts, 5, 1))
+>consume : Symbol(consume)
+
+const invalid3 = myScope.consume('data');
+>invalid3 : Symbol(invalid3, Decl(scopeConsumeErrors.ts, 17, 5))
+>myScope.consume : Symbol(consume)
+>myScope : Symbol(myScope, Decl(scopeConsumeErrors.ts, 5, 1))
+>consume : Symbol(consume)
+
+// This should error - wrong type assignment
+const wrongType: number = myScope.consume('version');
+>wrongType : Symbol(wrongType, Decl(scopeConsumeErrors.ts, 20, 5))
+>myScope.consume : Symbol(consume)
+>myScope : Symbol(myScope, Decl(scopeConsumeErrors.ts, 5, 1))
+>consume : Symbol(consume)
+>'version' : Symbol(version, Decl(scopeConsumeErrors.ts, 9, 9))
+

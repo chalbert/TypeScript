@@ -28,16 +28,16 @@ export const serverPort = 8080;
 scope appConfig {
     // Import specific values from provider module
     provide { apiUrl, timeout, debugMode } from "./providerModule";
->apiUrl : Symbol(apiUrl, Decl(consumer.ts, 3, 13))
->timeout : Symbol(timeout, Decl(consumer.ts, 3, 21))
->debugMode : Symbol(debugMode, Decl(consumer.ts, 3, 30))
+>apiUrl : Symbol(appConfig.apiUrl, Decl(consumer.ts, 3, 13))
+>timeout : Symbol(appConfig.timeout, Decl(consumer.ts, 3, 21))
+>debugMode : Symbol(appConfig.debugMode, Decl(consumer.ts, 3, 30))
     
     // Local provide for comparison  
     const localValue = "app-local";
 >localValue : Symbol(localValue, Decl(consumer.ts, 6, 9))
 
     provide { localValue };
->localValue : Symbol(localValue, Decl(consumer.ts, 7, 13))
+>localValue : Symbol(appConfig.localValue, Decl(consumer.ts, 7, 13))
 }
 
 // Second scope: Test namespace import from different module
@@ -47,14 +47,14 @@ scope serverConfig {
     
     // Import specific values from different module (different from first scope)
     provide { maxRetries } from "./providerModule";
->maxRetries : Symbol(maxRetries, Decl(consumer.ts, 16, 13))
+>maxRetries : Symbol(serverConfig.maxRetries, Decl(consumer.ts, 16, 13))
     
     // Local provide
     const environment = "development";
 >environment : Symbol(environment, Decl(consumer.ts, 19, 9))
 
     provide { environment };
->environment : Symbol(environment, Decl(consumer.ts, 20, 13))
+>environment : Symbol(serverConfig.environment, Decl(consumer.ts, 20, 13))
 }
 
 // Test consuming the provided values from first scope (async)
@@ -84,6 +84,7 @@ async function testFirstScope() {
 >appConfig.consume : Symbol(consume)
 >appConfig : Symbol(appConfig, Decl(consumer.ts, 0, 0))
 >consume : Symbol(consume)
+>"localValue" : Symbol(localValue, Decl(consumer.ts, 6, 9))
 }
 
 // Test consuming the provided values from second scope (async)
@@ -107,6 +108,7 @@ async function testSecondScope() {
 >serverConfig.consume : Symbol(consume)
 >serverConfig : Symbol(serverConfig, Decl(consumer.ts, 8, 1))
 >consume : Symbol(consume)
+>"environment" : Symbol(environment, Decl(consumer.ts, 19, 9))
 }
 
 export { appConfig, serverConfig };

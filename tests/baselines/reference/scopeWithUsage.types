@@ -16,21 +16,21 @@ async function testScope() {
     await app.consume("test");
 >await app.consume("test") : never
 >                          : ^^^^^
->app.consume("test") : never
->                    : ^^^^^
->app.consume : (key: string) => never
->            : ^^^^^^^^^^^^^^^^^^^^^^
->app : { name: string; consume(key: string): never; }
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: string) => never
->        : ^^^^^^^^^^^^^^^^^^^^^^
+>app.consume("test") : Promise<never>
+>                    : ^^^^^^^^^^^^^^
+>app.consume : (key: string) => Promise<never>
+>            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>app : { name: string; consume(key: string): Promise<never>; }
+>    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: string) => Promise<never>
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"test" : "test"
 >       : ^^^^^^
 }
 const scopeType = app;
->scopeType : { name: string; consume(key: string): never; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->app : { name: string; consume(key: string): never; }
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>scopeType : { name: string; consume(key: string): Promise<never>; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>app : { name: string; consume(key: string): Promise<never>; }
+>    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 export {};

@@ -1,9 +1,12 @@
 consumeOrderingValid.ts(3,16): error TS2307: Cannot find module 'fs' or its corresponding type declarations.
-consumeOrderingValid.ts(6,11): error TS1552: Consume declaration conflicts with local declaration of 'config'.
-consumeOrderingValid.ts(6,19): error TS1552: Consume declaration conflicts with local declaration of 'settings'.
+consumeOrderingValid.ts(6,11): error TS2451: Cannot redeclare block-scoped variable 'config'.
+consumeOrderingValid.ts(6,19): error TS2451: Cannot redeclare block-scoped variable 'settings'.
+consumeOrderingValid.ts(6,29): error TS1005: 'from' expected.
+consumeOrderingValid.ts(8,7): error TS2451: Cannot redeclare block-scoped variable 'config'.
+consumeOrderingValid.ts(9,7): error TS2451: Cannot redeclare block-scoped variable 'settings'.
 
 
-==== consumeOrderingValid.ts (3 errors) ====
+==== consumeOrderingValid.ts (6 errors) ====
     // Test valid consume statement ordering at module level
     
     import fs from 'fs';
@@ -13,12 +16,18 @@ consumeOrderingValid.ts(6,19): error TS1552: Consume declaration conflicts with 
     // This should be valid - consume after imports
     consume { config, settings };
               ~~~~~~
-!!! error TS1552: Consume declaration conflicts with local declaration of 'config'.
+!!! error TS2451: Cannot redeclare block-scoped variable 'config'.
                       ~~~~~~~~
-!!! error TS1552: Consume declaration conflicts with local declaration of 'settings'.
+!!! error TS2451: Cannot redeclare block-scoped variable 'settings'.
+                                ~
+!!! error TS1005: 'from' expected.
     
     const config = { apiUrl: "https://api.com", timeout: 5000 };
+          ~~~~~~
+!!! error TS2451: Cannot redeclare block-scoped variable 'config'.
     const settings = { theme: "dark", language: "en" };
+          ~~~~~~~~
+!!! error TS2451: Cannot redeclare block-scoped variable 'settings'.
     
     provide { config, settings };
     

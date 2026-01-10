@@ -1,33 +1,35 @@
-consumeConflictWithLocal.ts(4,11): error TS1552: Consume declaration conflicts with local declaration of 'config'.
-consumeConflictWithLocal.ts(4,11): error TS2304: Cannot find name 'config'.
-consumeConflictWithLocal.ts(5,11): error TS1552: Consume declaration conflicts with local declaration of 'helper'.
-consumeConflictWithLocal.ts(5,11): error TS2304: Cannot find name 'helper'.
-consumeConflictWithLocal.ts(6,11): error TS2304: Cannot find name 'value'.
-consumeConflictWithLocal.ts(9,11): error TS2304: Cannot find name 'validValue'.
+consumeConflictWithLocal.ts(4,11): error TS2451: Cannot redeclare block-scoped variable 'config'.
+consumeConflictWithLocal.ts(4,19): error TS1005: 'from' expected.
+consumeConflictWithLocal.ts(5,11): error TS2300: Duplicate identifier 'helper'.
+consumeConflictWithLocal.ts(5,19): error TS1005: 'from' expected.
+consumeConflictWithLocal.ts(6,18): error TS1005: 'from' expected.
+consumeConflictWithLocal.ts(9,23): error TS1005: 'from' expected.
+consumeConflictWithLocal.ts(22,7): error TS2451: Cannot redeclare block-scoped variable 'config'.
+consumeConflictWithLocal.ts(24,10): error TS2300: Duplicate identifier 'helper'.
 
 
-==== consumeConflictWithLocal.ts (6 errors) ====
+==== consumeConflictWithLocal.ts (8 errors) ====
     // Test consume declaration conflicts with local declarations
     
     // These should error - consume conflicts with local declaration  
     consume { config };
               ~~~~~~
-!!! error TS1552: Consume declaration conflicts with local declaration of 'config'.
-              ~~~~~~
-!!! error TS2304: Cannot find name 'config'.
+!!! error TS2451: Cannot redeclare block-scoped variable 'config'.
+                      ~
+!!! error TS1005: 'from' expected.
     consume { helper };
               ~~~~~~
-!!! error TS1552: Consume declaration conflicts with local declaration of 'helper'.
-              ~~~~~~
-!!! error TS2304: Cannot find name 'helper'.
+!!! error TS2300: Duplicate identifier 'helper'.
+                      ~
+!!! error TS1005: 'from' expected.
     consume { value };
-              ~~~~~
-!!! error TS2304: Cannot find name 'value'.
+                     ~
+!!! error TS1005: 'from' expected.
     
     // This should work - second consume of same identifier is allowed (no local conflict)
     consume { validValue };
-              ~~~~~~~~~~
-!!! error TS2304: Cannot find name 'validValue'.
+                          ~
+!!! error TS1005: 'from' expected.
     
     // Provide values from a scope after consuming to test runtime behavior
     scope valueProvider {
@@ -41,8 +43,12 @@ consumeConflictWithLocal.ts(9,11): error TS2304: Cannot find name 'validValue'.
     
     // Local declarations that create conflicts
     const config = "local value";
+          ~~~~~~
+!!! error TS2451: Cannot redeclare block-scoped variable 'config'.
     
     function helper() {
+             ~~~~~~
+!!! error TS2300: Duplicate identifier 'helper'.
         return 42;
     }
     

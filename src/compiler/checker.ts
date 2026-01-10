@@ -49398,69 +49398,75 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function checkConsumeClause(node: ConsumeDeclaration): void {
-        if (!node.consumeClause || !node.consumeClause) {
+        if (!node.consumeClause || !node.moduleSpecifier) {
             return;
         }
 
-        // Resolve the source scope
-        // if (isIdentifier(node.consumeClause.name)) {
-        //     const scopeName = node.consumeClause.name.escapedText;
+        // Get the source scope identifier from moduleSpecifier
+        if (!isIdentifier(node.moduleSpecifier)) {
+            return;
+        }
 
-        //     // Find the scope declaration in the current file
-        //     const sourceFile = getSourceFileOfNode(node);
-        //     let sourceScope: ScopeDeclaration | undefined;
+        const scopeName = node.moduleSpecifier.escapedText;
 
-        //     for (const statement of sourceFile.statements) {
-        //         if (statement.kind === SyntaxKind.ScopeDeclaration) {
-        //             const scopeDecl = statement as ScopeDeclaration;
-        //             if (scopeDecl.name && isIdentifier(scopeDecl.name) && scopeDecl.name.escapedText === scopeName) {
-        //                 sourceScope = scopeDecl;
-        //                 break;
-        //             }
-        //         }
-        //     }
+        // Resolve the source scope symbol
+        const sourceScopeSymbol = resolveEntityName(
+            node.moduleSpecifier,
+            SymbolFlags.Value,
+            /*ignoreErrors*/ false,
+            /*dontResolveAlias*/ false,
+        );
 
-        //     if (!sourceScope) {
-        //         error(node.consumeClause.name, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(scopeName));
-        //         return;
-        //     }
+        if (!sourceScopeSymbol) {
+            error(node.moduleSpecifier, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(scopeName));
+            return;
+        }
 
-        //     // Get provided types from the source scope
-        //     const providedTypes = getScopeProvidedTypes(sourceScope);
+        // Get the declaration - should be a ScopeDeclaration
+        const scopeDeclaration = sourceScopeSymbol.declarations?.[0];
+        if (!scopeDeclaration || scopeDeclaration.kind !== SyntaxKind.ScopeDeclaration) {
+            error(node.moduleSpecifier, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(scopeName));
+            return;
+        }
 
-        //     // Check each consumed variable and bind its type
-        //     if (node.consumeClause.kind === SyntaxKind.ConsumeClause) {
-        //         const namedImports = node.consumeClause;
-        //         const elements = namedImports.namedBindings?.elements || [namedImports.namedBindings]
-        //         for (const consumeSpecifier of namedImports.namedBindings?.elements || []) {
-        //             const importName = consumeSpecifier.propertyName || consumeSpecifier.name;
-        //             const localName = consumeSpecifier.name;
+        // Process named consumes
+        if (node.consumeClause.namedBindings && node.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
+            const namedConsumes = node.consumeClause.namedBindings;
 
-        //             if (isIdentifier(importName) && isIdentifier(localName)) {
-        //                 const providedKey = importName.escapedText as string;
-        //                 const providedType = providedTypes.get(providedKey);
+            for (const consumeSpec of namedConsumes.elements) {
+                const propertyName = consumeSpec.propertyName || consumeSpec.name;
+                const localName = consumeSpec.name;
 
-        //                 if (!providedType) {
-        //                     error(importName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(importName.escapedText));
-        //                     continue;
-        //                 }
+                if (!isIdentifier(propertyName) || !isIdentifier(localName)) {
+                    continue;
+                }
 
-        //                 // Find the symbol for the consumed variable (created by binder) and set its type
-        //                 const symbol = resolveName(localName, localName.escapedText, SymbolFlags.Variable, /*nameNotFoundMessage*/ undefined, /*isUse*/ false);
-        //                 if (symbol) {
-        //                     getSymbolLinks(symbol).type = providedType;
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
-        // else if (isStringLiteral(node.consumeClause.name)) {
-        //     // Handle module path consumption (for future registry support)
-        //     const modulePath = node.consumeClause.name.text;
-        //     // TODO: Implement module resolution for consume statements
-        //     // This would resolve from a module registry or file system
-        //     error(node.consumeClause.name, Diagnostics.Cannot_find_name_0, modulePath);
-        // }
+                // Look up the provided value in the source scope's locals
+                const sourceLocals = (scopeDeclaration as any).locals;
+                if (!sourceLocals) {
+                    error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, unescapeLeadingUnderscores(scopeName), unescapeLeadingUnderscores(propertyName.escapedText));
+                    continue;
+                }
+
+                const providedSymbol = sourceLocals.get(propertyName.escapedText);
+                if (!providedSymbol) {
+                    error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, unescapeLeadingUnderscores(scopeName), unescapeLeadingUnderscores(propertyName.escapedText));
+                    continue;
+                }
+
+                // Get the symbol for the consumed variable (created by binder)
+                const consumedSymbol = getSymbolOfDeclaration(consumeSpec);
+                if (consumedSymbol) {
+                    // Bind the consumed symbol to the provided symbol as an alias
+                    const links = getSymbolLinks(consumedSymbol);
+                    links.aliasTarget = providedSymbol;
+
+                    // Also capture the type from the provided symbol
+                    const providedType = getTypeOfSymbol(providedSymbol);
+                    links.type = providedType;
+                }
+            }
+        }
     }
 
     function getScopeProvidedTypes(scope: ScopeDeclaration): Map<string, Type> {

@@ -9,9 +9,10 @@ scope invalidConsumeOrder {
 >temp : Symbol(temp, Decl(consumeAfterVariables.ts, 4, 9))
 
     consume { value };  // Error: TS1551
+>value : Symbol(value, Decl(consumeAfterVariables.ts, 5, 13))
     
     provide { temp };
->temp : Symbol(temp, Decl(consumeAfterVariables.ts, 7, 13))
+>temp : Symbol(invalidConsumeOrder.temp, Decl(consumeAfterVariables.ts, 7, 13))
 }
 
 export {};

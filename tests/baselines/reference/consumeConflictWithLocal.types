@@ -5,21 +5,29 @@
 
 // These should error - consume conflicts with local declaration  
 consume { config };
->config : "local value"
->       : ^^^^^^^^^^^^^
+>config : any
+>       : ^^^
+> : any
+> : ^^^
 
 consume { helper };
->helper : () => number
->       : ^^^^^^^^^^^^
+>helper : any
+>       : ^^^
+> : any
+> : ^^^
 
 consume { value };
 >value : any
 >      : ^^^
+> : any
+> : ^^^
 
 // This should work - second consume of same identifier is allowed (no local conflict)
 consume { validValue };
 >validValue : any
 >           : ^^^
+> : any
+> : ^^^
 
 // Provide values from a scope after consuming to test runtime behavior
 scope valueProvider {

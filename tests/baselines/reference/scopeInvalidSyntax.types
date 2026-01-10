@@ -48,8 +48,8 @@ export {};
 
 // Case 5: Invalid characters in scope name
 scope 123invalid {
->scope : any
->      : ^^^
+> : any
+> : ^^^
 >123 : 123
 >    : ^^^
 >invalid : any

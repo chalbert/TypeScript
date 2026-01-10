@@ -84,13 +84,22 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-var dataScope = { name: "dataScope", __provided_message: message, __provided_count: count, __provided_isActive: isActive, __provided_items: items, consume: function (key) { switch (key) {
-        case "message": return this.__provided_message;
-        case "count": return this.__provided_count;
-        case "isActive": return this.__provided_isActive;
-        case "items": return this.__provided_items;
-        default: throw new Error("Unknown key '" + key + "'. Available keys: 'message', 'count', 'isActive', 'items'");
-    } } };
+var message = "Hello TypeScript";
+var count = 100;
+var isActive = true;
+var items = [1, 2, 3];
+var dataScope = { name: "dataScope", __provided_message: message, __provided_count: count, __provided_isActive: isActive, __provided_items: items, consume: function (key) {
+        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
+            switch (key) {
+                case "message": return [2 /*return*/, this.__provided_message];
+                case "count": return [2 /*return*/, this.__provided_count];
+                case "isActive": return [2 /*return*/, this.__provided_isActive];
+                case "items": return [2 /*return*/, this.__provided_items];
+                default: throw new Error("Unknown key '" + key + "'. Available keys: 'message', 'count', 'isActive', 'items'");
+            }
+            return [2 /*return*/];
+        }); });
+    } };
 // Test consuming different types (async)
 function testConsume() {
     return __awaiter(this, void 0, void 0, function () {
@@ -118,7 +127,11 @@ function testConsume() {
     });
 }
 testConsume();
-var emptyScope = { name: "emptyScope", consume: function (key) { throw new Error("No values provided in this scope"); } };
+var emptyScope = { name: "emptyScope", consume: function (key) {
+        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
+            throw new Error("No values provided in this scope");
+        }); });
+    } };
 function testError() {
     return __awaiter(this, void 0, void 0, function () {
         var e_1;

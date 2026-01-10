@@ -16,8 +16,10 @@ provide { value };
 {
     // This should error - consume inside block
     consume { value };
->value : 10
->      : ^^
+>value : any
+>      : ^^^
+> : any
+> : ^^^
 }
 
 export {};

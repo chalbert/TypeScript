@@ -1,0 +1,61 @@
+scopeConsumeErrors.ts(16,34): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: "version"): Promise<"1.0.0">', gave the following error.
+    Argument of type '"notProvided"' is not assignable to parameter of type '"version"'.
+  Overload 2 of 2, '(key: "userData"): Promise<UserData>', gave the following error.
+    Argument of type '"notProvided"' is not assignable to parameter of type '"userData"'.
+scopeConsumeErrors.ts(17,34): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: "version"): Promise<"1.0.0">', gave the following error.
+    Argument of type '"config"' is not assignable to parameter of type '"version"'.
+  Overload 2 of 2, '(key: "userData"): Promise<UserData>', gave the following error.
+    Argument of type '"config"' is not assignable to parameter of type '"userData"'.
+scopeConsumeErrors.ts(18,34): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: "version"): Promise<"1.0.0">', gave the following error.
+    Argument of type '"data"' is not assignable to parameter of type '"version"'.
+  Overload 2 of 2, '(key: "userData"): Promise<UserData>', gave the following error.
+    Argument of type '"data"' is not assignable to parameter of type '"userData"'.
+scopeConsumeErrors.ts(21,7): error TS2322: Type 'Promise<"1.0.0">' is not assignable to type 'number'.
+
+
+==== scopeConsumeErrors.ts (4 errors) ====
+    // Test that consume method rejects invalid keys
+    
+    interface UserData {
+        id: number;
+        name: string;
+    }
+    
+    scope myScope {
+        const userData: UserData = { id: 1, name: "John" };
+        const version = "1.0.0";
+        
+        provide { userData, version };
+    }
+    
+    // These should error - invalid keys
+    const invalid1 = myScope.consume('notProvided');
+                                     ~~~~~~~~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   Overload 1 of 2, '(key: "version"): Promise<"1.0.0">', gave the following error.
+!!! error TS2769:     Argument of type '"notProvided"' is not assignable to parameter of type '"version"'.
+!!! error TS2769:   Overload 2 of 2, '(key: "userData"): Promise<UserData>', gave the following error.
+!!! error TS2769:     Argument of type '"notProvided"' is not assignable to parameter of type '"userData"'.
+    const invalid2 = myScope.consume('config');
+                                     ~~~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   Overload 1 of 2, '(key: "version"): Promise<"1.0.0">', gave the following error.
+!!! error TS2769:     Argument of type '"config"' is not assignable to parameter of type '"version"'.
+!!! error TS2769:   Overload 2 of 2, '(key: "userData"): Promise<UserData>', gave the following error.
+!!! error TS2769:     Argument of type '"config"' is not assignable to parameter of type '"userData"'.
+    const invalid3 = myScope.consume('data');
+                                     ~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   Overload 1 of 2, '(key: "version"): Promise<"1.0.0">', gave the following error.
+!!! error TS2769:     Argument of type '"data"' is not assignable to parameter of type '"version"'.
+!!! error TS2769:   Overload 2 of 2, '(key: "userData"): Promise<UserData>', gave the following error.
+!!! error TS2769:     Argument of type '"data"' is not assignable to parameter of type '"userData"'.
+    
+    // This should error - wrong type assignment
+    const wrongType: number = myScope.consume('version');
+          ~~~~~~~~~
+!!! error TS2322: Type 'Promise<"1.0.0">' is not assignable to type 'number'.
+    

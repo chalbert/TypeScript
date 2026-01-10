@@ -12,6 +12,8 @@ consume { config, settings };
 >       : ^^^
 >settings : any
 >         : ^^^
+> : any
+> : ^^^
 
 // Now config and settings should be available with their types
 const configValue = config;    // Should be { apiUrl: string; timeout: number; }
