@@ -1900,7 +1900,7 @@
         "category": "Message",
         "code": 1549
     },
-        "A 'consume' declaration can only be used at the top level of a scope declaration.": {
+    "A 'consume' declaration can only be used at the top level of a scope declaration.": {
         "category": "Error",
         "code": 1551
     },

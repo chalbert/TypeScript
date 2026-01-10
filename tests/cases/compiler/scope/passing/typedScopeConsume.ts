@@ -19,7 +19,11 @@ scope typedSource {
     const config: Config = { environment: "production", debug: false };
     const version = "1.0.0";
     
-    provide { userData, config, version };
+    provide { userData as userData2, config, version };
+}
+
+scope typedConsumer {
+    consume { allo2 } from typedSource;
 }
 
 console.log(typedSource.name === 'typedSource');

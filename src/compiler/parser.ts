@@ -1177,7 +1177,7 @@ const forEachChildTable: ForEachChildTable = {
     },
     [SyntaxKind.ConsumeDeclaration]: function forEachChildInConsumeDeclaration<T>(node: ConsumeDeclaration, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
         return visitNode(cbNode, node.consumeClause) ||
-            visitNode(cbNode, node.consumeClause);
+            visitNode(cbNode, node.moduleSpecifier);
     },
 };
 
