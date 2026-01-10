@@ -114,9 +114,25 @@ async function test() {
 >test : () => Promise<void>
 >     : ^^^^^^^^^^^^^^^^^^^
 
-    const userData = await typedSource.consume('userData2');
->userData : UserData
->         : ^^^^^^^^
+    const userData = await typedSource.consume('userData');
+>userData : "1.0.0" & Config & UserData
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>await typedSource.consume('userData') : "1.0.0" & Config & UserData
+>                                      : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>typedSource.consume('userData') : Promise<"1.0.0"> & Promise<Config> & Promise<UserData>
+>                                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>typedSource.consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
+>                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>typedSource : { name: string; consume(key: "userData2"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
+>            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>'userData' : "userData"
+>           : ^^^^^^^^^^
+
+    const userData2 = await typedSource.consume('userData2');
+>userData2 : UserData
+>          : ^^^^^^^^
 >await typedSource.consume('userData2') : UserData
 >                                       : ^^^^^^^^
 >typedSource.consume('userData2') : Promise<UserData>
@@ -184,8 +200,8 @@ async function test() {
 >         : ^^^^^^
 >userData.name : string
 >              : ^^^^^^
->userData : UserData
->         : ^^^^^^^^
+>userData : "1.0.0" & Config & UserData
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >name : string
 >     : ^^^^^^
 
@@ -194,8 +210,8 @@ async function test() {
 >       : ^^^^^^
 >userData.id : number
 >            : ^^^^^^
->userData : UserData
->         : ^^^^^^^^
+>userData : "1.0.0" & Config & UserData
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >id : number
 >   : ^^^^^^
 

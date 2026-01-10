@@ -11,9 +11,9 @@ import {
     AmpersandAmpersandEqualsToken,
     AnyImportOrBareOrAccessedRequire,
     AnyImportOrReExport,
-    AnyProvideOrProvide,
     type AnyImportOrRequireStatement,
     AnyImportSyntax,
+    AnyProvideOrProvide,
     AnyValidImportOrReExport,
     append,
     arrayFrom,
@@ -78,6 +78,7 @@ import {
     ConditionalExpression,
     ConstructorDeclaration,
     ConstructSignatureDeclaration,
+    ConsumeDeclaration,
     ContainerFlags,
     contains,
     containsPath,
@@ -274,6 +275,7 @@ import {
     isComputedPropertyName,
     isConstructorDeclaration,
     isConstTypeReference,
+    isConsumeDeclaration,
     isDeclaration,
     isDeclarationFileName,
     isDecorator,
@@ -362,6 +364,7 @@ import {
     isPropertyDeclaration,
     isPropertyName,
     isPropertySignature,
+    isProvideDeclaration,
     isQualifiedName,
     isRootedDiskPath,
     isSetAccessorDeclaration,
@@ -492,6 +495,7 @@ import {
     PropertyName,
     PropertyNameLiteral,
     PropertySignature,
+    ProvideDeclaration,
     PseudoBigInt,
     PunctuationOrKeywordSyntaxKind,
     PunctuationSyntaxKind,
@@ -607,10 +611,6 @@ import {
     WriteFileCallback,
     WriteFileCallbackData,
     YieldExpression,
-    ConsumeDeclaration,
-    ProvideDeclaration,
-    isConsumeDeclaration,
-    isProvideDeclaration,
 } from "./_namespaces/ts.js";
 
 /** @internal */
@@ -4344,7 +4344,7 @@ export function tryGetModuleSpecifierFromDeclaration(node: CanHaveModuleSpecifie
         case SyntaxKind.ConsumeSpecifier:
             return tryCast(node.parent.parent.parent.moduleSpecifier, isStringLiteralLike);
         case SyntaxKind.ImportType:
-        // case SyntaxKind.ConsumeType:
+            // case SyntaxKind.ConsumeType:
             return isLiteralImportTypeNode(node) ? node.argument.literal : undefined;
         default:
             Debug.assertNever(node);

@@ -28,7 +28,8 @@ scope typedConsumer {
 console.log(typedSource.name === 'typedSource');
 
 async function test() {
-    const userData = await typedSource.consume('userData2');
+    const userData = await typedSource.consume('userData');
+    const userData2 = await typedSource.consume('userData2');
     const config = await typedSource.consume('config');
     const version = await typedSource.consume('version');
     const foo = await typedSource.consume('unknown');
@@ -84,7 +85,8 @@ const typedSource = { name: "typedSource", __provided_userData2: userData, __pro
 const typedConsumer = { name: "typedConsumer", async consume(key) { throw new Error("No values provided in this scope"); } };
 console.log(typedSource.name === 'typedSource');
 async function test() {
-    const userData = await typedSource.consume('userData2');
+    const userData = await typedSource.consume('userData');
+    const userData2 = await typedSource.consume('userData2');
     const config = await typedSource.consume('config');
     const version = await typedSource.consume('version');
     const foo = await typedSource.consume('unknown');

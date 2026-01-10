@@ -761,6 +761,11 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         const name = isComputedName ? InternalSymbolName.Computed
             : isDefaultExport && parent ? InternalSymbolName.Default
             : getDeclarationName(node);
+        
+        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+        if (node.kind === SyntaxKind.ConsumeSpecifier) {
+            console.log(`[BINDER declareSymbol] ConsumeSpecifier - name: ${name ? unescapeLeadingUnderscores(name) : 'undefined'}, includes: Alias (${includes}), parent: ${parent ? unescapeLeadingUnderscores(parent.escapedName) : 'undefined'}`);
+        }
 
         let symbol: Symbol | undefined;
         if (name === undefined) {
@@ -885,6 +890,11 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         }
         else {
             symbol.parent = parent;
+        }
+        
+        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+        if (node.kind === SyntaxKind.ConsumeSpecifier) {
+            console.log(`[BINDER declareSymbol] ConsumeSpecifier symbol created - escapedName: ${unescapeLeadingUnderscores(symbol.escapedName)}, flags: Alias (${symbol.flags}), declarations count: ${symbol.declarations?.length || 0}`);
         }
 
         return symbol;
@@ -2353,12 +2363,19 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
     }
 
     function declareScopeMember(node: Declaration, symbolFlags: SymbolFlags, symbolExcludes: SymbolFlags): Symbol {
+        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+        console.log(`[BINDER declareScopeMember] Node kind: ${node.kind}, symbolFlags: ${symbolFlags}, container: ${container.kind}, container.symbol: ${container.symbol?.escapedName || 'N/A'}`);
+        
         // Scopes work like modules for provide/consume statements
         if (symbolFlags & SymbolFlags.Alias) {
             if (node.kind === SyntaxKind.ExportSpecifier || node.kind === SyntaxKind.ProvideSpecifier || (node.kind === SyntaxKind.ImportEqualsDeclaration)) {
+                // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+                console.log(`[BINDER declareScopeMember] Adding to container.symbol.exports (ProvideSpecifier/ExportSpecifier)`);
                 return declareSymbol(container.symbol.exports!, container.symbol, node, symbolFlags, symbolExcludes);
             }
             else {
+                // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+                console.log(`[BINDER declareScopeMember] Adding to container.locals (ConsumeSpecifier/other alias)`);
                 Debug.assertNode(container, canHaveLocals);
                 return declareSymbol(container.locals!, /*parent*/ undefined, node, symbolFlags, symbolExcludes);
             }
@@ -3111,11 +3128,13 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
                 return bindConsumeDeclaration(node as ConsumeDeclaration);
             case SyntaxKind.NamespaceConsume:
             case SyntaxKind.ProvideSpecifier:
-                return declareSymbolAndAddToSymbolTable(node as Declaration, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
             case SyntaxKind.ConsumeSpecifier:
+                // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+                console.log(`[BINDER bindWorker] Binding ${SyntaxKind[node.kind]} with SymbolFlags.Alias. Node text: ${(node as any).name?.text || 'N/A'}`);
+                return declareSymbolAndAddToSymbolTable(node as Declaration, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
                 // ConsumeSpecifiers create local bindings bound to their source provide symbols
                 // They are declared as block-scoped variables with type info from their source
-                return declareSymbolAndAddToSymbolTable(node as Declaration, SymbolFlags.BlockScopedVariable, SymbolFlags.BlockScopedVariableExcludes);
+                // return declareSymbolAndAddToSymbolTable(node as Declaration, SymbolFlags.BlockScopedVariable, SymbolFlags.BlockScopedVariableExcludes);
             case SyntaxKind.NamespaceProvideDeclaration:
                 return bindNamespaceProvideDeclaration(node as NamespaceProvideDeclaration);
             case SyntaxKind.ConsumeClause:

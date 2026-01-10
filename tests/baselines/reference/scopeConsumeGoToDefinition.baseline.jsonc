@@ -1,0 +1,23 @@
+// === goToDefinition ===
+// === /tests/cases/fourslash/scopeConsumeGoToDefinition.ts ===
+// <|scope [|myScope|] {
+//     const x = 42;
+//     provide { x };
+// }|>
+// 
+// scope consumer {
+//     consume { x } from /*GOTO DEF*/myScope;
+// }
+
+  // === Details ===
+  [
+   {
+    "kind": "var",
+    "name": "myScope",
+    "containerName": "",
+    "isLocal": true,
+    "isAmbient": false,
+    "unverified": false,
+    "failedAliasResolution": false
+   }
+  ]

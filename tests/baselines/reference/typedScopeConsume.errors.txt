@@ -1,4 +1,11 @@
-typedScopeConsume.ts(31,43): error TS2769: No overload matches this call.
+typedScopeConsume.ts(28,48): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(key: "version"): Promise<"1.0.0">', gave the following error.
+    Argument of type '"userData"' is not assignable to parameter of type '"version"'.
+  Overload 2 of 3, '(key: "config"): Promise<Config>', gave the following error.
+    Argument of type '"userData"' is not assignable to parameter of type '"config"'.
+  Overload 3 of 3, '(key: "userData2"): Promise<UserData>', gave the following error.
+    Argument of type '"userData"' is not assignable to parameter of type '"userData2"'.
+typedScopeConsume.ts(32,43): error TS2769: No overload matches this call.
   Overload 1 of 3, '(key: "version"): Promise<"1.0.0">', gave the following error.
     Argument of type '"unknown"' is not assignable to parameter of type '"version"'.
   Overload 2 of 3, '(key: "config"): Promise<Config>', gave the following error.
@@ -7,7 +14,7 @@ typedScopeConsume.ts(31,43): error TS2769: No overload matches this call.
     Argument of type '"unknown"' is not assignable to parameter of type '"userData2"'.
 
 
-==== typedScopeConsume.ts (1 errors) ====
+==== typedScopeConsume.ts (2 errors) ====
     interface UserData {
         id: number;
         name: string;
@@ -35,7 +42,16 @@ typedScopeConsume.ts(31,43): error TS2769: No overload matches this call.
     console.log(typedSource.name === 'typedSource');
     
     async function test() {
-        const userData = await typedSource.consume('userData2');
+        const userData = await typedSource.consume('userData');
+                                                   ~~~~~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   Overload 1 of 3, '(key: "version"): Promise<"1.0.0">', gave the following error.
+!!! error TS2769:     Argument of type '"userData"' is not assignable to parameter of type '"version"'.
+!!! error TS2769:   Overload 2 of 3, '(key: "config"): Promise<Config>', gave the following error.
+!!! error TS2769:     Argument of type '"userData"' is not assignable to parameter of type '"config"'.
+!!! error TS2769:   Overload 3 of 3, '(key: "userData2"): Promise<UserData>', gave the following error.
+!!! error TS2769:     Argument of type '"userData"' is not assignable to parameter of type '"userData2"'.
+        const userData2 = await typedSource.consume('userData2');
         const config = await typedSource.consume('config');
         const version = await typedSource.consume('version');
         const foo = await typedSource.consume('unknown');
