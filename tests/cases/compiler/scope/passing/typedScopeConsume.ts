@@ -1,3 +1,7 @@
+// @target: esnext
+// @module: es2022
+// @strict: true
+
 interface UserData {
     id: number;
     name: string;
@@ -10,14 +14,29 @@ interface Config {
 }
 
 
-// scope typedSource {
-//     const userData: UserData = { id: 1, name: "John", role: "admin" };
-//     const config: Config = { environment: "production", debug: false };
-//     const version = "1.0.0";
+scope typedSource {
+    const userData: UserData = { id: 1, name: "John", role: "admin" };
+    const config: Config = { environment: "production", debug: false };
+    const version = "1.0.0";
     
-//     provide { userData, config, version };
-// }
+    provide { userData, config, version };
+}
 
+console.log(typedSource.name === 'typedSource');
+
+async function test() {
+    const userData = await typedSource.consume('userData');
+    const config = await typedSource.consume('config');
+    const version = await typedSource.consume('version');
+    const foo = await typedSource.consume('unknown');
+
+    // Verify types are correct
+    const userName = userData.name;  // Should work
+    const userId = userData.id;       // Should work
+    const env = config.environment;   // Should work
+    const isDebug = config.debug;    // Should work
+    const ver = version;              // Should work
+}
 
 const foo = 'test';
 

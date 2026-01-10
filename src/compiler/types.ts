@@ -1468,7 +1468,8 @@ export type IsContainer =
     | ConstructorTypeNode
     | ClassStaticBlockDeclaration
     | FunctionExpression
-    | ArrowFunction;
+    | ArrowFunction
+    | ScopeDeclaration;
 
 /**
  * Nodes that introduce a new block scope. Corresponds with `ContainerFlags.IsBlockScopedContainer` in binder.ts.

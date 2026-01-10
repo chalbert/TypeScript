@@ -48338,49 +48338,52 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         getSymbolLinks(nameSymbol).type = stringType;
         members.set("name" as __String, nameSymbol);
 
-        // // Extract provided values and their types
+        // Extract provided values and their types
         if (scopeDeclaration.body) {
             for (const statement of scopeDeclaration.body.statements) {
-                // if (statement.kind === SyntaxKind.ProvideDeclaration) {
-                //     const provideStmt = statement as ProvideDeclaration;
+                if (statement.kind === SyntaxKind.ProvideDeclaration) {
+                    const provideStmt = statement as ProvideDeclaration;
 
-                //     if (provideStmt.moduleSpecifier) {
-                //         // Handle "provide from" statements
-                //         handleProvideFromStatement(provideStmt, providedKeys, providedTypes, scopeDeclaration);
-                //     }
-                //     else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
-                //         // Handle local provide statements
-                //         const namedExports = provideStmt.provideClause as NamedProvides;
-                //         for (const exportSpecifier of namedExports.elements) {
-                //             if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
-                //                 const exportSpec = exportSpecifier as ProvideSpecifier;
-                //                 const localName = exportSpec.propertyName || exportSpec.name;
-                //                 const exportedName = exportSpec.name;
+                    if (provideStmt.moduleSpecifier) {
+                        // Handle "provide from" statements
+                        handleProvideFromStatement(provideStmt, providedKeys, providedTypes, scopeDeclaration);
+                    }
+                    else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                        // Handle local provide statements
+                        const namedExports = provideStmt.provideClause as NamedProvides;
+                        for (const exportSpecifier of namedExports.elements) {
+                            if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                                const exportSpec = exportSpecifier as ProvideSpecifier;
+                                const localName = exportSpec.propertyName || exportSpec.name;
+                                const exportedName = exportSpec.name;
 
-                //                 if (isIdentifier(localName) && isIdentifier(exportedName)) {
-                //                     const keyName = exportedName.escapedText as string;
-                //                     providedKeys.add(keyName);
+                                if (isIdentifier(localName) && isIdentifier(exportedName)) {
+                                    const keyName = exportedName.escapedText as string;
+                                    providedKeys.add(keyName);
 
-                //                     // Find the type of the variable being provided
-                //                     for (const bodyStatement of scopeDeclaration.body.statements) {
-                //                         if (isVariableStatement(bodyStatement)) {
-                //                             for (const declaration of bodyStatement.declarationList.declarations) {
-                //                                 if (
-                //                                     isIdentifier(declaration.name) &&
-                //                                     declaration.name.escapedText === localName.escapedText
-                //                                 ) {
-                //                                     const varType = declaration.initializer ?
-                //                                         getTypeOfExpression(declaration.initializer) : anyType;
-                //                                     providedTypes.set(keyName, varType);
-                //                                 }
-                //                             }
-                //                         }
-                //                     }
-                //                 }
-                //             }
-                //         }
-                //     }
-                // }
+                                    // Find the type of the variable being provided
+                                    // Look in the scope's locals for the symbol
+                                    const scopeSymbol = getSymbolOfDeclaration(scopeDeclaration);
+                                    if (scopeSymbol && scopeSymbol.exports) {
+                                        const localSymbol = scopeSymbol.exports.get(localName.escapedText);
+                                        if (localSymbol) {
+                                            const varType = getTypeOfSymbol(localSymbol);
+                                            providedTypes.set(keyName, varType);
+                                        }
+                                    }
+                                    // If not in exports, check locals
+                                    if (!providedTypes.has(keyName) && scopeDeclaration.locals) {
+                                        const localSymbol = scopeDeclaration.locals.get(localName.escapedText);
+                                        if (localSymbol) {
+                                            const varType = getTypeOfSymbol(localSymbol);
+                                            providedTypes.set(keyName, varType);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -48402,11 +48405,14 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 const keyLiteralType = getStringLiteralType(key);
                 const keyParameter = createParameter("key" as __String, keyLiteralType);
 
+                // Wrap the return type in Promise
+                const promiseType = createPromiseType(type);
+
                 const signature = createCallSignature(
                     /*typeParameters*/ undefined,
                     /*thisParameter*/ undefined,
                     [keyParameter],
-                    type,
+                    promiseType,
                     /*typePredicate*/ undefined,
                     1, // minArgumentCount
                     SignatureFlags.None,
@@ -48419,13 +48425,14 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             getSymbolLinks(consumeSymbol).type = methodType;
         }
         else {
-            // No provided values - create method that returns never
+            // No provided values - create method that returns Promise<never>
             const keyParameter = createParameter("key" as __String, stringType);
+            const promiseNeverType = createPromiseType(neverType);
             const consumeFunctionType = createFunctionType(
                 /*typeParameters*/ undefined,
                 /*thisParameter*/ undefined,
                 [keyParameter],
-                neverType,
+                promiseNeverType,
             );
             getSymbolLinks(consumeSymbol).type = consumeFunctionType;
         }

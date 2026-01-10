@@ -119,6 +119,7 @@ import {
     isPrivateIdentifier,
     isPropertyAccessExpression,
     isPropertyName,
+    isProvideDeclaration,
     isSatisfiesExpression,
     isShorthandPropertyAssignment,
     isSimpleInlineableExpression,
@@ -1358,10 +1359,10 @@ export function transformTypeScript(context: TransformationContext): Transformer
     }
 
     function visitScopeDeclaration(node: ScopeDeclaration): Statement {
-        // Create an object literal with the name property, provided values, and consume method
+        // Create wrapper block that contains variable declarations followed by scope object
+        const statements: Statement[] = [];
         const properties: ObjectLiteralElementLike[] = [];
         const providedValues = new Map<string, Expression>();
-        const importStatements: Statement[] = [];
         let importCounter = 0;
 
         // Add name property with scope's identifier name
@@ -1372,7 +1373,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
             ));
         }
 
-        // Extract provided values from scope body
+        // Extract and emit variable declarations, track provided values
         if (node.body) {
             for (const statement of node.body.statements) {
                 if (statement.kind === SyntaxKind.ProvideDeclaration) {
@@ -1380,6 +1381,8 @@ export function transformTypeScript(context: TransformationContext): Transformer
 
                     if (provideStmt.moduleSpecifier) {
                         // Handle "provide from" statements - generate import and re-export
+                        // NOTE: Using import declarations is an implementation detail that may change.
+                        // Consider alternative approaches for loading external modules into the scope registry.
                         const importAlias = `__import${importCounter++}`;
                         const importDeclaration = factory.createImportDeclaration(
                             /*modifiers*/ undefined,
@@ -1391,7 +1394,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
                             provideStmt.moduleSpecifier,
                             /*attributes*/ undefined,
                         );
-                        importStatements.push(importDeclaration);
+                        statements.push(importDeclaration);
 
                         if (provideStmt.provideClause) {
                             if (provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
@@ -1422,11 +1425,6 @@ export function transformTypeScript(context: TransformationContext): Transformer
                                 }
                             }
                         }
-                        else {
-                            // provide * from 'module' - would need runtime enumeration
-                            // For now, we'll generate a spread operation
-                            // This requires more complex runtime handling
-                        }
                     }
                     else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
                         // Handle local provide statements
@@ -1438,23 +1436,18 @@ export function transformTypeScript(context: TransformationContext): Transformer
                                 const exportedName = provideSpec.name;
 
                                 if (isIdentifier(localName) && isIdentifier(exportedName)) {
-                                    // Find the variable declaration in the scope body
-                                    for (const bodyStatement of node.body.statements) {
-                                        if (isVariableStatement(bodyStatement)) {
-                                            for (const declaration of bodyStatement.declarationList.declarations) {
-                                                if (
-                                                    isIdentifier(declaration.name) &&
-                                                    declaration.name.escapedText === localName.escapedText &&
-                                                    declaration.initializer
-                                                ) {
-                                                    providedValues.set(exportedName.escapedText as string, declaration.initializer);
-                                                }
-                                            }
-                                        }
-                                    }
+                                    // Just track the identifier reference
+                                    providedValues.set(exportedName.escapedText as string, factory.createIdentifier(localName.escapedText as string));
                                 }
                             }
                         }
+                    }
+                }
+                else if (!isProvideDeclaration(statement)) {
+                    // Emit non-provide statements (like variable declarations)
+                    const visited = visitNode(statement, visitor, isStatement);
+                    if (visited) {
+                        statements.push(visited);
                     }
                 }
             }
@@ -1464,7 +1457,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
         for (const [key, value] of providedValues) {
             properties.push(factory.createPropertyAssignment(
                 factory.createIdentifier("__provided_" + key),
-                Debug.checkDefined(visitNode(value, visitor, isExpression)),
+                value,
             ));
         }
 
@@ -1523,7 +1516,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
         }
 
         properties.push(factory.createMethodDeclaration(
-            /*modifiers*/ undefined,
+            [factory.createModifier(SyntaxKind.AsyncKeyword)],
             /*asteriskToken*/ undefined,
             factory.createIdentifier("consume"),
             /*questionToken*/ undefined,
@@ -1544,7 +1537,8 @@ export function transformTypeScript(context: TransformationContext): Transformer
 
         const scopeObject = factory.createObjectLiteralExpression(properties);
 
-        return factory.createVariableStatement(
+        // Add scope object variable declaration
+        statements.push(factory.createVariableStatement(
             /*modifiers*/ undefined,
             factory.createVariableDeclarationList([
                 factory.createVariableDeclaration(
@@ -1554,6 +1548,24 @@ export function transformTypeScript(context: TransformationContext): Transformer
                     scopeObject,
                 ),
             ], NodeFlags.Const),
+        ));
+
+        // Wrap in an IIFE to create block scope
+        return factory.createExpressionStatement(
+            factory.createCallExpression(
+                factory.createParenthesizedExpression(
+                    factory.createArrowFunction(
+                        /*modifiers*/ undefined,
+                        /*typeParameters*/ undefined,
+                        [],
+                        /*type*/ undefined,
+                        factory.createToken(SyntaxKind.EqualsGreaterThanToken),
+                        factory.createBlock(statements, /*multiLine*/ true),
+                    ),
+                ),
+                /*typeArguments*/ undefined,
+                [],
+            ),
         );
     }
 
@@ -1580,6 +1592,8 @@ export function transformTypeScript(context: TransformationContext): Transformer
 
                     if (provideStmt.moduleSpecifier) {
                         // Handle "provide from" statements - generate import and re-export
+                        // NOTE: Using import declarations is an implementation detail that may change.
+                        // Consider alternative approaches for loading external modules into the scope registry.
                         const importAlias = `__import${importCounter++}`;
                         const importDeclaration = factory.createImportDeclaration(
                             /*modifiers*/ undefined,
@@ -1650,6 +1664,13 @@ export function transformTypeScript(context: TransformationContext): Transformer
                         }
                     }
                 }
+                else if (!isProvideDeclaration(statement)) {
+                    // Emit non-provide statements (like variable declarations)
+                    const visited = visitNode(statement, visitor, isStatement);
+                    if (visited) {
+                        statements.push(visited);
+                    }
+                }
             }
         }
 
@@ -1716,7 +1737,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
         }
 
         properties.push(factory.createMethodDeclaration(
-            /*modifiers*/ undefined,
+            [factory.createModifier(SyntaxKind.AsyncKeyword)],
             /*asteriskToken*/ undefined,
             factory.createIdentifier("consume"),
             /*questionToken*/ undefined,

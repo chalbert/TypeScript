@@ -4589,6 +4589,7 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         node.modifiers = asNodeArray(modifiers);
         node.name = asName(name);
         node.body = body;
+        node.flags |= NodeFlags.BlockScoped;
         node.transformFlags |= propagateChildrenFlags(node.modifiers) |
             propagateChildFlags(node.name) |
             propagateChildFlags(node.body) |

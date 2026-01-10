@@ -2333,6 +2333,10 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
                 // the type checker walks up the containers, checking them for matching names.
                 if (container.locals) Debug.assertNode(container, canHaveLocals);
                 return declareSymbol(container.locals!, /*parent*/ undefined, node, symbolFlags, symbolExcludes);
+
+            case SyntaxKind.ScopeDeclaration:
+                // Handle scope declarations - they need module-like behavior for provide/consume
+                return declareScopeMember(node, symbolFlags, symbolExcludes);
         }
     }
 
@@ -2346,6 +2350,24 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         return isExternalModule(file)
             ? declareModuleMember(node, symbolFlags, symbolExcludes)
             : declareSymbol(file.locals!, /*parent*/ undefined, node, symbolFlags, symbolExcludes);
+    }
+
+    function declareScopeMember(node: Declaration, symbolFlags: SymbolFlags, symbolExcludes: SymbolFlags): Symbol {
+        // Scopes work like modules for provide/consume statements
+        if (symbolFlags & SymbolFlags.Alias) {
+            if (node.kind === SyntaxKind.ExportSpecifier || node.kind === SyntaxKind.ProvideSpecifier || (node.kind === SyntaxKind.ImportEqualsDeclaration)) {
+                return declareSymbol(container.symbol.exports!, container.symbol, node, symbolFlags, symbolExcludes);
+            }
+            else {
+                Debug.assertNode(container, canHaveLocals);
+                return declareSymbol(container.locals!, /*parent*/ undefined, node, symbolFlags, symbolExcludes);
+            }
+        }
+        else {
+            // Non-alias symbols in scopes go to locals (like variables, functions, etc.)
+            Debug.assertNode(container, canHaveLocals);
+            return declareSymbol(container.locals!, /*parent*/ undefined, node, symbolFlags, symbolExcludes);
+        }
     }
 
     function hasExportDeclarations(node: ModuleDeclaration | SourceFile): boolean {
@@ -2414,8 +2436,9 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
 
     function bindScopeDeclaration(node: ScopeDeclaration) {
         // Scope declarations create runtime variables with scope object values
+        // and also need module-like capabilities for provide/consume statements
         // Scope declarations always have a name (required by parser)
-        bindBlockScopedDeclaration(node, SymbolFlags.BlockScopedVariable, SymbolFlags.BlockScopedVariableExcludes);
+        bindBlockScopedDeclaration(node, SymbolFlags.BlockScopedVariable | SymbolFlags.Module, SymbolFlags.BlockScopedVariableExcludes);
     }
 
     function bindProvideDeclaration(node: ProvideDeclaration) {
