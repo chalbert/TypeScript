@@ -166,6 +166,7 @@ import {
     SatisfiesExpression,
     ScopeDeclaration,
     ScriptTarget,
+    StringLiteral,
     SetAccessorDeclaration,
     setCommentRange,
     setConstantValue,
@@ -284,6 +285,8 @@ export function transformTypeScript(context: TransformationContext): Transformer
      * just-in-time substitution while printing an expression identifier.
      */
     let applicableSubstitutions: TypeScriptSubstitutionFlags;
+
+    const defaultRegistryName = "default";
 
     return transformSourceFileOrBundle;
 
@@ -1352,12 +1355,121 @@ export function transformTypeScript(context: TransformationContext): Transformer
         );
     }
 
+    function getRegistryKey(registryName: StringLiteral | undefined) {
+        return registryName ? registryName.text : defaultRegistryName;
+    }
+
+    function getProvidedPropertyName(registryKey: string, key: string) {
+        return `__provided:${registryKey}:${key}`;
+    }
+
+    function addProvidedValue(
+        providedValues: Map<string, Map<string, Expression>>,
+        registryKey: string,
+        key: string,
+        value: Expression,
+    ) {
+        let registryValues = providedValues.get(registryKey);
+        if (!registryValues) {
+            registryValues = new Map();
+            providedValues.set(registryKey, registryValues);
+        }
+        registryValues.set(key, value);
+    }
+
+    function createRegistrySwitch(
+        providedValues: Map<string, Map<string, Expression>>,
+        valueAccessor: (registryKey: string, key: string) => Expression,
+    ) {
+        const registryKeyIdentifier = factory.createIdentifier("registryKey");
+        const availableRegistries = Array.from(providedValues.keys());
+        const registryCases: CaseOrDefaultClause[] = [];
+
+        for (const [registryKey, registryEntries] of providedValues) {
+            const keyClauses: CaseOrDefaultClause[] = [];
+
+            if (registryEntries.size > 0) {
+                for (const key of registryEntries.keys()) {
+                    keyClauses.push(factory.createCaseClause(
+                        factory.createStringLiteral(key),
+                        [factory.createReturnStatement(valueAccessor(registryKey, key))],
+                    ));
+                }
+
+                const availableKeys = Array.from(registryEntries.keys()).map(k => `'${k}'`).join(", ");
+                keyClauses.push(factory.createDefaultClause([
+                    factory.createThrowStatement(
+                        factory.createNewExpression(
+                            factory.createIdentifier("Error"),
+                            /*typeArguments*/ undefined,
+                            [factory.createBinaryExpression(
+                                factory.createBinaryExpression(
+                                    factory.createBinaryExpression(
+                                        factory.createStringLiteral(`Unknown key '`),
+                                        SyntaxKind.PlusToken,
+                                        factory.createIdentifier("key"),
+                                    ),
+                                    SyntaxKind.PlusToken,
+                                    factory.createStringLiteral(`' in registry '${registryKey}'. Available keys: ${availableKeys}`),
+                                ),
+                                SyntaxKind.PlusToken,
+                                factory.createStringLiteral(""),
+                            )],
+                        ),
+                    ),
+                ]));
+            }
+            else {
+                keyClauses.push(factory.createDefaultClause([
+                    factory.createThrowStatement(
+                        factory.createNewExpression(
+                            factory.createIdentifier("Error"),
+                            /*typeArguments*/ undefined,
+                            [factory.createStringLiteral(`No values provided in registry '${registryKey}'`)],
+                        ),
+                    ),
+                ]));
+            }
+
+            registryCases.push(factory.createCaseClause(
+                factory.createStringLiteral(registryKey),
+                [factory.createSwitchStatement(factory.createIdentifier("key"), factory.createCaseBlock(keyClauses))],
+            ));
+        }
+
+        const availableRegistriesText = availableRegistries.map(r => `'${r}'`).join(", ");
+        registryCases.push(factory.createDefaultClause([
+            factory.createThrowStatement(
+                factory.createNewExpression(
+                    factory.createIdentifier("Error"),
+                    /*typeArguments*/ undefined,
+                    [factory.createBinaryExpression(
+                        factory.createBinaryExpression(
+                            factory.createStringLiteral("Unknown registry '"),
+                            SyntaxKind.PlusToken,
+                            registryKeyIdentifier,
+                        ),
+                        SyntaxKind.PlusToken,
+                        factory.createStringLiteral(`'. Available registries: ${availableRegistriesText}`),
+                    )],
+                ),
+            ),
+        ]));
+
+        return factory.createSwitchStatement(
+            registryKeyIdentifier,
+            factory.createCaseBlock(registryCases),
+        );
+    }
+
     function visitScopeDeclaration(node: ScopeDeclaration): Statement {
         // Create wrapper block that contains variable declarations followed by scope object
         const statements: Statement[] = [];
         const properties: ObjectLiteralElementLike[] = [];
-        const providedValues = new Map<string, Expression>();
+        const providedValues = new Map<string, Map<string, Expression>>();
         let importCounter = 0;
+
+        providedValues.set(defaultRegistryName, providedValues.get(defaultRegistryName) ?? new Map());
 
         // Add name property with scope's identifier name
         if (node.name && isIdentifier(node.name)) {
@@ -1372,6 +1484,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
             for (const statement of node.body.statements) {
                 if (statement.kind === SyntaxKind.ProvideDeclaration) {
                     const provideStmt = statement as ProvideDeclaration;
+                    const registryKey = getRegistryKey(provideStmt.registryName);
 
                     if (provideStmt.moduleSpecifier) {
                         // Handle "provide from" statements - generate import and re-export
@@ -1405,7 +1518,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
                                                 factory.createIdentifier(importAlias),
                                                 importName,
                                             );
-                                            providedValues.set(keyName, importedValue);
+                                            addProvidedValue(providedValues, registryKey, keyName, importedValue);
                                         }
                                     }
                                 }
@@ -1415,7 +1528,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
                                 const namespaceProvide = provideStmt.provideClause;
                                 if (isIdentifier(namespaceProvide.name)) {
                                     const keyName = namespaceProvide.name.escapedText as string;
-                                    providedValues.set(keyName, factory.createIdentifier(importAlias));
+                                    addProvidedValue(providedValues, registryKey, keyName, factory.createIdentifier(importAlias));
                                 }
                             }
                         }
@@ -1431,7 +1544,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
 
                                 if (isIdentifier(localName) && isIdentifier(exportedName)) {
                                     // Just track the identifier reference
-                                    providedValues.set(exportedName.escapedText as string, factory.createIdentifier(localName.escapedText as string));
+                                    addProvidedValue(providedValues, registryKey, exportedName.escapedText as string, factory.createIdentifier(localName.escapedText as string));
                                 }
                             }
                         }
@@ -1448,54 +1561,41 @@ export function transformTypeScript(context: TransformationContext): Transformer
         }
 
         // Add provided values as properties
-        for (const [key, value] of providedValues) {
-            properties.push(factory.createPropertyAssignment(
-                factory.createIdentifier("__provided_" + key),
-                value,
-            ));
+        for (const [registryKey, registryValues] of providedValues) {
+            for (const [key, value] of registryValues) {
+                properties.push(factory.createPropertyAssignment(
+                    factory.createStringLiteral(getProvidedPropertyName(registryKey, key)),
+                    value,
+                ));
+            }
         }
 
         // Add the consume method with validation
         const consumeBody: Statement[] = [];
 
-        // Create switch statement for provided keys
-        if (providedValues.size > 0) {
-            const caseClauses: CaseOrDefaultClause[] = [];
-            for (const key of providedValues.keys()) {
-                caseClauses.push(factory.createCaseClause(
-                    factory.createStringLiteral(key),
-                    [factory.createReturnStatement(
-                        factory.createPropertyAccessExpression(
-                            factory.createThis(),
-                            factory.createIdentifier("__provided_" + key),
-                        ),
-                    )],
-                ));
-            }
-
-            // Add default case that throws error
-            const availableKeys = Array.from(providedValues.keys()).map(k => `'${k}'`).join(", ");
-            caseClauses.push(factory.createDefaultClause([
-                factory.createThrowStatement(
-                    factory.createNewExpression(
-                        factory.createIdentifier("Error"),
-                        /*typeArguments*/ undefined,
-                        [factory.createBinaryExpression(
-                            factory.createBinaryExpression(
-                                factory.createStringLiteral("Unknown key '"),
-                                SyntaxKind.PlusToken,
-                                factory.createIdentifier("key"),
-                            ),
-                            SyntaxKind.PlusToken,
-                            factory.createStringLiteral("'. Available keys: " + availableKeys),
-                        )],
+        consumeBody.push(factory.createVariableStatement(
+            /*modifiers*/ undefined,
+            factory.createVariableDeclarationList([
+                factory.createVariableDeclaration(
+                    factory.createIdentifier("registryKey"),
+                    /*exclamationToken*/ undefined,
+                    /*type*/ undefined,
+                    factory.createBinaryExpression(
+                        factory.createIdentifier("registry"),
+                        SyntaxKind.QuestionQuestionToken,
+                        factory.createStringLiteral(defaultRegistryName),
                     ),
                 ),
-            ]));
+            ], NodeFlags.Const),
+        ));
 
-            consumeBody.push(factory.createSwitchStatement(
-                factory.createIdentifier("key"),
-                factory.createCaseBlock(caseClauses),
+        if (providedValues.size > 0) {
+            consumeBody.push(createRegistrySwitch(
+                providedValues,
+                (registryKey, key) => factory.createElementAccessExpression(
+                    factory.createThis(),
+                    factory.createStringLiteral(getProvidedPropertyName(registryKey, key)),
+                ),
             ));
         }
         else {
@@ -1521,6 +1621,14 @@ export function transformTypeScript(context: TransformationContext): Transformer
                     /*dotDotDotToken*/ undefined,
                     factory.createIdentifier("key"),
                     /*questionToken*/ undefined,
+                    /*type*/ undefined,
+                    /*initializer*/ undefined,
+                ),
+                factory.createParameterDeclaration(
+                    /*modifiers*/ undefined,
+                    /*dotDotDotToken*/ undefined,
+                    factory.createIdentifier("registry"),
+                    factory.createToken(SyntaxKind.QuestionToken),
                     /*type*/ undefined,
                     /*initializer*/ undefined,
                 ),
@@ -1567,8 +1675,10 @@ export function transformTypeScript(context: TransformationContext): Transformer
         // Create an object literal with the name property, provided values, and consume method
         const statements: Statement[] = [];
         const properties: ObjectLiteralElementLike[] = [];
-        const providedValues = new Map<string, Expression>();
+        const providedValues = new Map<string, Map<string, Expression>>();
         let importCounter = 0;
+
+        providedValues.set(defaultRegistryName, providedValues.get(defaultRegistryName) ?? new Map());
 
         // Add name property with scope's identifier name
         if (node.name && isIdentifier(node.name)) {
@@ -1583,6 +1693,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
             for (const statement of node.body.statements) {
                 if (statement.kind === SyntaxKind.ProvideDeclaration) {
                     const provideStmt = statement as ProvideDeclaration;
+                    const registryKey = getRegistryKey(provideStmt.registryName);
 
                     if (provideStmt.moduleSpecifier) {
                         // Handle "provide from" statements - generate import and re-export
@@ -1617,7 +1728,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
                                                 factory.createIdentifier(importAlias),
                                                 importName,
                                             );
-                                            providedValues.set(keyName, importedValue);
+                                            addProvidedValue(providedValues, registryKey, keyName, importedValue);
                                         }
                                     }
                                 }
@@ -1627,7 +1738,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
                                 const namespaceProvide = provideStmt.provideClause;
                                 if (isIdentifier(namespaceProvide.name)) {
                                     const keyName = namespaceProvide.name.escapedText as string;
-                                    providedValues.set(keyName, factory.createIdentifier(importAlias));
+                                    addProvidedValue(providedValues, registryKey, keyName, factory.createIdentifier(importAlias));
                                 }
                             }
                         }
@@ -1650,7 +1761,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
                                     if (isIdentifier(localName) && isIdentifier(exportedName)) {
                                         const keyName = exportedName.escapedText as string;
                                         const localValue = factory.createIdentifier(localName.escapedText as string);
-                                        providedValues.set(keyName, localValue);
+                                        addProvidedValue(providedValues, registryKey, keyName, localValue);
                                     }
                                 }
                             }
@@ -1668,54 +1779,41 @@ export function transformTypeScript(context: TransformationContext): Transformer
         }
 
         // Add provided values as properties
-        for (const [key, value] of providedValues) {
-            properties.push(factory.createPropertyAssignment(
-                factory.createIdentifier("__provided_" + key),
-                Debug.checkDefined(visitNode(value, visitor, isExpression)),
-            ));
+        for (const [registryKey, registryValues] of providedValues) {
+            for (const [key, value] of registryValues) {
+                properties.push(factory.createPropertyAssignment(
+                    factory.createStringLiteral(getProvidedPropertyName(registryKey, key)),
+                    Debug.checkDefined(visitNode(value, visitor, isExpression)),
+                ));
+            }
         }
 
         // Add the consume method with validation
         const consumeBody: Statement[] = [];
 
-        // Create switch statement for provided keys
-        if (providedValues.size > 0) {
-            const caseClauses: CaseOrDefaultClause[] = [];
-            for (const key of providedValues.keys()) {
-                caseClauses.push(factory.createCaseClause(
-                    factory.createStringLiteral(key),
-                    [factory.createReturnStatement(
-                        factory.createPropertyAccessExpression(
-                            factory.createThis(),
-                            factory.createIdentifier("__provided_" + key),
-                        ),
-                    )],
-                ));
-            }
-
-            // Add default case that throws error
-            const availableKeys = Array.from(providedValues.keys()).map(k => `'${k}'`).join(", ");
-            caseClauses.push(factory.createDefaultClause([
-                factory.createThrowStatement(
-                    factory.createNewExpression(
-                        factory.createIdentifier("Error"),
-                        /*typeArguments*/ undefined,
-                        [factory.createBinaryExpression(
-                            factory.createBinaryExpression(
-                                factory.createStringLiteral("Unknown key '"),
-                                SyntaxKind.PlusToken,
-                                factory.createIdentifier("key"),
-                            ),
-                            SyntaxKind.PlusToken,
-                            factory.createStringLiteral("'. Available keys: " + availableKeys),
-                        )],
+        consumeBody.push(factory.createVariableStatement(
+            /*modifiers*/ undefined,
+            factory.createVariableDeclarationList([
+                factory.createVariableDeclaration(
+                    factory.createIdentifier("registryKey"),
+                    /*exclamationToken*/ undefined,
+                    /*type*/ undefined,
+                    factory.createBinaryExpression(
+                        factory.createIdentifier("registry"),
+                        SyntaxKind.QuestionQuestionToken,
+                        factory.createStringLiteral(defaultRegistryName),
                     ),
                 ),
-            ]));
+            ], NodeFlags.Const),
+        ));
 
-            consumeBody.push(factory.createSwitchStatement(
-                factory.createIdentifier("key"),
-                factory.createCaseBlock(caseClauses),
+        if (providedValues.size > 0) {
+            consumeBody.push(createRegistrySwitch(
+                providedValues,
+                (registryKey, key) => factory.createElementAccessExpression(
+                    factory.createThis(),
+                    factory.createStringLiteral(getProvidedPropertyName(registryKey, key)),
+                ),
             ));
         }
         else {
@@ -1741,6 +1839,14 @@ export function transformTypeScript(context: TransformationContext): Transformer
                     /*dotDotDotToken*/ undefined,
                     factory.createIdentifier("key"),
                     /*questionToken*/ undefined,
+                    /*type*/ undefined,
+                    /*initializer*/ undefined,
+                ),
+                factory.createParameterDeclaration(
+                    /*modifiers*/ undefined,
+                    /*dotDotDotToken*/ undefined,
+                    factory.createIdentifier("registry"),
+                    factory.createToken(SyntaxKind.QuestionToken),
                     /*type*/ undefined,
                     /*initializer*/ undefined,
                 ),

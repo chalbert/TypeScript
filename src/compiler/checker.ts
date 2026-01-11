@@ -1525,6 +1525,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     var instantiationCount = 0;
     var instantiationDepth = 0;
     var inlineLevel = 0;
+    var defaultRegistryName = "default";
     var currentNode: Node | undefined;
     var varianceTypeParameter: TypeParameter | undefined;
     var isInferencePartiallyBlocked = false;
@@ -48497,7 +48498,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     function checkScopeDeclaration(node: ScopeDeclaration): void {
         // Type check the scope body
         if (node.body) {
-            checkSourceElement(node.body);
+            forEach(node.body.statements, checkSourceElement);
         }
 
         // Scope declarations always have a name (required by parser)
@@ -48515,26 +48516,115 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     function createScopeObjectType(scopeDeclaration: ScopeDeclaration): Type {
         // Create an object type with name property, provided values, and consume method
         const members = createSymbolTable();
-        const providedKeys = new Set<string>();
-        const providedTypes = new Map<string, Type>();
+        const providedTypesByRegistry = collectProvidedTypes(scopeDeclaration);
 
         // Add name property
         const nameSymbol = createSymbol(SymbolFlags.Property, "name" as __String);
         getSymbolLinks(nameSymbol).type = stringType;
         members.set("name" as __String, nameSymbol);
 
-        // Extract provided values and their types
+        // Add internal properties for provided values
+        for (const [registryKey, registryTypes] of providedTypesByRegistry) {
+            for (const [key, type] of registryTypes) {
+                const providedSymbol = createSymbol(SymbolFlags.Property, getProvidedPropertyName(registryKey, key) as __String);
+                getSymbolLinks(providedSymbol).type = type;
+                members.set(getProvidedPropertyName(registryKey, key) as __String, providedSymbol);
+            }
+        }
+
+        // Create consume method with overloaded signatures for key-specific return types
+        const consumeSymbol = createSymbol(SymbolFlags.Method, "consume" as __String);
+
+        const callSignatures: Signature[] = [];
+
+        for (const [registryKey, registryTypes] of providedTypesByRegistry) {
+            for (const [key, type] of registryTypes) {
+                const keyLiteralType = getStringLiteralType(key);
+                const keyParameter = createParameter("key" as __String, keyLiteralType);
+                const registryParameter = createParameter(
+                    "registry" as __String,
+                    registryKey === defaultRegistryName ? stringType : getStringLiteralType(registryKey),
+                );
+
+                // Wrap the return type in Promise
+                const promiseType = createPromiseType(type);
+
+                const signature = createCallSignature(
+                    /*typeParameters*/ undefined,
+                    /*thisParameter*/ undefined,
+                    [keyParameter, registryParameter],
+                    promiseType,
+                    /*typePredicate*/ undefined,
+                    registryKey === defaultRegistryName ? 1 : 2, // minArgumentCount
+                    SignatureFlags.None,
+                );
+                callSignatures.push(signature);
+            }
+        }
+
+        if (callSignatures.length > 0) {
+            const methodType = createAnonymousType(/*symbol*/ consumeSymbol, createSymbolTable(), callSignatures, emptyArray, emptyArray);
+            getSymbolLinks(consumeSymbol).type = methodType;
+        }
+        else {
+            // No provided values - create method that returns Promise<never>
+            const keyParameter = createParameter("key" as __String, stringType);
+            const registryParameter = createParameter("registry" as __String, stringType);
+            const promiseNeverType = createPromiseType(neverType);
+            const fallbackSignature = createCallSignature(
+                /*typeParameters*/ undefined,
+                /*thisParameter*/ undefined,
+                [keyParameter, registryParameter],
+                promiseNeverType,
+                /*typePredicate*/ undefined,
+                1,
+                SignatureFlags.None,
+            );
+            const methodType = createAnonymousType(/*symbol*/ consumeSymbol, createSymbolTable(), [fallbackSignature], emptyArray, emptyArray);
+            getSymbolLinks(consumeSymbol).type = methodType;
+        }
+        members.set("consume" as __String, consumeSymbol);
+
+        // Create and return the anonymous object type with the members
+        return createAnonymousType(/*symbol*/ undefined, members, emptyArray, emptyArray, emptyArray);
+    }
+
+    function getRegistryKey(registryName: StringLiteral | undefined) {
+        return registryName ? registryName.text : defaultRegistryName;
+    }
+
+    function getProvidedPropertyName(registryKey: string, key: string) {
+        return `__provided:${registryKey}:${key}`;
+    }
+
+    function addProvidedType(
+        providedTypes: Map<string, Map<string, Type>>,
+        registryKey: string,
+        keyName: string,
+        type: Type,
+    ) {
+        let registryTypes = providedTypes.get(registryKey);
+        if (!registryTypes) {
+            registryTypes = new Map();
+            providedTypes.set(registryKey, registryTypes);
+        }
+        registryTypes.set(keyName, type);
+    }
+
+    function collectProvidedTypes(scopeDeclaration: ScopeDeclaration): Map<string, Map<string, Type>> {
+        const providedTypes = new Map<string, Map<string, Type>>();
+        providedTypes.set(defaultRegistryName, providedTypes.get(defaultRegistryName) ?? new Map());
+
         if (scopeDeclaration.body) {
             for (const statement of scopeDeclaration.body.statements) {
                 if (statement.kind === SyntaxKind.ProvideDeclaration) {
                     const provideStmt = statement as ProvideDeclaration;
+                    const registryKey = getRegistryKey(provideStmt.registryName);
 
                     if (provideStmt.moduleSpecifier) {
-                        // Handle "provide from" statements
-                        handleProvideFromStatement(provideStmt, providedKeys, providedTypes, scopeDeclaration);
+                        handleProvideFromStatement(provideStmt, providedTypes, registryKey);
                     }
                     else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
-                        // Handle local provide statements
                         const namedExports = provideStmt.provideClause;
                         for (const exportSpecifier of namedExports.elements) {
                             if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
@@ -48544,7 +48634,6 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
                                 if (isIdentifier(localName) && isIdentifier(exportedName)) {
                                     const keyName = exportedName.escapedText as string;
-                                    providedKeys.add(keyName);
 
                                     // Find the type of the variable being provided
                                     // Look in the scope's locals for the symbol
@@ -48553,15 +48642,15 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                                         const localSymbol = scopeSymbol.exports.get(localName.escapedText);
                                         if (localSymbol) {
                                             const varType = getTypeOfSymbol(localSymbol);
-                                            providedTypes.set(keyName, varType);
+                                            addProvidedType(providedTypes, registryKey, keyName, varType);
                                         }
                                     }
                                     // If not in exports, check locals
-                                    if (!providedTypes.has(keyName) && scopeDeclaration.locals) {
+                                    if (!providedTypes.get(registryKey)?.has(keyName) && scopeDeclaration.locals) {
                                         const localSymbol = scopeDeclaration.locals.get(localName.escapedText);
                                         if (localSymbol) {
                                             const varType = getTypeOfSymbol(localSymbol);
-                                            providedTypes.set(keyName, varType);
+                                            addProvidedType(providedTypes, registryKey, keyName, varType);
                                         }
                                     }
                                 }
@@ -48572,66 +48661,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
         }
 
-        // Add internal properties for provided values
-        for (const [key, type] of providedTypes) {
-            const providedSymbol = createSymbol(SymbolFlags.Property, ("__provided_" + key) as __String);
-            getSymbolLinks(providedSymbol).type = type;
-            members.set(("__provided_" + key) as __String, providedSymbol);
-        }
-
-        // Create consume method with overloaded signatures for key-specific return types
-        const consumeSymbol = createSymbol(SymbolFlags.Method, "consume" as __String);
-
-        if (providedTypes.size > 0) {
-            // Create call signatures - one for each provided key with its specific return type
-            const callSignatures: Signature[] = [];
-
-            for (const [key, type] of providedTypes) {
-                const keyLiteralType = getStringLiteralType(key);
-                const keyParameter = createParameter("key" as __String, keyLiteralType);
-
-                // Wrap the return type in Promise
-                const promiseType = createPromiseType(type);
-
-                const signature = createCallSignature(
-                    /*typeParameters*/ undefined,
-                    /*thisParameter*/ undefined,
-                    [keyParameter],
-                    promiseType,
-                    /*typePredicate*/ undefined,
-                    1, // minArgumentCount
-                    SignatureFlags.None,
-                );
-                callSignatures.push(signature);
-            }
-
-            // Create anonymous type with call signatures (no fallback for unknown keys)
-            const methodType = createAnonymousType(/*symbol*/ consumeSymbol, createSymbolTable(), callSignatures, emptyArray, emptyArray);
-            getSymbolLinks(consumeSymbol).type = methodType;
-        }
-        else {
-            // No provided values - create method that returns Promise<never>
-            const keyParameter = createParameter("key" as __String, stringType);
-            const promiseNeverType = createPromiseType(neverType);
-            const consumeFunctionType = createFunctionType(
-                /*typeParameters*/ undefined,
-                /*thisParameter*/ undefined,
-                [keyParameter],
-                promiseNeverType,
-            );
-            getSymbolLinks(consumeSymbol).type = consumeFunctionType;
-        }
-        members.set("consume" as __String, consumeSymbol);
-
-        // Create and return the anonymous object type with the members
-        return createAnonymousType(/*symbol*/ undefined, members, emptyArray, emptyArray, emptyArray);
+        return providedTypes;
     }
 
     function handleProvideFromStatement(
         provideStmt: ProvideDeclaration,
-        providedKeys: Set<string>,
-        providedTypes: Map<string, Type>,
-        _scopeDeclaration: ScopeDeclaration,
+        providedTypes: Map<string, Map<string, Type>>,
+        registryKey: string,
     ): void {
         if (!provideStmt.moduleSpecifier) {
             return;
@@ -48660,8 +48696,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                             // Try to resolve the imported symbol from the external module
                             const importedSymbol = getPropertyOfType(getTypeOfSymbol(moduleSymbol), importKeyName as __String);
                             if (importedSymbol) {
-                                providedKeys.add(keyName);
-                                providedTypes.set(keyName, getTypeOfSymbol(importedSymbol));
+                                addProvidedType(providedTypes, registryKey, keyName, getTypeOfSymbol(importedSymbol));
                             }
                         }
                     }
@@ -48680,8 +48715,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
             for (const property of moduleProperties) {
                 if (property.escapedName !== "default" && property.escapedName !== "__esModule") {
-                    providedKeys.add(unescapeLeadingUnderscores(property.escapedName));
-                    providedTypes.set(unescapeLeadingUnderscores(property.escapedName), getTypeOfSymbol(property));
+                    addProvidedType(providedTypes, registryKey, unescapeLeadingUnderscores(property.escapedName), getTypeOfSymbol(property));
                 }
             }
         }
@@ -49553,10 +49587,18 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return;
         }
 
-        const parent = node.parent as any;
-        const scopeLocals: SymbolTable | undefined = parent?.locals;
+        const scopeDeclaration = node.parent && node.parent.parent && node.parent.parent.kind === SyntaxKind.ScopeDeclaration ? node.parent.parent as ScopeDeclaration : undefined;
+        if (!scopeDeclaration) {
+            return;
+        }
 
-        if (!scopeLocals) {
+        const providedTypesByRegistry = collectProvidedTypes(scopeDeclaration);
+        const registryKey = getRegistryKey(node.registryName);
+        const registryProvides = providedTypesByRegistry.get(registryKey);
+
+        if (!registryProvides || registryProvides.size === 0) {
+            const targetNode = node.registryName ?? node;
+            error(targetNode, Diagnostics.Cannot_find_name_0, registryKey);
             return;
         }
 
@@ -49571,9 +49613,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     continue;
                 }
 
-                const providedSymbol = scopeLocals.get(propertyName.escapedText);
+                const providedType = registryProvides.get(propertyName.escapedText as string);
 
-                if (!providedSymbol) {
+                if (!providedType) {
                     error(propertyName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(propertyName.escapedText));
                     continue;
                 }
@@ -49582,7 +49624,6 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
                 if (consumedSymbol) {
                     const links = getSymbolLinks(consumedSymbol);
-                    const providedType = getTypeOfSymbol(providedSymbol);
                     links.type = providedType;
                 }
             }
@@ -49617,6 +49658,16 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return;
         }
 
+        const providedTypesByRegistry = collectProvidedTypes(scopeDeclaration as ScopeDeclaration);
+        const registryKey = getRegistryKey(node.registryName);
+        const registryProvides = providedTypesByRegistry.get(registryKey);
+
+        if (!registryProvides || registryProvides.size === 0) {
+            const targetNode = node.registryName ?? node.moduleSpecifier;
+            error(targetNode, Diagnostics.Cannot_find_name_0, registryKey);
+            return;
+        }
+
         // Process named consumes
         if (node.consumeClause.namedBindings && node.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
             const namedConsumes = node.consumeClause.namedBindings;
@@ -49629,16 +49680,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     continue;
                 }
 
-                // Look up the provided value in the source scope's locals
-                const sourceLocals = (scopeDeclaration as any).locals;
-                if (!sourceLocals) {
-                    error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, unescapeLeadingUnderscores(scopeName), unescapeLeadingUnderscores(propertyName.escapedText));
-                    continue;
-                }
+                const providedType = registryProvides.get(propertyName.escapedText as string);
 
-                const providedSymbol = sourceLocals.get(propertyName.escapedText);
-
-                if (!providedSymbol) {
+                if (!providedType) {
                     error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, unescapeLeadingUnderscores(scopeName), unescapeLeadingUnderscores(propertyName.escapedText));
                     continue;
                 }
@@ -49649,7 +49693,6 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 if (consumedSymbol) {
                     // Set the type directly for better error messages
                     const links = getSymbolLinks(consumedSymbol);
-                    const providedType = getTypeOfSymbol(providedSymbol);
                     links.type = providedType;
                 }
             }
@@ -49767,7 +49810,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function checkProvideDeclaration(node: ProvideDeclaration) {
-        if (checkGrammarModuleElementContext(node, isInJSFile(node) ? Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_module : Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module)) {
+        const inScopeBlock = node.parent.kind === SyntaxKind.ScopeBlock;
+        if (!inScopeBlock && checkGrammarModuleElementContext(node, isInJSFile(node) ? Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_module : Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module)) {
             // If we hit an provide in an illegal context, just bail out to avoid cascading errors.
             return;
         }
@@ -49780,7 +49824,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 const inAmbientExternalModule = node.parent.kind === SyntaxKind.ModuleBlock && isAmbientModule(node.parent.parent);
                 const inAmbientNamespaceDeclaration = !inAmbientExternalModule && node.parent.kind === SyntaxKind.ModuleBlock &&
                     !node.moduleSpecifier && node.flags & NodeFlags.Ambient;
-                if (node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule && !inAmbientNamespaceDeclaration) {
+                if (!inScopeBlock && node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule && !inAmbientNamespaceDeclaration) {
                     error(node, Diagnostics.Provide_declarations_are_not_permitted_in_a_namespace);
                 }
             }

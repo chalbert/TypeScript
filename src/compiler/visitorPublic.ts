@@ -83,6 +83,7 @@ import {
     isReadonlyKeywordOrPlusOrMinusToken,
     isScopeBlock,
     isStatement,
+    isStringLiteral,
     isStringLiteralOrJsxExpression,
     isTemplateHead,
     isTemplateLiteral,
@@ -1655,6 +1656,7 @@ const visitEachChildTable: VisitEachChildTable = {
             node,
             nodeVisitor(node.provideClause, visitor, isNamedProvideBindings),
             nodeVisitor(node.moduleSpecifier, visitor, isExpression),
+            nodeVisitor(node.registryName, visitor, isStringLiteral),
         );
     },
 
@@ -1663,6 +1665,7 @@ const visitEachChildTable: VisitEachChildTable = {
             node,
             nodeVisitor(node.consumeClause, visitor, isConsumeClause),
             Debug.checkDefined(nodeVisitor(node.moduleSpecifier, visitor, isExpression)),
+            nodeVisitor(node.registryName, visitor, isStringLiteral),
         );
     },
 

@@ -1173,11 +1173,13 @@ const forEachChildTable: ForEachChildTable = {
     },
     [SyntaxKind.ProvideDeclaration]: function forEachChildInProvideDeclaration<T>(node: ProvideDeclaration, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
         return visitNode(cbNode, node.provideClause) ||
-            visitNode(cbNode, node.moduleSpecifier);
+            visitNode(cbNode, node.moduleSpecifier) ||
+            visitNode(cbNode, node.registryName);
     },
     [SyntaxKind.ConsumeDeclaration]: function forEachChildInConsumeDeclaration<T>(node: ConsumeDeclaration, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
         return visitNode(cbNode, node.consumeClause) ||
-            visitNode(cbNode, node.moduleSpecifier);
+            visitNode(cbNode, node.moduleSpecifier) ||
+            visitNode(cbNode, node.registryName);
     },
 };
 
@@ -8398,7 +8400,10 @@ namespace Parser {
                 provideClause = parseNamespaceProvide(namespaceProvidePos);
             }
             parseExpected(SyntaxKind.FromKeyword);
+            const savedDisallowIn = inDisallowInContext();
+            setDisallowInContext(true);
             moduleSpecifier = parseModuleSpecifier();
+            setDisallowInContext(savedDisallowIn);
         }
         else {
             provideClause = parseNamedConsumesOrProvides(SyntaxKind.NamedProvides);
@@ -8407,11 +8412,21 @@ namespace Parser {
             // If we don't have a 'from' keyword, see if we have a string literal such that ASI won't take effect.
             if (token() === SyntaxKind.FromKeyword || (token() === SyntaxKind.StringLiteral && !scanner.hasPrecedingLineBreak())) {
                 parseExpected(SyntaxKind.FromKeyword);
+                const savedDisallowIn = inDisallowInContext();
+                setDisallowInContext(true);
                 moduleSpecifier = parseModuleSpecifier();
+                setDisallowInContext(savedDisallowIn);
             }
         }
         let registryName: StringLiteral | undefined;
-        if (parseOptional(SyntaxKind.InKeyword)) {
+        if (moduleSpecifier
+            && moduleSpecifier.kind === SyntaxKind.BinaryExpression
+            && (moduleSpecifier as BinaryExpression).operatorToken.kind === SyntaxKind.InKeyword
+            && (moduleSpecifier as BinaryExpression).right.kind === SyntaxKind.StringLiteral) {
+            registryName = (moduleSpecifier as BinaryExpression).right as StringLiteral;
+            moduleSpecifier = (moduleSpecifier as BinaryExpression).left;
+        }
+        else if (parseOptional(SyntaxKind.InKeyword)) {
             registryName = parseLiteralNode() as StringLiteral;
         }
         parseSemicolon();
@@ -8433,11 +8448,21 @@ namespace Parser {
         const consumeClause = tryParseConsumeClause(identifier, afterImportPos);
         let moduleSpecifier: Expression | undefined;
         if (parseOptional(SyntaxKind.FromKeyword)) {
+            const savedDisallowIn = inDisallowInContext();
+            setDisallowInContext(true);
             moduleSpecifier = parseModuleSpecifier();
+            setDisallowInContext(savedDisallowIn);
         }
 
         let registryName: StringLiteral | undefined;
-        if (parseOptional(SyntaxKind.InKeyword)) {
+        if (moduleSpecifier
+            && moduleSpecifier.kind === SyntaxKind.BinaryExpression
+            && (moduleSpecifier as BinaryExpression).operatorToken.kind === SyntaxKind.InKeyword
+            && (moduleSpecifier as BinaryExpression).right.kind === SyntaxKind.StringLiteral) {
+            registryName = (moduleSpecifier as BinaryExpression).right as StringLiteral;
+            moduleSpecifier = (moduleSpecifier as BinaryExpression).left;
+        }
+        else if (parseOptional(SyntaxKind.InKeyword)) {
             registryName = parseLiteralNode() as StringLiteral;
         }
         parseSemicolon();
