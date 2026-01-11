@@ -5,14 +5,14 @@
 
 // These should error - consume conflicts with local declaration  
 consume { config };
->config : any
->       : ^^^
+>config : "local value"
+>       : ^^^^^^^^^^^^^
 > : any
 > : ^^^
 
 consume { helper };
->helper : any
->       : ^^^
+>helper : () => number
+>       : ^^^^^^^^^^^^
 > : any
 > : ^^^
 

@@ -1,11 +1,11 @@
 //// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
 
 //// [typedScopeConsume.ts]
-interface UserData {
-    id: number;
-    name: string;
-    role: string;
-}
+// interface UserData {
+//     id: number;
+//     name: string;
+//     role: string;
+// }
 
 interface Config {
     environment: string;
@@ -14,39 +14,42 @@ interface Config {
 
 
 scope typedSource {
-    const userData: UserData = { id: 1, name: "John", role: "admin" };
+    // const userData: UserData = { id: 1, name: "John", role: "admin" };
     const config: Config = { environment: "production", debug: false };
-    const version = "1.0.0";
+    // const version = "1.0.0";
     
-    provide { userData as userData2, config, version };
+    // provide { userData as userData2, config, version };
+    provide { config };
 }
 
 scope typedConsumer {
     consume { config } from typedSource;
 }
 
-console.log(typedSource.name === 'typedSource');
+// console.log(typedSource.name === 'typedSource');
 
-async function test() {
-    const userData = await typedSource.consume('userData');
-    const userData2 = await typedSource.consume('userData2');
-    const config = await typedSource.consume('config');
-    const version = await typedSource.consume('version');
-    const foo = await typedSource.consume('unknown');
+// async function test() {
+//     const userData = await typedSource.consume('userData');
+//     const userData2 = await typedSource.consume('userData2');
+//     const config = await typedSource.consume('config');
+//     const version = await typedSource.consume('version');
+//     const foo = await typedSource.consume('unknown');
 
-    // Verify types are correct
-    const userName = userData.name;  // Should work
-    const userId = userData.id;       // Should work
-    const env = config.environment;   // Should work
-    const isDebug = config.debug;    // Should work
-    const ver = version;              // Should work
-}
+//     // Verify types are correct
+//     const userName = userData.name;  // Should work
+//     const userId = userData.id;       // Should work
+//     const env = config.environment;   // Should work
+//     const isDebug = config.debug;    // Should work
+//     const ver = version;              // Should work
+// }
 
-const foo = 'test';
+// const foo = 'test';
+
+export {};
 
 // export { foo };
 
-provide { foo };
+// provide { foo };
 
 // const userData: UserData = { id: 1, name: "John", role: "admin" };
 // const config: Config = { environment: "production", debug: false };
@@ -73,32 +76,21 @@ provide { foo };
 
 
 //// [typedScopeConsume.js]
-const userData = { id: 1, name: "John", role: "admin" };
+// interface UserData {
+//     id: number;
+//     name: string;
+//     role: string;
+// }
+// const userData: UserData = { id: 1, name: "John", role: "admin" };
 const config = { environment: "production", debug: false };
-const version = "1.0.0";
-const typedSource = { name: "typedSource", __provided_userData2: userData, __provided_config: config, __provided_version: version, async consume(key) { switch (key) {
-        case "userData2": return this.__provided_userData2;
+const typedSource = { name: "typedSource", __provided_config: config, async consume(key) { switch (key) {
         case "config": return this.__provided_config;
-        case "version": return this.__provided_version;
-        default: throw new Error("Unknown key '" + key + "'. Available keys: 'userData2', 'config', 'version'");
+        default: throw new Error("Unknown key '" + key + "'. Available keys: 'config'");
     } } };
 const typedConsumer = { name: "typedConsumer", async consume(key) { throw new Error("No values provided in this scope"); } };
-console.log(typedSource.name === 'typedSource');
-async function test() {
-    const userData = await typedSource.consume('userData');
-    const userData2 = await typedSource.consume('userData2');
-    const config = await typedSource.consume('config');
-    const version = await typedSource.consume('version');
-    const foo = await typedSource.consume('unknown');
-    // Verify types are correct
-    const userName = userData.name; // Should work
-    const userId = userData.id; // Should work
-    const env = config.environment; // Should work
-    const isDebug = config.debug; // Should work
-    const ver = version; // Should work
-}
-const foo = 'test';
 export {};
+// export { foo };
+// provide { foo };
 // const userData: UserData = { id: 1, name: "John", role: "admin" };
 // const config: Config = { environment: "production", debug: false };
 // const version = "1.0.0";

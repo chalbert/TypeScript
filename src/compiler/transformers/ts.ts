@@ -127,7 +127,6 @@ import {
     isStatement,
     isTemplateLiteral,
     isTryStatement,
-    isVariableStatement,
     JsxOpeningElement,
     JsxSelfClosingElement,
     map,
@@ -145,10 +144,7 @@ import {
     NamedExportBindings,
     NamedExports,
     NamedImportBindings,
-    NamedImports,
-    NamedProvides,
     NamespaceExport,
-    NamespaceProvide,
     NewExpression,
     Node,
     NodeArray,
@@ -163,11 +159,9 @@ import {
     ParameterPropertyDeclaration,
     ParenthesizedExpression,
     PropertyAccessExpression,
-    PropertyAssignment,
     PropertyDeclaration,
     PropertyName,
     ProvideDeclaration,
-    ProvideSpecifier,
     removeAllComments,
     SatisfiesExpression,
     ScopeDeclaration,
@@ -1641,7 +1635,6 @@ export function transformTypeScript(context: TransformationContext): Transformer
                             // provide * from 'module' - would need runtime enumeration
                             // For now, we'll generate a spread operation but this would require
                             // more complex runtime handling
-                            console.warn("provide * from 'module' without alias not fully implemented yet");
                         }
                     }
                     else {
@@ -1777,7 +1770,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
         return statements;
     }
 
-    function visitConsumeDeclaration(node: ConsumeDeclaration): Statement | undefined {
+    function visitConsumeDeclaration(_node: ConsumeDeclaration): Statement | undefined {
         // In scoped modules, consume statements are validation-only and should be elided.
         // The checker validates that consumed keys match provided keys.
         // The actual variables should already be available in the module scope.

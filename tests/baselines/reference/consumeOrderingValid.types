@@ -9,10 +9,10 @@ import fs from 'fs';
 
 // This should be valid - consume after imports
 consume { config, settings };
->config : any
->       : ^^^
->settings : any
->         : ^^^
+>config : { apiUrl: string; timeout: number; }
+>       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>settings : { theme: string; language: string; }
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 > : any
 > : ^^^
 
@@ -45,9 +45,9 @@ const settings = { theme: "dark", language: "en" };
 >     : ^^^^
 
 provide { config, settings };
->config : any
->       : ^^^
->settings : any
->         : ^^^
+>config : { apiUrl: string; timeout: number; }
+>       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>settings : { theme: string; language: string; }
+>         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 export {};

@@ -8,16 +8,16 @@ import fs from 'fs';
 
 // This should be valid - consume after imports
 consume { config, settings };
->config : Symbol(config, Decl(consumeOrderingValid.ts, 5, 9))
->settings : Symbol(settings, Decl(consumeOrderingValid.ts, 5, 17))
+>config : Symbol(config, Decl(consumeOrderingValid.ts, 5, 9), Decl(consumeOrderingValid.ts, 7, 5))
+>settings : Symbol(settings, Decl(consumeOrderingValid.ts, 5, 17), Decl(consumeOrderingValid.ts, 8, 5))
 
 const config = { apiUrl: "https://api.com", timeout: 5000 };
->config : Symbol(config, Decl(consumeOrderingValid.ts, 7, 5))
+>config : Symbol(config, Decl(consumeOrderingValid.ts, 5, 9), Decl(consumeOrderingValid.ts, 7, 5))
 >apiUrl : Symbol(apiUrl, Decl(consumeOrderingValid.ts, 7, 16))
 >timeout : Symbol(timeout, Decl(consumeOrderingValid.ts, 7, 43))
 
 const settings = { theme: "dark", language: "en" };
->settings : Symbol(settings, Decl(consumeOrderingValid.ts, 8, 5))
+>settings : Symbol(settings, Decl(consumeOrderingValid.ts, 5, 17), Decl(consumeOrderingValid.ts, 8, 5))
 >theme : Symbol(theme, Decl(consumeOrderingValid.ts, 8, 18))
 >language : Symbol(language, Decl(consumeOrderingValid.ts, 8, 33))
 

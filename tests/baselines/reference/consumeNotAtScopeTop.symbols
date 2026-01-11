@@ -5,14 +5,14 @@
 
 scope myScope {
     const value = 42;
->value : Symbol(value, Decl(consumeNotAtScopeTop.ts, 3, 9))
+>value : Symbol(value, Decl(consumeNotAtScopeTop.ts, 3, 9), Decl(consumeNotAtScopeTop.ts, 7, 13))
 
     provide { value };
 >value : Symbol(myScope.value, Decl(consumeNotAtScopeTop.ts, 4, 13))
     
     // This should error - consume not at top of scope
     consume { value };
->value : Symbol(value, Decl(consumeNotAtScopeTop.ts, 7, 13))
+>value : Symbol(value, Decl(consumeNotAtScopeTop.ts, 3, 9), Decl(consumeNotAtScopeTop.ts, 7, 13))
 }
 
 export {};

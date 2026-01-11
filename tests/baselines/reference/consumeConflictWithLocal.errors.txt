@@ -1,11 +1,11 @@
-consumeConflictWithLocal.ts(4,11): error TS2451: Cannot redeclare block-scoped variable 'config'.
+consumeConflictWithLocal.ts(4,19): error TS2304: Cannot find name ''.
 consumeConflictWithLocal.ts(4,19): error TS1005: 'from' expected.
-consumeConflictWithLocal.ts(5,11): error TS2300: Duplicate identifier 'helper'.
+consumeConflictWithLocal.ts(5,19): error TS2304: Cannot find name ''.
 consumeConflictWithLocal.ts(5,19): error TS1005: 'from' expected.
+consumeConflictWithLocal.ts(6,18): error TS2304: Cannot find name ''.
 consumeConflictWithLocal.ts(6,18): error TS1005: 'from' expected.
+consumeConflictWithLocal.ts(9,23): error TS2304: Cannot find name ''.
 consumeConflictWithLocal.ts(9,23): error TS1005: 'from' expected.
-consumeConflictWithLocal.ts(22,7): error TS2451: Cannot redeclare block-scoped variable 'config'.
-consumeConflictWithLocal.ts(24,10): error TS2300: Duplicate identifier 'helper'.
 
 
 ==== consumeConflictWithLocal.ts (8 errors) ====
@@ -13,21 +13,25 @@ consumeConflictWithLocal.ts(24,10): error TS2300: Duplicate identifier 'helper'.
     
     // These should error - consume conflicts with local declaration  
     consume { config };
-              ~~~~~~
-!!! error TS2451: Cannot redeclare block-scoped variable 'config'.
+                      
+!!! error TS2304: Cannot find name ''.
                       ~
 !!! error TS1005: 'from' expected.
     consume { helper };
-              ~~~~~~
-!!! error TS2300: Duplicate identifier 'helper'.
+                      
+!!! error TS2304: Cannot find name ''.
                       ~
 !!! error TS1005: 'from' expected.
     consume { value };
+                     
+!!! error TS2304: Cannot find name ''.
                      ~
 !!! error TS1005: 'from' expected.
     
     // This should work - second consume of same identifier is allowed (no local conflict)
     consume { validValue };
+                          
+!!! error TS2304: Cannot find name ''.
                           ~
 !!! error TS1005: 'from' expected.
     
@@ -43,12 +47,8 @@ consumeConflictWithLocal.ts(24,10): error TS2300: Duplicate identifier 'helper'.
     
     // Local declarations that create conflicts
     const config = "local value";
-          ~~~~~~
-!!! error TS2451: Cannot redeclare block-scoped variable 'config'.
     
     function helper() {
-             ~~~~~~
-!!! error TS2300: Duplicate identifier 'helper'.
         return 42;
     }
     

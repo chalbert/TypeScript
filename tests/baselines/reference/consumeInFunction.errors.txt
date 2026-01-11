@@ -1,7 +1,9 @@
+consumeInFunction.ts(8,5): error TS991473: A consume declaration can only be used at the top level of a module.
+consumeInFunction.ts(8,23): error TS2304: Cannot find name ''.
 consumeInFunction.ts(8,23): error TS1005: 'from' expected.
 
 
-==== consumeInFunction.ts (1 errors) ====
+==== consumeInFunction.ts (3 errors) ====
     // Test consume statements inside functions
     
     const config = { apiUrl: "https://api.com" };
@@ -10,6 +12,10 @@ consumeInFunction.ts(8,23): error TS1005: 'from' expected.
     function test() {
         // This should error - consume inside function
         consume { config };
+        ~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                          
+!!! error TS2304: Cannot find name ''.
                           ~
 !!! error TS1005: 'from' expected.
         return config;

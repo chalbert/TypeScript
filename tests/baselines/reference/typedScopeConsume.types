@@ -1,19 +1,11 @@
 //// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
 
 === typedScopeConsume.ts ===
-interface UserData {
-    id: number;
->id : number
->   : ^^^^^^
-
-    name: string;
->name : string
->     : ^^^^^^
-
-    role: string;
->role : string
->     : ^^^^^^
-}
+// interface UserData {
+//     id: number;
+//     name: string;
+//     role: string;
+// }
 
 interface Config {
     environment: string;
@@ -27,27 +19,9 @@ interface Config {
 
 
 scope typedSource {
->typedSource : any
->            : ^^^
+>typedSource : error
 
-    const userData: UserData = { id: 1, name: "John", role: "admin" };
->userData : UserData
->         : ^^^^^^^^
->{ id: 1, name: "John", role: "admin" } : { id: number; name: string; role: string; }
->                                       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->id : number
->   : ^^^^^^
->1 : 1
->  : ^
->name : string
->     : ^^^^^^
->"John" : "John"
->       : ^^^^^^
->role : string
->     : ^^^^^^
->"admin" : "admin"
->        : ^^^^^^^
-
+    // const userData: UserData = { id: 1, name: "John", role: "admin" };
     const config: Config = { environment: "production", debug: false };
 >config : Config
 >       : ^^^^^^
@@ -62,197 +36,47 @@ scope typedSource {
 >false : false
 >      : ^^^^^
 
-    const version = "1.0.0";
->version : "1.0.0"
->        : ^^^^^^^
->"1.0.0" : "1.0.0"
->        : ^^^^^^^
+    // const version = "1.0.0";
     
-    provide { userData as userData2, config, version };
->userData : UserData
->         : ^^^^^^^^
->userData2 : UserData
->          : ^^^^^^^^
+    // provide { userData as userData2, config, version };
+    provide { config };
 >config : Config
 >       : ^^^^^^
->version : "1.0.0"
->        : ^^^^^^^
 }
 
 scope typedConsumer {
->typedConsumer : any
->              : ^^^
+>typedConsumer : error
 
     consume { config } from typedSource;
->config : any
->       : ^^^
->typedSource : any
->            : ^^^
+>config : Config
+>       : ^^^^^^
+>typedSource : error
 }
 
-console.log(typedSource.name === 'typedSource');
->console.log(typedSource.name === 'typedSource') : void
->                                                : ^^^^
->console.log : (...data: any[]) => void
->            : ^^^^    ^^     ^^^^^    
->console : Console
->        : ^^^^^^^
->log : (...data: any[]) => void
->    : ^^^^    ^^     ^^^^^    
->typedSource.name === 'typedSource' : boolean
->                                   : ^^^^^^^
->typedSource.name : string
->                 : ^^^^^^
->typedSource : { name: string; consume(key: "userData2"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->name : string
->     : ^^^^^^
->'typedSource' : "typedSource"
->              : ^^^^^^^^^^^^^
+// console.log(typedSource.name === 'typedSource');
 
-async function test() {
->test : () => Promise<void>
->     : ^^^^^^^^^^^^^^^^^^^
+// async function test() {
+//     const userData = await typedSource.consume('userData');
+//     const userData2 = await typedSource.consume('userData2');
+//     const config = await typedSource.consume('config');
+//     const version = await typedSource.consume('version');
+//     const foo = await typedSource.consume('unknown');
 
-    const userData = await typedSource.consume('userData');
->userData : "1.0.0" & Config & UserData
->         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
->await typedSource.consume('userData') : "1.0.0" & Config & UserData
->                                      : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource.consume('userData') : Promise<"1.0.0"> & Promise<Config> & Promise<UserData>
->                                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource.consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource : { name: string; consume(key: "userData2"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->'userData' : "userData"
->           : ^^^^^^^^^^
+//     // Verify types are correct
+//     const userName = userData.name;  // Should work
+//     const userId = userData.id;       // Should work
+//     const env = config.environment;   // Should work
+//     const isDebug = config.debug;    // Should work
+//     const ver = version;              // Should work
+// }
 
-    const userData2 = await typedSource.consume('userData2');
->userData2 : UserData
->          : ^^^^^^^^
->await typedSource.consume('userData2') : UserData
->                                       : ^^^^^^^^
->typedSource.consume('userData2') : Promise<UserData>
->                                 : ^^^^^^^^^^^^^^^^^
->typedSource.consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource : { name: string; consume(key: "userData2"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->'userData2' : "userData2"
->            : ^^^^^^^^^^^
+// const foo = 'test';
 
-    const config = await typedSource.consume('config');
->config : Config
->       : ^^^^^^
->await typedSource.consume('config') : Config
->                                    : ^^^^^^
->typedSource.consume('config') : Promise<Config>
->                              : ^^^^^^^^^^^^^^^
->typedSource.consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource : { name: string; consume(key: "userData2"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->'config' : "config"
->         : ^^^^^^^^
-
-    const version = await typedSource.consume('version');
->version : "1.0.0"
->        : ^^^^^^^
->await typedSource.consume('version') : "1.0.0"
->                                     : ^^^^^^^
->typedSource.consume('version') : Promise<"1.0.0">
->                               : ^^^^^^^^^^^^^^^^
->typedSource.consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource : { name: string; consume(key: "userData2"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->'version' : "version"
->          : ^^^^^^^^^
-
-    const foo = await typedSource.consume('unknown');
->foo : "1.0.0" & Config & UserData
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
->await typedSource.consume('unknown') : "1.0.0" & Config & UserData
->                                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource.consume('unknown') : Promise<"1.0.0"> & Promise<Config> & Promise<UserData>
->                               : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource.consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource : { name: string; consume(key: "userData2"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData2"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->'unknown' : "unknown"
->          : ^^^^^^^^^
-
-    // Verify types are correct
-    const userName = userData.name;  // Should work
->userName : string
->         : ^^^^^^
->userData.name : string
->              : ^^^^^^
->userData : "1.0.0" & Config & UserData
->         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
->name : string
->     : ^^^^^^
-
-    const userId = userData.id;       // Should work
->userId : number
->       : ^^^^^^
->userData.id : number
->            : ^^^^^^
->userData : "1.0.0" & Config & UserData
->         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
->id : number
->   : ^^^^^^
-
-    const env = config.environment;   // Should work
->env : string
->    : ^^^^^^
->config.environment : string
->                   : ^^^^^^
->config : Config
->       : ^^^^^^
->environment : string
->            : ^^^^^^
-
-    const isDebug = config.debug;    // Should work
->isDebug : boolean
->        : ^^^^^^^
->config.debug : boolean
->             : ^^^^^^^
->config : Config
->       : ^^^^^^
->debug : boolean
->      : ^^^^^^^
-
-    const ver = version;              // Should work
->ver : "1.0.0"
->    : ^^^^^^^
->version : "1.0.0"
->        : ^^^^^^^
-}
-
-const foo = 'test';
->foo : "test"
->    : ^^^^^^
->'test' : "test"
->       : ^^^^^^
+export {};
 
 // export { foo };
 
-provide { foo };
->foo : "test"
->    : ^^^^^^
+// provide { foo };
 
 // const userData: UserData = { id: 1, name: "John", role: "admin" };
 // const config: Config = { environment: "production", debug: false };

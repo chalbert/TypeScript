@@ -15,8 +15,8 @@ provide { value };
 
 // This should error - consume after other statements
 consume { value };
->value : any
->      : ^^^
+>value : 42
+>      : ^^
 > : any
 > : ^^^
 

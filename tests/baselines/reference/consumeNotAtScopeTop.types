@@ -19,8 +19,8 @@ scope myScope {
     
     // This should error - consume not at top of scope
     consume { value };
->value : any
->      : ^^^
+>value : 42
+>      : ^^
 > : any
 > : ^^^
 }

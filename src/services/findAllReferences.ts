@@ -928,6 +928,8 @@ function declarationIsWriteAccess(decl: Declaration): boolean {
         case SyntaxKind.BindingElement:
         case SyntaxKind.ClassDeclaration:
         case SyntaxKind.ClassExpression:
+        case SyntaxKind.ConsumeClause:
+        case SyntaxKind.ConsumeSpecifier:
         case SyntaxKind.DefaultKeyword:
         case SyntaxKind.EnumDeclaration:
         case SyntaxKind.EnumMember:
@@ -940,10 +942,13 @@ function declarationIsWriteAccess(decl: Declaration): boolean {
         case SyntaxKind.JSDocTypedefTag:
         case SyntaxKind.JsxAttribute:
         case SyntaxKind.ModuleDeclaration:
+        case SyntaxKind.NamespaceConsume:
         case SyntaxKind.NamespaceExportDeclaration:
         case SyntaxKind.NamespaceImport:
         case SyntaxKind.NamespaceExport:
+        case SyntaxKind.NamespaceProvide:
         case SyntaxKind.Parameter:
+        case SyntaxKind.ProvideSpecifier:
         case SyntaxKind.ShorthandPropertyAssignment:
         case SyntaxKind.TypeAliasDeclaration:
         case SyntaxKind.TypeParameter:

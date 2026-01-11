@@ -8765,9 +8765,6 @@ namespace Parser {
     function canParseModuleExportName(): boolean {
         return tokenIsIdentifierOrKeyword(token()) || token() === SyntaxKind.StringLiteral;
     }
-    function canParseModuleProvideName(): boolean {
-        return tokenIsIdentifierOrKeyword(token()) || token() === SyntaxKind.StringLiteral;
-    }
 
     function parseModuleExportName(parseName: () => Identifier): ModuleExportName {
         return token() === SyntaxKind.StringLiteral ? parseLiteralNode() as StringLiteral : parseName();

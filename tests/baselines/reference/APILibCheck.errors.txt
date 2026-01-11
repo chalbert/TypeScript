@@ -1,0 +1,40 @@
+typescript.d.ts(5359,15): error TS2430: Interface 'ConsumeClause' incorrectly extends interface 'NamedDeclaration'.
+  Types of property 'name' are incompatible.
+    Type 'Identifier | undefined' is not assignable to type 'DeclarationName'.
+      Type 'undefined' is not assignable to type 'DeclarationName'.
+typescript.internal.d.ts(10327,15): error TS2430: Interface 'ConsumeClause' incorrectly extends interface 'NamedDeclaration'.
+  Types of property 'name' are incompatible.
+    Type 'Identifier | undefined' is not assignable to type 'DeclarationName'.
+      Type 'undefined' is not assignable to type 'DeclarationName'.
+
+
+==== index.ts (0 errors) ====
+    import ts = require("typescript");
+    import tsInternal = require("typescript-internal");
+    import tsserverlibrary = require("tsserverlibrary");
+    import tsserverlibraryInternal = require("tsserverlibrary-internal");
+    
+==== node_modules/typescript/package.json (0 errors) ====
+    {
+        "name": "typescript",
+        "types": "/.ts/typescript.d.ts"
+    }
+    
+==== node_modules/typescript-internal/package.json (0 errors) ====
+    {
+        "name": "typescript-internal",
+        "types": "/.ts/typescript.internal.d.ts"
+    }
+    
+==== node_modules/tsserverlibrary/package.json (0 errors) ====
+    {
+        "name": "tsserverlibrary",
+        "types": "/.ts/tsserverlibrary.d.ts"
+    }
+    
+==== node_modules/tsserverlibrary-internal/package.json (0 errors) ====
+    {
+        "name": "tsserverlibrary-internal",
+        "types": "/.ts/tsserverlibrary.internal.d.ts"
+    }
+    

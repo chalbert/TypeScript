@@ -3843,204 +3843,220 @@ declare namespace ts {
         BigIntKeyword = 163,
         OverrideKeyword = 164,
         OfKeyword = 165,
-        DeferKeyword = 166,
-        QualifiedName = 167,
-        ComputedPropertyName = 168,
-        TypeParameter = 169,
-        Parameter = 170,
-        Decorator = 171,
-        PropertySignature = 172,
-        PropertyDeclaration = 173,
-        MethodSignature = 174,
-        MethodDeclaration = 175,
-        ClassStaticBlockDeclaration = 176,
-        Constructor = 177,
-        GetAccessor = 178,
-        SetAccessor = 179,
-        CallSignature = 180,
-        ConstructSignature = 181,
-        IndexSignature = 182,
-        TypePredicate = 183,
-        TypeReference = 184,
-        FunctionType = 185,
-        ConstructorType = 186,
-        TypeQuery = 187,
-        TypeLiteral = 188,
-        ArrayType = 189,
-        TupleType = 190,
-        OptionalType = 191,
-        RestType = 192,
-        UnionType = 193,
-        IntersectionType = 194,
-        ConditionalType = 195,
-        InferType = 196,
-        ParenthesizedType = 197,
-        ThisType = 198,
-        TypeOperator = 199,
-        IndexedAccessType = 200,
-        MappedType = 201,
-        LiteralType = 202,
-        NamedTupleMember = 203,
-        TemplateLiteralType = 204,
-        TemplateLiteralTypeSpan = 205,
-        ImportType = 206,
-        ObjectBindingPattern = 207,
-        ArrayBindingPattern = 208,
-        BindingElement = 209,
-        ArrayLiteralExpression = 210,
-        ObjectLiteralExpression = 211,
-        PropertyAccessExpression = 212,
-        ElementAccessExpression = 213,
-        CallExpression = 214,
-        NewExpression = 215,
-        TaggedTemplateExpression = 216,
-        TypeAssertionExpression = 217,
-        ParenthesizedExpression = 218,
-        FunctionExpression = 219,
-        ArrowFunction = 220,
-        DeleteExpression = 221,
-        TypeOfExpression = 222,
-        VoidExpression = 223,
-        AwaitExpression = 224,
-        PrefixUnaryExpression = 225,
-        PostfixUnaryExpression = 226,
-        BinaryExpression = 227,
-        ConditionalExpression = 228,
-        TemplateExpression = 229,
-        YieldExpression = 230,
-        SpreadElement = 231,
-        ClassExpression = 232,
-        OmittedExpression = 233,
-        ExpressionWithTypeArguments = 234,
-        AsExpression = 235,
-        NonNullExpression = 236,
-        MetaProperty = 237,
-        SyntheticExpression = 238,
-        SatisfiesExpression = 239,
-        TemplateSpan = 240,
-        SemicolonClassElement = 241,
-        Block = 242,
-        EmptyStatement = 243,
-        VariableStatement = 244,
-        ExpressionStatement = 245,
-        IfStatement = 246,
-        DoStatement = 247,
-        WhileStatement = 248,
-        ForStatement = 249,
-        ForInStatement = 250,
-        ForOfStatement = 251,
-        ContinueStatement = 252,
-        BreakStatement = 253,
-        ReturnStatement = 254,
-        WithStatement = 255,
-        SwitchStatement = 256,
-        LabeledStatement = 257,
-        ThrowStatement = 258,
-        TryStatement = 259,
-        DebuggerStatement = 260,
-        VariableDeclaration = 261,
-        VariableDeclarationList = 262,
-        FunctionDeclaration = 263,
-        ClassDeclaration = 264,
-        InterfaceDeclaration = 265,
-        TypeAliasDeclaration = 266,
-        EnumDeclaration = 267,
-        ModuleDeclaration = 268,
-        ModuleBlock = 269,
-        CaseBlock = 270,
-        NamespaceExportDeclaration = 271,
-        ImportEqualsDeclaration = 272,
-        ImportDeclaration = 273,
-        ImportClause = 274,
-        NamespaceImport = 275,
-        NamedImports = 276,
-        ImportSpecifier = 277,
-        ExportAssignment = 278,
-        ExportDeclaration = 279,
-        NamedExports = 280,
-        NamespaceExport = 281,
-        ExportSpecifier = 282,
-        MissingDeclaration = 283,
-        ExternalModuleReference = 284,
-        JsxElement = 285,
-        JsxSelfClosingElement = 286,
-        JsxOpeningElement = 287,
-        JsxClosingElement = 288,
-        JsxFragment = 289,
-        JsxOpeningFragment = 290,
-        JsxClosingFragment = 291,
-        JsxAttribute = 292,
-        JsxAttributes = 293,
-        JsxSpreadAttribute = 294,
-        JsxExpression = 295,
-        JsxNamespacedName = 296,
-        CaseClause = 297,
-        DefaultClause = 298,
-        HeritageClause = 299,
-        CatchClause = 300,
-        ImportAttributes = 301,
-        ImportAttribute = 302,
-        /** @deprecated */ AssertClause = 301,
-        /** @deprecated */ AssertEntry = 302,
-        /** @deprecated */ ImportTypeAssertionContainer = 303,
-        PropertyAssignment = 304,
-        ShorthandPropertyAssignment = 305,
-        SpreadAssignment = 306,
-        EnumMember = 307,
-        SourceFile = 308,
-        Bundle = 309,
-        JSDocTypeExpression = 310,
-        JSDocNameReference = 311,
-        JSDocMemberName = 312,
-        JSDocAllType = 313,
-        JSDocUnknownType = 314,
-        JSDocNullableType = 315,
-        JSDocNonNullableType = 316,
-        JSDocOptionalType = 317,
-        JSDocFunctionType = 318,
-        JSDocVariadicType = 319,
-        JSDocNamepathType = 320,
-        JSDoc = 321,
+        ScopeKeyword = 166,
+        ProvideKeyword = 167,
+        ConsumeKeyword = 168,
+        DeferKeyword = 169,
+        QualifiedName = 170,
+        ComputedPropertyName = 171,
+        TypeParameter = 172,
+        Parameter = 173,
+        Decorator = 174,
+        PropertySignature = 175,
+        PropertyDeclaration = 176,
+        MethodSignature = 177,
+        MethodDeclaration = 178,
+        ClassStaticBlockDeclaration = 179,
+        Constructor = 180,
+        GetAccessor = 181,
+        SetAccessor = 182,
+        CallSignature = 183,
+        ConstructSignature = 184,
+        IndexSignature = 185,
+        TypePredicate = 186,
+        TypeReference = 187,
+        FunctionType = 188,
+        ConstructorType = 189,
+        TypeQuery = 190,
+        TypeLiteral = 191,
+        ArrayType = 192,
+        TupleType = 193,
+        OptionalType = 194,
+        RestType = 195,
+        UnionType = 196,
+        IntersectionType = 197,
+        ConditionalType = 198,
+        InferType = 199,
+        ParenthesizedType = 200,
+        ThisType = 201,
+        TypeOperator = 202,
+        IndexedAccessType = 203,
+        MappedType = 204,
+        LiteralType = 205,
+        NamedTupleMember = 206,
+        TemplateLiteralType = 207,
+        TemplateLiteralTypeSpan = 208,
+        ImportType = 209,
+        ConsumeType = 210,
+        ObjectBindingPattern = 211,
+        ArrayBindingPattern = 212,
+        BindingElement = 213,
+        ArrayLiteralExpression = 214,
+        ObjectLiteralExpression = 215,
+        PropertyAccessExpression = 216,
+        ElementAccessExpression = 217,
+        CallExpression = 218,
+        NewExpression = 219,
+        TaggedTemplateExpression = 220,
+        TypeAssertionExpression = 221,
+        ParenthesizedExpression = 222,
+        FunctionExpression = 223,
+        ArrowFunction = 224,
+        DeleteExpression = 225,
+        TypeOfExpression = 226,
+        VoidExpression = 227,
+        AwaitExpression = 228,
+        PrefixUnaryExpression = 229,
+        PostfixUnaryExpression = 230,
+        BinaryExpression = 231,
+        ConditionalExpression = 232,
+        TemplateExpression = 233,
+        YieldExpression = 234,
+        SpreadElement = 235,
+        ClassExpression = 236,
+        OmittedExpression = 237,
+        ExpressionWithTypeArguments = 238,
+        AsExpression = 239,
+        NonNullExpression = 240,
+        MetaProperty = 241,
+        SyntheticExpression = 242,
+        SatisfiesExpression = 243,
+        TemplateSpan = 244,
+        SemicolonClassElement = 245,
+        Block = 246,
+        EmptyStatement = 247,
+        VariableStatement = 248,
+        ExpressionStatement = 249,
+        IfStatement = 250,
+        DoStatement = 251,
+        WhileStatement = 252,
+        ForStatement = 253,
+        ForInStatement = 254,
+        ForOfStatement = 255,
+        ContinueStatement = 256,
+        BreakStatement = 257,
+        ReturnStatement = 258,
+        WithStatement = 259,
+        SwitchStatement = 260,
+        LabeledStatement = 261,
+        ThrowStatement = 262,
+        TryStatement = 263,
+        DebuggerStatement = 264,
+        ScopeDeclaration = 265,
+        ScopeBlock = 266,
+        ProvideDeclaration = 267,
+        ConsumeDeclaration = 268,
+        ConsumeSpecifier = 269,
+        ConsumeClause = 270,
+        NamedConsumes = 271,
+        ProvideSpecifier = 272,
+        NamedProvides = 273,
+        VariableDeclaration = 274,
+        VariableDeclarationList = 275,
+        FunctionDeclaration = 276,
+        ClassDeclaration = 277,
+        InterfaceDeclaration = 278,
+        TypeAliasDeclaration = 279,
+        EnumDeclaration = 280,
+        ModuleDeclaration = 281,
+        ModuleBlock = 282,
+        CaseBlock = 283,
+        NamespaceExportDeclaration = 284,
+        NamespaceProvideDeclaration = 285,
+        ImportEqualsDeclaration = 286,
+        ImportDeclaration = 287,
+        ImportClause = 288,
+        NamespaceImport = 289,
+        NamedImports = 290,
+        ImportSpecifier = 291,
+        ExportAssignment = 292,
+        ExportDeclaration = 293,
+        NamedExports = 294,
+        NamespaceExport = 295,
+        NamespaceProvide = 296,
+        NamespaceConsume = 297,
+        ExportSpecifier = 298,
+        MissingDeclaration = 299,
+        ExternalModuleReference = 300,
+        JsxElement = 301,
+        JsxSelfClosingElement = 302,
+        JsxOpeningElement = 303,
+        JsxClosingElement = 304,
+        JsxFragment = 305,
+        JsxOpeningFragment = 306,
+        JsxClosingFragment = 307,
+        JsxAttribute = 308,
+        JsxAttributes = 309,
+        JsxSpreadAttribute = 310,
+        JsxExpression = 311,
+        JsxNamespacedName = 312,
+        CaseClause = 313,
+        DefaultClause = 314,
+        HeritageClause = 315,
+        CatchClause = 316,
+        ImportAttributes = 317,
+        ImportAttribute = 318,
+        /** @deprecated */ AssertClause = 317,
+        /** @deprecated */ AssertEntry = 318,
+        /** @deprecated */ ImportTypeAssertionContainer = 319,
+        PropertyAssignment = 320,
+        ShorthandPropertyAssignment = 321,
+        SpreadAssignment = 322,
+        EnumMember = 323,
+        SourceFile = 324,
+        Bundle = 325,
+        JSDocTypeExpression = 326,
+        JSDocNameReference = 327,
+        JSDocMemberName = 328,
+        JSDocAllType = 329,
+        JSDocUnknownType = 330,
+        JSDocNullableType = 331,
+        JSDocNonNullableType = 332,
+        JSDocOptionalType = 333,
+        JSDocFunctionType = 334,
+        JSDocVariadicType = 335,
+        JSDocNamepathType = 336,
+        JSDoc = 337,
         /** @deprecated Use SyntaxKind.JSDoc */
-        JSDocComment = 321,
-        JSDocText = 322,
-        JSDocTypeLiteral = 323,
-        JSDocSignature = 324,
-        JSDocLink = 325,
-        JSDocLinkCode = 326,
-        JSDocLinkPlain = 327,
-        JSDocTag = 328,
-        JSDocAugmentsTag = 329,
-        JSDocImplementsTag = 330,
-        JSDocAuthorTag = 331,
-        JSDocDeprecatedTag = 332,
-        JSDocClassTag = 333,
-        JSDocPublicTag = 334,
-        JSDocPrivateTag = 335,
-        JSDocProtectedTag = 336,
-        JSDocReadonlyTag = 337,
-        JSDocOverrideTag = 338,
-        JSDocCallbackTag = 339,
-        JSDocOverloadTag = 340,
-        JSDocEnumTag = 341,
-        JSDocParameterTag = 342,
-        JSDocReturnTag = 343,
-        JSDocThisTag = 344,
-        JSDocTypeTag = 345,
-        JSDocTemplateTag = 346,
-        JSDocTypedefTag = 347,
-        JSDocSeeTag = 348,
-        JSDocPropertyTag = 349,
-        JSDocThrowsTag = 350,
-        JSDocSatisfiesTag = 351,
-        JSDocImportTag = 352,
-        SyntaxList = 353,
-        NotEmittedStatement = 354,
-        NotEmittedTypeElement = 355,
-        PartiallyEmittedExpression = 356,
-        CommaListExpression = 357,
-        SyntheticReferenceExpression = 358,
-        Count = 359,
+        JSDocComment = 337,
+        JSDocText = 338,
+        JSDocTypeLiteral = 339,
+        JSDocSignature = 340,
+        JSDocLink = 341,
+        JSDocLinkCode = 342,
+        JSDocLinkPlain = 343,
+        JSDocTag = 344,
+        JSDocAugmentsTag = 345,
+        JSDocImplementsTag = 346,
+        JSDocAuthorTag = 347,
+        JSDocDeprecatedTag = 348,
+        JSDocClassTag = 349,
+        JSDocPublicTag = 350,
+        JSDocPrivateTag = 351,
+        JSDocProtectedTag = 352,
+        JSDocReadonlyTag = 353,
+        JSDocOverrideTag = 354,
+        JSDocCallbackTag = 355,
+        JSDocOverloadTag = 356,
+        JSDocEnumTag = 357,
+        JSDocParameterTag = 358,
+        JSDocReturnTag = 359,
+        JSDocThisTag = 360,
+        JSDocTypeTag = 361,
+        JSDocTemplateTag = 362,
+        JSDocTypedefTag = 363,
+        JSDocSeeTag = 364,
+        JSDocPropertyTag = 365,
+        JSDocThrowsTag = 366,
+        JSDocSatisfiesTag = 367,
+        JSDocImportTag = 368,
+        SyntaxList = 369,
+        NotEmittedStatement = 370,
+        NotEmittedTypeElement = 371,
+        PartiallyEmittedExpression = 372,
+        CommaListExpression = 373,
+        SyntheticReferenceExpression = 374,
+        Count = 375,
         FirstAssignment = 64,
         LastAssignment = 79,
         FirstCompoundAssignment = 65,
@@ -4048,15 +4064,15 @@ declare namespace ts {
         FirstReservedWord = 83,
         LastReservedWord = 118,
         FirstKeyword = 83,
-        LastKeyword = 166,
+        LastKeyword = 169,
         FirstFutureReservedWord = 119,
         LastFutureReservedWord = 127,
-        FirstTypeNode = 183,
-        LastTypeNode = 206,
+        FirstTypeNode = 186,
+        LastTypeNode = 209,
         FirstPunctuation = 19,
         LastPunctuation = 79,
         FirstToken = 0,
-        LastToken = 166,
+        LastToken = 169,
         FirstTriviaToken = 2,
         LastTriviaToken = 7,
         FirstLiteralToken = 9,
@@ -4065,13 +4081,13 @@ declare namespace ts {
         LastTemplateToken = 18,
         FirstBinaryOperator = 30,
         LastBinaryOperator = 79,
-        FirstStatement = 244,
-        LastStatement = 260,
-        FirstNode = 167,
-        FirstJSDocNode = 310,
-        LastJSDocNode = 352,
-        FirstJSDocTagNode = 328,
-        LastJSDocTagNode = 352,
+        FirstStatement = 248,
+        LastStatement = 264,
+        FirstNode = 170,
+        FirstJSDocNode = 326,
+        LastJSDocNode = 368,
+        FirstJSDocTagNode = 344,
+        LastJSDocTagNode = 368,
     }
     type TriviaSyntaxKind = SyntaxKind.SingleLineCommentTrivia | SyntaxKind.MultiLineCommentTrivia | SyntaxKind.NewLineTrivia | SyntaxKind.WhitespaceTrivia | SyntaxKind.ShebangTrivia | SyntaxKind.ConflictMarkerTrivia;
     type LiteralSyntaxKind = SyntaxKind.NumericLiteral | SyntaxKind.BigIntLiteral | SyntaxKind.StringLiteral | SyntaxKind.JsxText | SyntaxKind.JsxTextAllWhiteSpaces | SyntaxKind.RegularExpressionLiteral | SyntaxKind.NoSubstitutionTemplateLiteral;
@@ -4195,6 +4211,8 @@ declare namespace ts {
         | SyntaxKind.PackageKeyword
         | SyntaxKind.PrivateKeyword
         | SyntaxKind.ProtectedKeyword
+        | SyntaxKind.ProvideKeyword
+        | SyntaxKind.ConsumeKeyword
         | SyntaxKind.PublicKeyword
         | SyntaxKind.ReadonlyKeyword
         | SyntaxKind.OutKeyword
@@ -4202,6 +4220,7 @@ declare namespace ts {
         | SyntaxKind.RequireKeyword
         | SyntaxKind.ReturnKeyword
         | SyntaxKind.SatisfiesKeyword
+        | SyntaxKind.ScopeKeyword
         | SyntaxKind.SetKeyword
         | SyntaxKind.StaticKeyword
         | SyntaxKind.StringKeyword
@@ -4383,6 +4402,7 @@ declare namespace ts {
         | PropertyDeclaration
         | PropertySignature
         | ReturnStatement
+        | ScopeDeclaration
         | SemicolonClassElement
         | ShorthandPropertyAssignment
         | SpreadAssignment
@@ -5290,6 +5310,58 @@ declare namespace ts {
     interface DebuggerStatement extends Statement, FlowContainer {
         readonly kind: SyntaxKind.DebuggerStatement;
     }
+    interface ScopeDeclaration extends DeclarationStatement, JSDocContainer, LocalsContainer {
+        readonly kind: SyntaxKind.ScopeDeclaration;
+        readonly modifiers?: NodeArray<ModifierLike>;
+        readonly name: Identifier;
+        readonly body: ScopeBlock;
+    }
+    interface ScopeBlock extends Node {
+        readonly kind: SyntaxKind.ScopeBlock;
+        readonly statements: NodeArray<Statement>;
+    }
+    interface ProvideDeclaration extends DeclarationStatement {
+        readonly kind: SyntaxKind.ProvideDeclaration;
+        readonly parent: SourceFile | ModuleBlock | ScopeBlock;
+        readonly provideClause?: NamedProvideBindings;
+        readonly moduleSpecifier?: Expression;
+    }
+    interface ConsumeDeclaration extends Statement {
+        readonly kind: SyntaxKind.ConsumeDeclaration;
+        readonly parent: SourceFile | ModuleBlock | ScopeBlock;
+        readonly consumeClause?: ConsumeClause;
+        /** If this is not a StringLiteral it will be a grammar error. */
+        readonly moduleSpecifier: Expression;
+    }
+    interface ConsumeSpecifier extends NamedDeclaration {
+        readonly kind: SyntaxKind.ConsumeSpecifier;
+        readonly parent: NamedConsumes;
+        readonly propertyName?: ModuleProvideName;
+        readonly name: Identifier;
+    }
+    interface NamedConsumes extends Node {
+        readonly kind: SyntaxKind.NamedConsumes;
+        readonly parent: ConsumeClause;
+        readonly elements: NodeArray<ConsumeSpecifier>;
+    }
+    interface NamedProvides extends Node {
+        readonly kind: SyntaxKind.NamedProvides;
+        readonly parent: ProvideDeclaration;
+        readonly elements: NodeArray<ProvideSpecifier>;
+    }
+    interface ProvideSpecifier extends NamedDeclaration, JSDocContainer {
+        readonly kind: SyntaxKind.ProvideSpecifier;
+        readonly parent: NamedProvides;
+        readonly isTypeOnly: boolean;
+        readonly propertyName?: ModuleProvideName;
+        readonly name: Identifier | StringLiteral;
+    }
+    interface ConsumeClause extends NamedDeclaration {
+        readonly kind: SyntaxKind.ConsumeClause;
+        readonly parent: ConsumeDeclaration;
+        readonly name: Identifier | undefined;
+        readonly namedBindings?: NamedConsumeBindings;
+    }
     interface MissingDeclaration extends DeclarationStatement, PrimaryExpression {
         readonly kind: SyntaxKind.MissingDeclaration;
         readonly name?: Identifier;
@@ -5524,6 +5596,8 @@ declare namespace ts {
     }
     type NamedImportBindings = NamespaceImport | NamedImports;
     type NamedExportBindings = NamespaceExport | NamedExports;
+    type NamedConsumeBindings = NamespaceConsume | NamedConsumes;
+    type NamedProvideBindings = NamespaceProvide | NamedProvides;
     interface ImportClause extends NamedDeclaration {
         readonly kind: SyntaxKind.ImportClause;
         readonly parent: ImportDeclaration | JSDocImportTag;
@@ -5566,8 +5640,22 @@ declare namespace ts {
         readonly parent: ExportDeclaration;
         readonly name: ModuleExportName;
     }
+    interface NamespaceConsume extends NamedDeclaration {
+        readonly kind: SyntaxKind.NamespaceConsume;
+        readonly parent: ConsumeClause;
+        readonly name: Identifier;
+    }
+    interface NamespaceProvide extends NamedDeclaration {
+        readonly kind: SyntaxKind.NamespaceProvide;
+        readonly parent: ProvideDeclaration;
+        readonly name: ModuleProvideName;
+    }
     interface NamespaceExportDeclaration extends DeclarationStatement, JSDocContainer {
         readonly kind: SyntaxKind.NamespaceExportDeclaration;
+        readonly name: Identifier;
+    }
+    interface NamespaceProvideDeclaration extends DeclarationStatement, JSDocContainer {
+        readonly kind: SyntaxKind.NamespaceProvideDeclaration;
         readonly name: Identifier;
     }
     interface ExportDeclaration extends DeclarationStatement, JSDocContainer {
@@ -5608,7 +5696,8 @@ declare namespace ts {
         readonly name: ModuleExportName;
     }
     type ModuleExportName = Identifier | StringLiteral;
-    type ImportOrExportSpecifier = ImportSpecifier | ExportSpecifier;
+    type ModuleProvideName = Identifier | StringLiteral;
+    type ImportOrExportSpecifier = ImportSpecifier | ExportSpecifier | ProvideSpecifier;
     type TypeOnlyCompatibleAliasDeclaration = ImportClause | ImportEqualsDeclaration | NamespaceImport | ImportOrExportSpecifier | ExportDeclaration | NamespaceExport;
     type TypeOnlyImportDeclaration =
         | ImportClause & {
@@ -7732,6 +7821,24 @@ declare namespace ts {
         updateTypeAliasDeclaration(node: TypeAliasDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier, typeParameters: readonly TypeParameterDeclaration[] | undefined, type: TypeNode): TypeAliasDeclaration;
         createEnumDeclaration(modifiers: readonly ModifierLike[] | undefined, name: string | Identifier, members: readonly EnumMember[]): EnumDeclaration;
         updateEnumDeclaration(node: EnumDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier, members: readonly EnumMember[]): EnumDeclaration;
+        createScopeDeclaration(modifiers: readonly ModifierLike[] | undefined, name: string | Identifier | undefined, body: ScopeBlock): ScopeDeclaration;
+        updateScopeDeclaration(node: ScopeDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier | undefined, body: ScopeBlock): ScopeDeclaration;
+        createScopeBlock(statements: readonly Statement[]): ScopeBlock;
+        updateScopeBlock(node: ScopeBlock, statements: readonly ProvideDeclaration[]): ScopeBlock;
+        createProvideDeclaration(exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined): ProvideDeclaration;
+        updateProvideDeclaration(node: ProvideDeclaration, exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined): ProvideDeclaration;
+        createConsumeDeclaration(consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined): ConsumeDeclaration;
+        updateConsumeDeclaration(node: ConsumeDeclaration, consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined): ConsumeDeclaration;
+        createConsumeSpecifier(propertyName: ModuleExportName | undefined, name: Identifier): ConsumeSpecifier;
+        updateConsumeSpecifier(node: ConsumeSpecifier, propertyName: ModuleExportName | undefined, name: Identifier): ConsumeSpecifier;
+        createNamedConsumes(elements: readonly ConsumeSpecifier[]): NamedConsumes;
+        updateNamedConsumes(node: NamedConsumes, elements: readonly ConsumeSpecifier[]): NamedConsumes;
+        createNamedProvides(elements: readonly ProvideSpecifier[]): NamedProvides;
+        updateNamedProvides(node: NamedProvides, elements: readonly ProvideSpecifier[]): NamedProvides;
+        createProvideSpecifier(propertyName: ModuleProvideName | undefined, name: Identifier | StringLiteral): ProvideSpecifier;
+        updateProvideSpecifier(node: ProvideSpecifier, propertyName: ModuleProvideName | undefined, name: Identifier | StringLiteral): ProvideSpecifier;
+        createConsumeClause(name: Identifier | undefined, namedBindings: NamedConsumeBindings | undefined): ConsumeClause;
+        updateConsumeClause(node: ConsumeClause, name: Identifier | undefined, namedBindings: NamedConsumeBindings | undefined): ConsumeClause;
         createModuleDeclaration(modifiers: readonly ModifierLike[] | undefined, name: ModuleName, body: ModuleBody | undefined, flags?: NodeFlags): ModuleDeclaration;
         updateModuleDeclaration(node: ModuleDeclaration, modifiers: readonly ModifierLike[] | undefined, name: ModuleName, body: ModuleBody | undefined): ModuleDeclaration;
         createModuleBlock(statements: readonly Statement[]): ModuleBlock;
@@ -7740,6 +7847,8 @@ declare namespace ts {
         updateCaseBlock(node: CaseBlock, clauses: readonly CaseOrDefaultClause[]): CaseBlock;
         createNamespaceExportDeclaration(name: string | Identifier): NamespaceExportDeclaration;
         updateNamespaceExportDeclaration(node: NamespaceExportDeclaration, name: Identifier): NamespaceExportDeclaration;
+        createNamespaceProvideDeclaration(name: string | Identifier): NamespaceProvideDeclaration;
+        updateNamespaceProvideDeclaration(node: NamespaceProvideDeclaration, name: Identifier): NamespaceProvideDeclaration;
         createImportEqualsDeclaration(modifiers: readonly ModifierLike[] | undefined, isTypeOnly: boolean, name: string | Identifier, moduleReference: ModuleReference): ImportEqualsDeclaration;
         updateImportEqualsDeclaration(node: ImportEqualsDeclaration, modifiers: readonly ModifierLike[] | undefined, isTypeOnly: boolean, name: Identifier, moduleReference: ModuleReference): ImportEqualsDeclaration;
         createImportDeclaration(modifiers: readonly ModifierLike[] | undefined, importClause: ImportClause | undefined, moduleSpecifier: Expression, attributes?: ImportAttributes): ImportDeclaration;
@@ -7760,8 +7869,12 @@ declare namespace ts {
         updateImportAttribute(node: ImportAttribute, name: ImportAttributeName, value: Expression): ImportAttribute;
         createNamespaceImport(name: Identifier): NamespaceImport;
         updateNamespaceImport(node: NamespaceImport, name: Identifier): NamespaceImport;
+        createNamespaceConsume(name: Identifier): NamespaceConsume;
+        updateNamespaceConsume(node: NamespaceConsume, name: Identifier): NamespaceConsume;
         createNamespaceExport(name: ModuleExportName): NamespaceExport;
         updateNamespaceExport(node: NamespaceExport, name: ModuleExportName): NamespaceExport;
+        createNamespaceProvide(name: ModuleProvideName): NamespaceProvide;
+        updateNamespaceProvide(node: NamespaceProvide, name: ModuleProvideName): NamespaceProvide;
         createNamedImports(elements: readonly ImportSpecifier[]): NamedImports;
         updateNamedImports(node: NamedImports, elements: readonly ImportSpecifier[]): NamedImports;
         createImportSpecifier(isTypeOnly: boolean, propertyName: ModuleExportName | undefined, name: Identifier): ImportSpecifier;
@@ -8771,6 +8884,7 @@ declare namespace ts {
     function isNonNullChain(node: Node): node is NonNullChain;
     function isBreakOrContinueStatement(node: Node): node is BreakOrContinueStatement;
     function isNamedExportBindings(node: Node): node is NamedExportBindings;
+    function isNamedProvideBindings(node: Node): node is NamedProvideBindings;
     function isJSDocPropertyLikeTag(node: Node): node is JSDocPropertyLikeTag;
     /**
      * True if kind is of some token syntax kind.
@@ -8788,6 +8902,7 @@ declare namespace ts {
     function isTemplateLiteralToken(node: Node): node is TemplateLiteralToken;
     function isTemplateMiddleOrTemplateTail(node: Node): node is TemplateMiddle | TemplateTail;
     function isImportOrExportSpecifier(node: Node): node is ImportSpecifier | ExportSpecifier;
+    function isConsumeOrProvideSpecifier(node: Node): node is ConsumeSpecifier | ProvideSpecifier;
     function isTypeOnlyImportDeclaration(node: Node): node is TypeOnlyImportDeclaration;
     function isTypeOnlyExportDeclaration(node: Node): node is TypeOnlyExportDeclaration;
     function isTypeOnlyImportOrExportDeclaration(node: Node): node is TypeOnlyAliasDeclaration;
@@ -8832,6 +8947,7 @@ declare namespace ts {
     function isForInitializer(node: Node): node is ForInitializer;
     function isModuleBody(node: Node): node is ModuleBody;
     function isNamedImportBindings(node: Node): node is NamedImportBindings;
+    function isNamedConsumeBindings(node: Node): node is NamedConsumeBindings;
     function isDeclarationStatement(node: Node): node is DeclarationStatement;
     function isStatement(node: Node): node is Statement;
     function isModuleReference(node: Node): node is ModuleReference;
@@ -9086,6 +9202,7 @@ declare namespace ts {
     function isImportEqualsDeclaration(node: Node): node is ImportEqualsDeclaration;
     function isImportDeclaration(node: Node): node is ImportDeclaration;
     function isImportClause(node: Node): node is ImportClause;
+    function isConsumeClause(node: Node): node is ConsumeClause;
     function isImportTypeAssertionContainer(node: Node): node is ImportTypeAssertionContainer;
     /** @deprecated */
     function isAssertClause(node: Node): node is AssertClause;
@@ -9095,13 +9212,16 @@ declare namespace ts {
     function isImportAttribute(node: Node): node is ImportAttribute;
     function isNamespaceImport(node: Node): node is NamespaceImport;
     function isNamespaceExport(node: Node): node is NamespaceExport;
+    function isNamespaceProvide(node: Node): node is NamespaceProvide;
     function isNamedImports(node: Node): node is NamedImports;
     function isImportSpecifier(node: Node): node is ImportSpecifier;
     function isExportAssignment(node: Node): node is ExportAssignment;
     function isExportDeclaration(node: Node): node is ExportDeclaration;
     function isNamedExports(node: Node): node is NamedExports;
     function isExportSpecifier(node: Node): node is ExportSpecifier;
+    function isProvideSpecifier(node: Node): node is ProvideSpecifier;
     function isModuleExportName(node: Node): node is ModuleExportName;
+    function isModuleProvideName(node: Node): node is ModuleProvideName;
     function isMissingDeclaration(node: Node): node is MissingDeclaration;
     function isNotEmittedStatement(node: Node): node is NotEmittedStatement;
     function isExternalModuleReference(node: Node): node is ExternalModuleReference;
@@ -9169,6 +9289,11 @@ declare namespace ts {
     function isJSDocSatisfiesTag(node: Node): node is JSDocSatisfiesTag;
     function isJSDocThrowsTag(node: Node): node is JSDocThrowsTag;
     function isJSDocImportTag(node: Node): node is JSDocImportTag;
+    function isScopeDeclaration(node: Node): node is ScopeDeclaration;
+    function isScopeBlock(node: Node): node is ScopeBlock;
+    function isProvideDeclaration(node: Node): node is ProvideDeclaration;
+    function isConsumeDeclaration(node: Node): node is ConsumeDeclaration;
+    function isConsumeSpecifier(node: Node): node is ConsumeSpecifier;
     function isQuestionOrExclamationToken(node: Node): node is QuestionToken | ExclamationToken;
     function isIdentifierOrThisTypeNode(node: Node): node is Identifier | ThisTypeNode;
     function isReadonlyKeywordOrPlusOrMinusToken(node: Node): node is ReadonlyKeyword | PlusToken | MinusToken;

@@ -5,10 +5,10 @@
 
 // These should error - consume conflicts with local declaration  
 consume { config };
->config : Symbol(config, Decl(consumeConflictWithLocal.ts, 3, 9))
+>config : Symbol(config, Decl(consumeConflictWithLocal.ts, 3, 9), Decl(consumeConflictWithLocal.ts, 21, 5))
 
 consume { helper };
->helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 4, 9))
+>helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 21, 29), Decl(consumeConflictWithLocal.ts, 4, 9))
 
 consume { value };
 >value : Symbol(value, Decl(consumeConflictWithLocal.ts, 5, 9))
@@ -43,10 +43,10 @@ scope valueProvider {
 
 // Local declarations that create conflicts
 const config = "local value";
->config : Symbol(config, Decl(consumeConflictWithLocal.ts, 21, 5))
+>config : Symbol(config, Decl(consumeConflictWithLocal.ts, 3, 9), Decl(consumeConflictWithLocal.ts, 21, 5))
 
 function helper() {
->helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 21, 29))
+>helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 21, 29), Decl(consumeConflictWithLocal.ts, 4, 9))
 
     return 42;
 }

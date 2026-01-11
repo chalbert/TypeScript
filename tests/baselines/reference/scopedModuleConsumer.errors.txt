@@ -1,7 +1,8 @@
+scopedModuleConsumer.ts(7,29): error TS2304: Cannot find name ''.
 scopedModuleConsumer.ts(7,29): error TS1005: 'from' expected.
 
 
-==== scopedModuleConsumer.ts (1 errors) ====
+==== scopedModuleConsumer.ts (2 errors) ====
     // Test scoped module that consumes values from another scoped module
     
     // This would come from importing the scoped module provider
@@ -9,6 +10,8 @@ scopedModuleConsumer.ts(7,29): error TS1005: 'from' expected.
     
     // In a real implementation, this would consume from an imported scoped module
     consume { config, settings };
+                                
+!!! error TS2304: Cannot find name ''.
                                 ~
 !!! error TS1005: 'from' expected.
     

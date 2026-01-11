@@ -1,28 +1,19 @@
-scopedModuleConsume.ts(3,7): error TS2451: Cannot redeclare block-scoped variable 'config'.
-scopedModuleConsume.ts(4,7): error TS2451: Cannot redeclare block-scoped variable 'settings'.
-scopedModuleConsume.ts(9,11): error TS2451: Cannot redeclare block-scoped variable 'config'.
-scopedModuleConsume.ts(9,19): error TS2451: Cannot redeclare block-scoped variable 'settings'.
+scopedModuleConsume.ts(9,1): error TS991473: A consume declaration can only be used at the top level of a module.
 scopedModuleConsume.ts(9,29): error TS1005: 'from' expected.
 
 
-==== scopedModuleConsume.ts (5 errors) ====
+==== scopedModuleConsume.ts (2 errors) ====
     // Test that scoped modules generate consume methods with proper types
     
     const config = { apiUrl: "https://api.com", timeout: 5000 };
-          ~~~~~~
-!!! error TS2451: Cannot redeclare block-scoped variable 'config'.
     const settings = { theme: "dark", language: "en" };
-          ~~~~~~~~
-!!! error TS2451: Cannot redeclare block-scoped variable 'settings'.
     
     provide { config, settings };
     
     // Test consume statement with destructuring syntax - at module level
     consume { config, settings };
-              ~~~~~~
-!!! error TS2451: Cannot redeclare block-scoped variable 'config'.
-                      ~~~~~~~~
-!!! error TS2451: Cannot redeclare block-scoped variable 'settings'.
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
                                 ~
 !!! error TS1005: 'from' expected.
     

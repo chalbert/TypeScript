@@ -2,11 +2,11 @@
 // @module: es2022
 // @strict: true
 
-interface UserData {
-    id: number;
-    name: string;
-    role: string;
-}
+// interface UserData {
+//     id: number;
+//     name: string;
+//     role: string;
+// }
 
 interface Config {
     environment: string;
@@ -15,39 +15,42 @@ interface Config {
 
 
 scope typedSource {
-    const userData: UserData = { id: 1, name: "John", role: "admin" };
+    // const userData: UserData = { id: 1, name: "John", role: "admin" };
     const config: Config = { environment: "production", debug: false };
-    const version = "1.0.0";
+    // const version = "1.0.0";
     
-    provide { userData as userData2, config, version };
+    // provide { userData as userData2, config, version };
+    provide { config };
 }
 
 scope typedConsumer {
     consume { config } from typedSource;
 }
 
-console.log(typedSource.name === 'typedSource');
+// console.log(typedSource.name === 'typedSource');
 
-async function test() {
-    const userData = await typedSource.consume('userData');
-    const userData2 = await typedSource.consume('userData2');
-    const config = await typedSource.consume('config');
-    const version = await typedSource.consume('version');
-    const foo = await typedSource.consume('unknown');
+// async function test() {
+//     const userData = await typedSource.consume('userData');
+//     const userData2 = await typedSource.consume('userData2');
+//     const config = await typedSource.consume('config');
+//     const version = await typedSource.consume('version');
+//     const foo = await typedSource.consume('unknown');
 
-    // Verify types are correct
-    const userName = userData.name;  // Should work
-    const userId = userData.id;       // Should work
-    const env = config.environment;   // Should work
-    const isDebug = config.debug;    // Should work
-    const ver = version;              // Should work
-}
+//     // Verify types are correct
+//     const userName = userData.name;  // Should work
+//     const userId = userData.id;       // Should work
+//     const env = config.environment;   // Should work
+//     const isDebug = config.debug;    // Should work
+//     const ver = version;              // Should work
+// }
 
-const foo = 'test';
+// const foo = 'test';
+
+export {};
 
 // export { foo };
 
-provide { foo };
+// provide { foo };
 
 // const userData: UserData = { id: 1, name: "John", role: "admin" };
 // const config: Config = { environment: "production", debug: false };

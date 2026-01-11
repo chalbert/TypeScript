@@ -1,20 +1,17 @@
-consumeInvalidPosition.ts(3,7): error TS2451: Cannot redeclare block-scoped variable 'value'.
-consumeInvalidPosition.ts(7,11): error TS2451: Cannot redeclare block-scoped variable 'value'.
+consumeInvalidPosition.ts(7,1): error TS991473: A consume declaration can only be used at the top level of a module.
 consumeInvalidPosition.ts(7,18): error TS1005: 'from' expected.
 
 
-==== consumeInvalidPosition.ts (3 errors) ====
+==== consumeInvalidPosition.ts (2 errors) ====
     // Test consume statements in invalid positions
     
     const value = 42;
-          ~~~~~
-!!! error TS2451: Cannot redeclare block-scoped variable 'value'.
     provide { value };
     
     // This should error - consume after other statements
     consume { value };
-              ~~~~~
-!!! error TS2451: Cannot redeclare block-scoped variable 'value'.
+    ~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
                      ~
 !!! error TS1005: 'from' expected.
     

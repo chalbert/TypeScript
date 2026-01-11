@@ -904,14 +904,12 @@ import {
     moduleSupportsImportAttributes,
     Mutable,
     MutableNodeArray,
-    NamedConsumes,
     NamedDeclaration,
     NamedExports,
     NamedImportsOrExports,
-    NamedProvides,
     NamedTupleMember,
-    NamespaceDeclaration,
     NamespaceConsume,
+    NamespaceDeclaration,
     NamespaceExport,
     NamespaceExportDeclaration,
     NamespaceImport,
@@ -1007,7 +1005,6 @@ import {
     SatisfiesExpression,
     Scanner,
     scanTokenAtPosition,
-    ScopeBlock,
     ScopeDeclaration,
     ScriptKind,
     ScriptTarget,
@@ -4201,14 +4198,11 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function getTargetOfConsumeClause(node: ConsumeClause, dontResolveAlias: boolean): Symbol | undefined {
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[CHECKER getTargetOfConsumeClause] Called for ConsumeClause`);
-        
         const consumeDeclaration = node.parent;
         if (!isIdentifier(consumeDeclaration.moduleSpecifier)) {
             return undefined;
         }
-        
+
         // Resolve the scope symbol
         const scopeSymbol = resolveEntityName(
             consumeDeclaration.moduleSpecifier,
@@ -4216,19 +4210,16 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             /*ignoreErrors*/ false,
             dontResolveAlias,
         );
-        
+
         return scopeSymbol;
     }
-    
+
     function getTargetOfNamespaceConsume(node: NamespaceConsume, dontResolveAlias: boolean): Symbol | undefined {
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[CHECKER getTargetOfNamespaceConsume] Called for NamespaceConsume`);
-        
         const consumeDeclaration = node.parent.parent;
         if (!isIdentifier(consumeDeclaration.moduleSpecifier)) {
             return undefined;
         }
-        
+
         // Resolve the scope symbol
         const scopeSymbol = resolveEntityName(
             consumeDeclaration.moduleSpecifier,
@@ -4236,26 +4227,16 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             /*ignoreErrors*/ false,
             dontResolveAlias,
         );
-        
+
         return scopeSymbol;
     }
-    
+
     function getTargetOfConsumeSpecifier(node: ConsumeSpecifier, dontResolveAlias: boolean): Symbol | undefined {
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[CHECKER getTargetOfConsumeSpecifier] Called for ConsumeSpecifier: ${node.name.text}`);
-        
         const consumeDeclaration = node.parent.parent.parent;
         if (!isIdentifier(consumeDeclaration.moduleSpecifier)) {
-            // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-            console.log(`[CHECKER getTargetOfConsumeSpecifier] moduleSpecifier is not an identifier`);
             return undefined;
         }
-        
-        const scopeName = consumeDeclaration.moduleSpecifier.escapedText;
-        
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[CHECKER getTargetOfConsumeSpecifier] Resolving scope: ${unescapeLeadingUnderscores(scopeName)}`);
-        
+
         // Resolve the source scope symbol
         const sourceScopeSymbol = resolveEntityName(
             consumeDeclaration.moduleSpecifier,
@@ -4263,45 +4244,30 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             /*ignoreErrors*/ false,
             dontResolveAlias,
         );
-        
+
         if (!sourceScopeSymbol) {
-            // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-            console.log(`[CHECKER getTargetOfConsumeSpecifier] Could not resolve source scope symbol`);
             return undefined;
         }
-        
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[CHECKER getTargetOfConsumeSpecifier] Found scope symbol, getting declaration`);
-        
+
         // Get the declaration - should be a ScopeDeclaration
         const scopeDeclaration = sourceScopeSymbol.declarations?.[0];
         if (!scopeDeclaration || scopeDeclaration.kind !== SyntaxKind.ScopeDeclaration) {
-            // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-            console.log(`[CHECKER getTargetOfConsumeSpecifier] Declaration is not a ScopeDeclaration`);
             return undefined;
         }
-        
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[CHECKER getTargetOfConsumeSpecifier] Found ScopeDeclaration, looking up property`);
-        
+
         // Look up the provided value in the source scope's locals
         const propertyName = node.propertyName || node.name;
         if (!isIdentifier(propertyName)) {
             return undefined;
         }
-        
+
         const sourceLocals = (scopeDeclaration as any).locals;
         if (!sourceLocals) {
-            // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-            console.log(`[CHECKER getTargetOfConsumeSpecifier] No sourceLocals found`);
             return undefined;
         }
-        
+
         const providedSymbol = sourceLocals.get(propertyName.escapedText);
-        
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[CHECKER getTargetOfConsumeSpecifier] Found provided symbol: ${!!providedSymbol}`);
-        
+
         return providedSymbol;
     }
 
@@ -4441,12 +4407,21 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
     function resolveAlias(symbol: Symbol): Symbol {
         Debug.assert((symbol.flags & SymbolFlags.Alias) !== 0, "Should only get Alias here.");
+
         const links = getSymbolLinks(symbol);
         if (!links.aliasTarget) {
+            // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+
             links.aliasTarget = resolvingSymbol;
             const node = getDeclarationOfAliasSymbol(symbol);
             if (!node) return Debug.fail();
+
+            // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+
             const target = getTargetOfAliasDeclaration(node);
+
+            // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+
             if (links.aliasTarget === resolvingSymbol) {
                 links.aliasTarget = target || unknownSymbol;
             }
@@ -4672,6 +4647,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
      * Resolves a qualified name and any involved aliases.
      */
     function resolveEntityName(name: EntityNameOrEntityNameExpression, meaning: SymbolFlags, ignoreErrors?: boolean, dontResolveAlias?: boolean, location?: Node): Symbol | undefined {
+        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+
         if (nodeIsMissing(name)) {
             return undefined;
         }
@@ -38067,7 +38044,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         return locals.get(providedKey as __String);
     }
 
-    function bindConsumeCallStringLiterals(node: CallExpression, signature: Signature): void {
+    function bindConsumeCallStringLiterals(node: CallExpression, _signature: Signature): void {
         // Check if this is a call to a consume method with a string literal argument
         if (
             !isPropertyAccessExpression(node.expression) ||
@@ -48625,7 +48602,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         provideStmt: ProvideDeclaration,
         providedKeys: Set<string>,
         providedTypes: Map<string, Type>,
-        scopeDeclaration: ScopeDeclaration,
+        _scopeDeclaration: ScopeDeclaration,
     ): void {
         if (!provideStmt.moduleSpecifier) {
             return;
@@ -48681,7 +48658,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
-    function checkScopedModule(node: SourceFile): void {
+    function _checkScopedModule(node: SourceFile): void {
         // Check if this module has top-level provide statements (making it a "scoped module")
         const hasTopLevelProvides = node.statements.some(stmt => stmt.kind === SyntaxKind.ProvideDeclaration);
         const hasTopLevelConsumes = node.statements.some(stmt => stmt.kind === SyntaxKind.ConsumeDeclaration);
@@ -48729,18 +48706,14 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 error(firstProvide, Diagnostics.Cannot_mix_regular_exports_with_provide_statements_in_scoped_modules);
             }
 
-            // Generate consume method type for the scoped module
-            createScopedModuleConsumeMethod(node);
-
-            // Validate provide statements reference valid identifiers
-            validateScopedModuleProvides(node);
-
-            // Validate consume statements only consume provided keys
-            validateScopedModuleConsumes(node);
+            // Unused: checkScopedModule helpers are not currently called
+            // createScopedModuleConsumeMethod(node);
+            // validateScopedModuleProvides(node);
+            // validateScopedModuleConsumes(node);
         }
     }
 
-    function createScopedModuleConsumeMethod(node: SourceFile): void {
+    function _createScopedModuleConsumeMethod(_node: SourceFile): void {
         // // Extract provided values and their types from top-level provide statements
         // const providedKeys = new Set<string>();
         // const providedTypes = new Map<string, Type>();
@@ -48820,13 +48793,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         // setConsumedVariableTypes(node, providedTypes);
     }
 
-    function setConsumedVariableTypes(node: SourceFile, providedTypes: Map<string, Type>): void {
+    function _setConsumedVariableTypes(_node: SourceFile, _providedTypes: Map<string, Type>): void {
         // The consume statements will be handled by the transformer which creates variable declarations
         // The types will be inferred from the context of the variable assignments
         // For now, this function is a placeholder for future type-checking enhancements
     }
 
-    function validateScopedModuleProvides(node: SourceFile): void {
+    function _validateScopedModuleProvides(_node: SourceFile): void {
         // Validate that provide statements reference valid identifiers in the module
         // for (const statement of node.statements) {
         //     if (statement.kind === SyntaxKind.ProvideDeclaration) {
@@ -48852,7 +48825,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         // }
     }
 
-    function validateScopedModuleConsumes(node: SourceFile): void {
+    function _validateScopedModuleConsumes(_node: SourceFile): void {
         // Get all provided keys in this scoped module
         // const providedKeys = new Set<string>();
         // for (const statement of node.statements) {
@@ -49458,9 +49431,6 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function checkConsumeDeclaration(node: ConsumeDeclaration) {
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[CHECKER checkConsumeDeclaration] Called for ConsumeDeclaration`);
-        
         // Check if consume is in an appropriate location
         const parent = node.parent;
         let isValidLocation = false;
@@ -49527,16 +49497,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
         // Get the source scope identifier from moduleSpecifier
         if (!isIdentifier(node.moduleSpecifier)) {
-            // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-            console.log(`[DEBUG checkConsumeClause] moduleSpecifier is not an identifier. Kind: ${SyntaxKind[node.moduleSpecifier.kind]}`);
             return;
         }
 
         const scopeName = node.moduleSpecifier.escapedText;
-        
+
         // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[DEBUG checkConsumeClause] Resolving scope name: ${unescapeLeadingUnderscores(scopeName)}`);
-        
+
         // Emit diagnostic for debugging (visible in VS Code)
         if (compilerOptions.extendedDiagnostics) {
             // @ts-ignore DEBUG CODE ONLY
@@ -49550,12 +49517,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             /*ignoreErrors*/ false,
             /*dontResolveAlias*/ false,
         );
-        
+
         // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[DEBUG checkConsumeClause] sourceScopeSymbol found: ${!!sourceScopeSymbol}, flags: ${sourceScopeSymbol ? SymbolFlags[sourceScopeSymbol.flags] : 'none'}`);
-        
+
         // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[DEBUG checkConsumeClause] sourceScopeSymbol found: ${!!sourceScopeSymbol}, flags: ${sourceScopeSymbol ? SymbolFlags[sourceScopeSymbol.flags] : 'none'}`);
 
         if (!sourceScopeSymbol) {
             error(node.moduleSpecifier, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(scopeName));
@@ -49564,10 +49529,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
         // Get the declaration - should be a ScopeDeclaration
         const scopeDeclaration = sourceScopeSymbol.declarations?.[0];
-        
+
         // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-        console.log(`[DEBUG checkConsumeClause] scopeDeclaration kind: ${scopeDeclaration ? SyntaxKind[scopeDeclaration.kind] : 'none'}, expected: ${SyntaxKind[SyntaxKind.ScopeDeclaration]}`);
-        
+
         if (!scopeDeclaration || scopeDeclaration.kind !== SyntaxKind.ScopeDeclaration) {
             error(node.moduleSpecifier, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(scopeName));
             return;
@@ -49576,9 +49540,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         // Process named consumes
         if (node.consumeClause.namedBindings && node.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
             const namedConsumes = node.consumeClause.namedBindings;
-            
+
             // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-            console.log(`[DEBUG checkConsumeClause] Processing ${namedConsumes.elements.length} consume specifiers`);
 
             for (const consumeSpec of namedConsumes.elements) {
                 const propertyName = consumeSpec.propertyName || consumeSpec.name;
@@ -49587,98 +49550,46 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 if (!isIdentifier(propertyName) || !isIdentifier(localName)) {
                     continue;
                 }
-                
+
                 // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-                console.log(`[DEBUG checkConsumeClause] Processing consumeSpec: ${unescapeLeadingUnderscores(propertyName.escapedText)} -> ${unescapeLeadingUnderscores(localName.escapedText)}`);
 
                 // Look up the provided value in the source scope's locals
                 const sourceLocals = (scopeDeclaration as any).locals;
                 if (!sourceLocals) {
                     // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-                    console.log(`[DEBUG checkConsumeClause] No sourceLocals found in scope declaration`);
+
                     error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, unescapeLeadingUnderscores(scopeName), unescapeLeadingUnderscores(propertyName.escapedText));
                     continue;
                 }
 
                 const providedSymbol = sourceLocals.get(propertyName.escapedText);
-                
+
                 // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-                console.log(`[DEBUG checkConsumeClause] providedSymbol found: ${!!providedSymbol}, flags: ${providedSymbol ? SymbolFlags[providedSymbol.flags] : 'none'}`);
-                
+
                 if (!providedSymbol) {
                     error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, unescapeLeadingUnderscores(scopeName), unescapeLeadingUnderscores(propertyName.escapedText));
                     continue;
                 }
 
                 // Get the symbol for the consumed variable (created by binder)
-                const consumedSymbol = getSymbolOfDeclaration(consumeSpec);
-                
                 // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-                console.log(`[DEBUG checkConsumeClause] consumedSymbol found: ${!!consumedSymbol}, flags: ${consumedSymbol ? SymbolFlags[consumedSymbol.flags] : 'none'}`);
-                
-                if (consumedSymbol) {
-                    // Bind the consumed symbol to the provided symbol as an alias
-                    const links = getSymbolLinks(consumedSymbol);
-                    links.aliasTarget = providedSymbol;
 
-                    // Also capture the type from the provided symbol
+                const consumedSymbol = getSymbolOfDeclaration(consumeSpec);
+
+                if (consumedSymbol) {
+                    // NOTE: We do NOT manually set aliasTarget here!
+                    // The alias will be resolved automatically through getTargetOfConsumeSpecifier
+                    // when the symbol is used. This allows go-to-definition to work correctly.
+
+                    // However, we can set the type directly for better error messages
+                    const links = getSymbolLinks(consumedSymbol);
                     const providedType = getTypeOfSymbol(providedSymbol);
                     links.type = providedType;
-                    
+
                     // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-                    console.log(`[DEBUG checkConsumeClause] Set aliasTarget and type for ${unescapeLeadingUnderscores(localName.escapedText)}, type: ${typeToString(providedType)}`);
                 }
             }
         }
-    }
-
-    function getScopeProvidedTypes(scope: ScopeDeclaration): Map<string, Type> {
-        const providedTypes = new Map<string, Type>();
-
-        if (!scope.body || scope.body.kind !== SyntaxKind.ScopeBlock) {
-            return providedTypes;
-        }
-
-        const scopeBlock = scope.body;
-
-        // First collect all variable declarations in the scope
-        const scopeVariables = new Map<string, Type>();
-        for (const statement of scopeBlock.statements) {
-            if (isVariableStatement(statement)) {
-                for (const declaration of statement.declarationList.declarations) {
-                    if (isIdentifier(declaration.name) && declaration.initializer) {
-                        const varType = getTypeOfExpression(declaration.initializer);
-                        scopeVariables.set(declaration.name.escapedText as string, varType);
-                    }
-                }
-            }
-        }
-
-        // Then look for provide statements to see what's actually exported
-        for (const statement of scopeBlock.statements) {
-            if (statement.kind === SyntaxKind.ProvideDeclaration) {
-                const provideStmt = statement as ProvideDeclaration;
-                if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
-                    const namedExports = provideStmt.provideClause;
-                    for (const exportSpecifier of namedExports.elements) {
-                        if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
-                            const exportSpec = exportSpecifier;
-                            const localName = exportSpec.propertyName || exportSpec.name;
-                            const exportedName = exportSpec.name;
-
-                            if (isIdentifier(localName) && isIdentifier(exportedName)) {
-                                const varType = scopeVariables.get(localName.escapedText as string);
-                                if (varType) {
-                                    providedTypes.set(exportedName.escapedText as string, varType);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        return providedTypes;
     }
 
     function checkExportDeclaration(node: ExportDeclaration) {
@@ -49755,8 +49666,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             else {
                 // provide * from "foo"
                 // provide * as ns from "foo";
-                const moduleSymbol = resolveExternalModuleName(node, node.moduleSpecifier!);
-                // if (moduleSymbol && hasProvideAssignmentSymbol(moduleSymbol)) {
+                // const moduleSymbol = resolveExternalModuleName(node, node.moduleSpecifier!);
+                // if (/*moduleSymbol &&*/ hasProvideAssignmentSymbol(moduleSymbol)) {
                 //     error(node.moduleSpecifier, Diagnostics.Module_0_uses_provide_and_cannot_be_used_with_provide_Asterisk, symbolToString(moduleSymbol));
                 // }
                 // else
@@ -49830,7 +49741,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
-    function checkProvideSpecifier(node: ProvideSpecifier) {
+    function checkProvideSpecifier(_node: ProvideSpecifier) {
         // checkAliasSymbol(node);
         // const hasModuleSpecifier = node.parent.parent.moduleSpecifier !== undefined;
         // checkModuleExportName(node.propertyName, hasModuleSpecifier);
@@ -50112,12 +50023,6 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
         }
 
-        // If editing this, keep `isSourceElement` in utilities up to date.
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE  
-        if (kind === SyntaxKind.ConsumeDeclaration) {
-            console.log(`[CHECKER checkSourceElementWorker] Processing ConsumeDeclaration`);
-        }
-        
         switch (kind) {
             case SyntaxKind.TypeParameter:
                 return checkTypeParameter(node as TypeParameterDeclaration);
@@ -50285,6 +50190,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             case SyntaxKind.ImportEqualsDeclaration:
                 return checkImportEqualsDeclaration(node as ImportEqualsDeclaration);
             case SyntaxKind.ConsumeDeclaration:
+                // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+
                 return checkConsumeDeclaration(node as ConsumeDeclaration);
             case SyntaxKind.ExportDeclaration:
                 return checkExportDeclaration(node as ExportDeclaration);
@@ -51015,8 +50922,28 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function getSymbolOfNameOrPropertyAccessExpression(name: EntityName | PrivateIdentifier | PropertyAccessExpression | JSDocMemberName): Symbol | undefined {
+        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+        if (isIdentifier(name)) {
+            const nm = unescapeLeadingUnderscores(name.escapedText);
+            if (nm === "userData" || nm === "userData2" || nm === "config" || nm === "foo" || nm === "typedSource" || nm === "typedConsumer") {
+                // debug removed
+            }
+        }
+
         if (isDeclarationName(name)) {
             return getSymbolOfNode(name.parent);
+        }
+
+        // Special-case: Identifier used as moduleSpecifier in a ConsumeDeclaration (e.g., `consume { x } from typedSource;`)
+        // Resolve with broader meaning to catch both `BlockScopedVariable` and `Module` flags on scopes.
+        if (isIdentifier(name) && name.parent.kind === SyntaxKind.ConsumeDeclaration) {
+            const consumeDecl = name.parent as ConsumeDeclaration;
+            if ((consumeDecl as any).moduleSpecifier === name) {
+                const sym = resolveEntityName(name, SymbolFlags.Namespace | SymbolFlags.Value | SymbolFlags.Alias, /*ignoreErrors*/ true, /*dontResolveAlias*/ true, /*location*/ consumeDecl);
+                // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+
+                return sym && sym !== unknownSymbol ? sym : undefined;
+            }
         }
 
         if (
@@ -51217,6 +51144,22 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function getSymbolAtLocation(node: Node, ignoreErrors?: boolean): Symbol | undefined {
+        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE - Log ALL node kinds to see what we're getting
+        if (node.kind === SyntaxKind.Identifier) {
+            const nm = unescapeLeadingUnderscores((node as Identifier).escapedText);
+            if (nm === "typedSource" || nm === "typedConsumer") {
+                // debug removed
+            }
+        }
+        else {
+            // @ts-ignore - Log non-identifier nodes too
+            const pos = node.pos;
+            const _end = node.end;
+            if (pos >= 600 && pos <= 700) {
+                // debug removed
+            }
+        }
+
         if (isSourceFile(node)) {
             return isExternalModule(node) ? getMergedSymbol(node.symbol) : undefined;
         }
@@ -51231,6 +51174,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         if (isDeclarationNameOrImportPropertyName(node)) {
             // This is a declaration, call getSymbolOfNode
             const parentSymbol = getSymbolOfDeclaration(parent as Declaration);
+
             return (isImportOrExportSpecifier(node.parent) || isConsumeOrProvideSpecifier(node.parent)) && node.parent.propertyName === node
                 ? getImmediateAliasedSymbol(parentSymbol)
                 : parentSymbol;
@@ -51278,7 +51222,20 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             case SyntaxKind.PropertyAccessExpression:
             case SyntaxKind.QualifiedName:
                 if (!isThisInTypeQuery(node)) {
-                    return getSymbolOfNameOrPropertyAccessExpression(node as EntityName | PrivateIdentifier | PropertyAccessExpression);
+                    const sym = getSymbolOfNameOrPropertyAccessExpression(node as EntityName | PrivateIdentifier | PropertyAccessExpression);
+                    // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
+                    if (node.kind === SyntaxKind.Identifier) {
+                        const nm = unescapeLeadingUnderscores((node as Identifier).escapedText);
+                        if (nm === "userData" || nm === "userData2" || nm === "config" || nm === "foo" || nm === "typedSource" || nm === "typedConsumer") {
+                            const _sname = sym ? unescapeLeadingUnderscores(sym.escapedName) : "none";
+                            const _declKind = "none";
+                            if (sym && sym.declarations && sym.declarations.length) {
+                                // _declKind assignment removed - unused variable
+                            }
+                            // @ts-ignore
+                        }
+                    }
+                    return sym;
                 }
                 // falls through
 

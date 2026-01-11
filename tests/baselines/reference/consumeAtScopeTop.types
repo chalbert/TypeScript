@@ -9,8 +9,8 @@ scope myScope {
 
     // This should be valid - consume at top of scope
     consume { value };
->value : any
->      : ^^^
+>value : 42
+>      : ^^
 > : any
 > : ^^^
     
@@ -23,8 +23,8 @@ scope myScope {
     
     // Provide using export specifier syntax (not object literal)
     provide { value };
->value : any
->      : ^^^
+>value : 42
+>      : ^^
 }
 
 export {};
