@@ -14,10 +14,8 @@ consume { config, settings };
 // Now config and settings should be available with their types
 const configValue = config;    // Should be { apiUrl: string; timeout: number; }
 >configValue : Symbol(configValue, Decl(scopedModuleConsumer.ts, 9, 5))
->config : Symbol(config, Decl(scopedModuleConsumer.ts, 6, 9))
 
 const settingsValue = settings; // Should be { theme: string; language: string; }
 >settingsValue : Symbol(settingsValue, Decl(scopedModuleConsumer.ts, 10, 5))
->settings : Symbol(settings, Decl(scopedModuleConsumer.ts, 6, 17))
 
 export {};

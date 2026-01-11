@@ -17,7 +17,5 @@ provide { value };
 consume { value };
 >value : 42
 >      : ^^
-> : any
-> : ^^^
 
 export {};

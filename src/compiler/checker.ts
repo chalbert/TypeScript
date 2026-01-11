@@ -4199,7 +4199,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
     function getTargetOfConsumeClause(node: ConsumeClause, dontResolveAlias: boolean): Symbol | undefined {
         const consumeDeclaration = node.parent;
-        if (!isIdentifier(consumeDeclaration.moduleSpecifier)) {
+        if (!consumeDeclaration.moduleSpecifier || !isIdentifier(consumeDeclaration.moduleSpecifier)) {
             return undefined;
         }
 
@@ -4216,7 +4216,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
     function getTargetOfNamespaceConsume(node: NamespaceConsume, dontResolveAlias: boolean): Symbol | undefined {
         const consumeDeclaration = node.parent.parent;
-        if (!isIdentifier(consumeDeclaration.moduleSpecifier)) {
+        if (!consumeDeclaration.moduleSpecifier || !isIdentifier(consumeDeclaration.moduleSpecifier)) {
             return undefined;
         }
 
@@ -4239,7 +4239,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
 
         // Case 1: Consuming from a local scope (identifier)
-        if (isIdentifier(consumeDeclaration.moduleSpecifier)) {
+        if (consumeDeclaration.moduleSpecifier && isIdentifier(consumeDeclaration.moduleSpecifier)) {
             // Resolve the source scope symbol
             const sourceScopeSymbol = resolveEntityName(
                 consumeDeclaration.moduleSpecifier,
@@ -4268,7 +4268,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
 
         // Case 2: Consuming from an external module (string literal)
-        if (isStringLiteral(consumeDeclaration.moduleSpecifier)) {
+        if (consumeDeclaration.moduleSpecifier && isStringLiteral(consumeDeclaration.moduleSpecifier)) {
             // Resolve the external module
             const moduleSymbol = resolveExternalModuleName(consumeDeclaration, consumeDeclaration.moduleSpecifier);
             if (!moduleSymbol) {
@@ -4288,6 +4288,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             const moduleType = getTypeOfSymbol(moduleSymbol);
             const providedSymbol = getPropertyOfType(moduleType, propertyName.escapedText);
             return providedSymbol;
+        }
+
+        // Case 3: Consuming from the current scope (no module specifier)
+        if (!consumeDeclaration.moduleSpecifier) {
+            const parent = consumeDeclaration.parent as any;
+            const locals: SymbolTable | undefined = parent?.locals;
+            return locals?.get(propertyName.escapedText);
         }
 
         return undefined;
@@ -49518,7 +49525,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function checkConsumeClause(node: ConsumeDeclaration): void {
-        if (!node.consumeClause || !node.moduleSpecifier) {
+        if (!node.consumeClause) {
+            return;
+        }
+
+        // No module specifier -> consume from current scope
+        if (!node.moduleSpecifier) {
+            checkConsumeFromCurrentScope(node);
             return;
         }
 
@@ -49535,8 +49548,49 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
+    function checkConsumeFromCurrentScope(node: ConsumeDeclaration): void {
+        if (!node.consumeClause) {
+            return;
+        }
+
+        const parent = node.parent as any;
+        const scopeLocals: SymbolTable | undefined = parent?.locals;
+
+        if (!scopeLocals) {
+            return;
+        }
+
+        if (node.consumeClause.namedBindings && node.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
+            const namedConsumes = node.consumeClause.namedBindings;
+
+            for (const consumeSpec of namedConsumes.elements) {
+                const propertyName = consumeSpec.propertyName || consumeSpec.name;
+                const localName = consumeSpec.name;
+
+                if (!isIdentifier(propertyName) || !isIdentifier(localName)) {
+                    continue;
+                }
+
+                const providedSymbol = scopeLocals.get(propertyName.escapedText);
+
+                if (!providedSymbol) {
+                    error(propertyName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(propertyName.escapedText));
+                    continue;
+                }
+
+                const consumedSymbol = getSymbolOfDeclaration(consumeSpec);
+
+                if (consumedSymbol) {
+                    const links = getSymbolLinks(consumedSymbol);
+                    const providedType = getTypeOfSymbol(providedSymbol);
+                    links.type = providedType;
+                }
+            }
+        }
+    }
+
     function checkConsumFromScope(node: ConsumeDeclaration): void {
-        if (!isIdentifier(node.moduleSpecifier) || !node.consumeClause) {
+        if (!node.moduleSpecifier || !isIdentifier(node.moduleSpecifier) || !node.consumeClause) {
             return;
         }
 
@@ -49603,7 +49657,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function checkConsumeFromExternalModule(node: ConsumeDeclaration): void {
-        if (!isStringLiteral(node.moduleSpecifier) || !node.consumeClause) {
+        if (!node.moduleSpecifier || !isStringLiteral(node.moduleSpecifier) || !node.consumeClause) {
             return;
         }
 

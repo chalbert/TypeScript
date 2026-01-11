@@ -1,9 +1,7 @@
 consumeInBlock.ts(8,5): error TS991473: A consume declaration can only be used at the top level of a module.
-consumeInBlock.ts(8,22): error TS2304: Cannot find name ''.
-consumeInBlock.ts(8,22): error TS1005: 'from' expected.
 
 
-==== consumeInBlock.ts (3 errors) ====
+==== consumeInBlock.ts (1 errors) ====
     // Test consume statements inside blocks
     
     const value = 10;
@@ -14,10 +12,6 @@ consumeInBlock.ts(8,22): error TS1005: 'from' expected.
         consume { value };
         ~~~~~~~~~~~~~~~~~~
 !!! error TS991473: A consume declaration can only be used at the top level of a module.
-                         
-!!! error TS2304: Cannot find name ''.
-                         ~
-!!! error TS1005: 'from' expected.
     }
     
     export {};

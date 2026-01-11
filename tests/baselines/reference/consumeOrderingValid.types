@@ -13,8 +13,6 @@ consume { config, settings };
 >       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >settings : { theme: string; language: string; }
 >         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> : any
-> : ^^^
 
 const config = { apiUrl: "https://api.com", timeout: 5000 };
 >config : { apiUrl: string; timeout: number; }

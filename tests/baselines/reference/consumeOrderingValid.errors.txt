@@ -1,9 +1,7 @@
 consumeOrderingValid.ts(3,16): error TS2307: Cannot find module 'fs' or its corresponding type declarations.
-consumeOrderingValid.ts(6,29): error TS2304: Cannot find name ''.
-consumeOrderingValid.ts(6,29): error TS1005: 'from' expected.
 
 
-==== consumeOrderingValid.ts (3 errors) ====
+==== consumeOrderingValid.ts (1 errors) ====
     // Test valid consume statement ordering at module level
     
     import fs from 'fs';
@@ -12,10 +10,6 @@ consumeOrderingValid.ts(6,29): error TS1005: 'from' expected.
     
     // This should be valid - consume after imports
     consume { config, settings };
-                                
-!!! error TS2304: Cannot find name ''.
-                                ~
-!!! error TS1005: 'from' expected.
     
     const config = { apiUrl: "https://api.com", timeout: 5000 };
     const settings = { theme: "dark", language: "en" };

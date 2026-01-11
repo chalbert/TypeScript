@@ -1,54 +1,39 @@
 //// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
 
 === externalModule.ts ===
-const version = "1.0.0";
->version : Symbol(version, Decl(externalModule.ts, 0, 5))
-
-provide { version };
->version : Symbol(version, Decl(externalModule.ts, 1, 9))
-
-export {};
-
-=== typedScopeConsume.ts ===
-// interface UserData {
-//     id: number;
-//     name: string;
-//     role: string;
-// }
-
 interface Config {
->Config : Symbol(Config, Decl(typedScopeConsume.ts, 0, 0))
+>Config : Symbol(Config, Decl(externalModule.ts, 0, 0))
 
     environment: string;
->environment : Symbol(Config.environment, Decl(typedScopeConsume.ts, 6, 18))
+>environment : Symbol(Config.environment, Decl(externalModule.ts, 0, 18))
 
     debug: boolean;
->debug : Symbol(Config.debug, Decl(typedScopeConsume.ts, 7, 24))
+>debug : Symbol(Config.debug, Decl(externalModule.ts, 1, 24))
 }
 
 
 scope typedSource {
     // const userData: UserData = { id: 1, name: "John", role: "admin" };
     const config: Config = { environment: "production", debug: false };
->config : Symbol(config, Decl(typedScopeConsume.ts, 14, 9))
->Config : Symbol(Config, Decl(typedScopeConsume.ts, 0, 0))
->environment : Symbol(environment, Decl(typedScopeConsume.ts, 14, 28))
->debug : Symbol(debug, Decl(typedScopeConsume.ts, 14, 55))
+>config : Symbol(config, Decl(externalModule.ts, 8, 9))
+>Config : Symbol(Config, Decl(externalModule.ts, 0, 0))
+>environment : Symbol(environment, Decl(externalModule.ts, 8, 28))
+>debug : Symbol(debug, Decl(externalModule.ts, 8, 55))
 
     // const version = "1.0.0";
     
     // provide { userData as userData2, config, version };
     provide { config };
->config : Symbol(typedSource.config, Decl(typedScopeConsume.ts, 18, 13))
+>config : Symbol(typedSource.config, Decl(externalModule.ts, 12, 13))
 }
 
 scope typedConsumer {
     consume { config } from typedSource;
->config : Symbol(config, Decl(typedScopeConsume.ts, 22, 13))
->typedSource : Symbol(typedSource, Decl(typedScopeConsume.ts, 9, 1))
+>config : Symbol(config, Decl(externalModule.ts, 16, 13))
+>typedSource : Symbol(typedSource, Decl(externalModule.ts, 3, 1))
 
-    consume { version } from './externalModule';
->version : Symbol(version, Decl(typedScopeConsume.ts, 23, 13))
+    consume { version } from 'externalModule';
+>version : Symbol(version, Decl(externalModule.ts, 17, 13))
 }
 
 // console.log(typedSource.name === 'typedSource');

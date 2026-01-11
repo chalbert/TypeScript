@@ -1,0 +1,58 @@
+//// [tests/cases/compiler/scope/passing/registrySupport.ts] ////
+
+=== registrySupport.ts ===
+scope testScope {
+>testScope : error
+
+    // Default registry
+    const version = "1.0.0";
+>version : "1.0.0"
+>        : ^^^^^^^
+>"1.0.0" : "1.0.0"
+>        : ^^^^^^^
+
+    provide { version };
+>version : "1.0.0"
+>        : ^^^^^^^
+    
+    // Named registry
+    const appName = "MyApp";
+>appName : "MyApp"
+>        : ^^^^^^^
+>"MyApp" : "MyApp"
+>        : ^^^^^^^
+
+    provide { appName } in 'appRegistry';
+>appName : "MyApp"
+>        : ^^^^^^^
+    
+    // Consume from default registry
+    consume { version };
+>version : "1.0.0"
+>        : ^^^^^^^
+    
+    // Consume from named registry
+    consume { appName } in 'appRegistry';
+>appName : "MyApp"
+>        : ^^^^^^^
+}
+
+// Test consuming with registry (should work if registry exists in scope)
+scope testScope2 {
+>testScope2 : error
+
+    const config = { debug: true };
+>config : { debug: boolean; }
+>       : ^^^^^^^^^^^^^^^^^^^
+>{ debug: true } : { debug: boolean; }
+>                : ^^^^^^^^^^^^^^^^^^^
+>debug : boolean
+>      : ^^^^^^^
+>true : true
+>     : ^^^^
+
+    provide { config } in 'debugRegistry';
+>config : { debug: boolean; }
+>       : ^^^^^^^^^^^^^^^^^^^
+}
+

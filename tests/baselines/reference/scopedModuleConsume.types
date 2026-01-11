@@ -43,8 +43,6 @@ consume { config, settings };
 >       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >settings : { theme: string; language: string; }
 >         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> : any
-> : ^^^
 
 export {};
 

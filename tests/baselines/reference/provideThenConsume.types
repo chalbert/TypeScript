@@ -23,8 +23,7 @@ provide { externalValue, value };
 >      : ^^^
 
 scope provideThenConsume {
->provideThenConsume : any
->                   : ^^^
+>provideThenConsume : error
 
     // This should be valid - provide first, then consume
     const exportedValue = 42;
@@ -38,10 +37,7 @@ scope provideThenConsume {
 >              : ^^
 
     consume { externalValue };
->externalValue : any
->              : ^^^
-> : any
-> : ^^^
+>externalValue : error
     
     // Use the consumed value
     const processed = externalValue * 2;
@@ -49,8 +45,7 @@ scope provideThenConsume {
 >          : ^^^^^^
 >externalValue * 2 : number
 >                  : ^^^^^^
->externalValue : any
->              : ^^^
+>externalValue : error
 >2 : 2
 >  : ^
     
@@ -60,29 +55,21 @@ scope provideThenConsume {
 }
 
 scope consumeOnly {
->consumeOnly : any
->            : ^^^
+>consumeOnly : error
 
     // This should still be valid - consume at top when no provides
     consume { value };
->value : any
->      : ^^^
-> : any
-> : ^^^
+>value : error
     
     const result = value + 1;
->result : any
->       : ^^^
->value + 1 : any
->          : ^^^
->value : any
->      : ^^^
+>result : error
+>value + 1 : error
+>value : error
 >1 : 1
 >  : ^
 
     provide { result };
->result : any
->       : ^^^
+>result : error
 }
 
 export {};

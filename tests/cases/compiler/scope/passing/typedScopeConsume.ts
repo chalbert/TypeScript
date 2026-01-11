@@ -21,7 +21,7 @@ scope typedSource {
 
 scope typedConsumer {
     consume { config } from typedSource;
-    consume { version } from './externalModule';
+    consume { version } from 'externalModule';
 }
 
 // console.log(typedSource.name === 'typedSource');

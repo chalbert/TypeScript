@@ -1,25 +1,6 @@
 //// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
 
 === externalModule.ts ===
-const version = "1.0.0";
->version : "1.0.0"
->        : ^^^^^^^
->"1.0.0" : "1.0.0"
->        : ^^^^^^^
-
-provide { version };
->version : "1.0.0"
->        : ^^^^^^^
-
-export {};
-
-=== typedScopeConsume.ts ===
-// interface UserData {
-//     id: number;
-//     name: string;
-//     role: string;
-// }
-
 interface Config {
     environment: string;
 >environment : string
@@ -65,7 +46,7 @@ scope typedConsumer {
 >       : ^^^^^^
 >typedSource : error
 
-    consume { version } from './externalModule';
+    consume { version } from 'externalModule';
 >version : error
 }
 

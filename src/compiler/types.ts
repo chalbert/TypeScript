@@ -3403,6 +3403,7 @@ export interface ProvideDeclaration extends DeclarationStatement {
     readonly parent: SourceFile | ModuleBlock | ScopeBlock;
     readonly provideClause?: NamedProvideBindings;
     readonly moduleSpecifier?: Expression;
+    readonly registryName?: StringLiteral;
 }
 
 export interface ConsumeDeclaration extends Statement {
@@ -3410,7 +3411,8 @@ export interface ConsumeDeclaration extends Statement {
     readonly parent: SourceFile | ModuleBlock | ScopeBlock;
     readonly consumeClause?: ConsumeClause;
     /** If this is not a StringLiteral it will be a grammar error. */
-    readonly moduleSpecifier: Expression;
+    readonly moduleSpecifier?: Expression;
+    readonly registryName?: StringLiteral;
 }
 
 export interface ConsumeSpecifier extends NamedDeclaration {
@@ -9197,10 +9199,10 @@ export interface NodeFactory {
     updateScopeDeclaration(node: ScopeDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier | undefined, body: ScopeBlock): ScopeDeclaration;
     createScopeBlock(statements: readonly Statement[]): ScopeBlock;
     updateScopeBlock(node: ScopeBlock, statements: readonly ProvideDeclaration[]): ScopeBlock;
-    createProvideDeclaration(exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined): ProvideDeclaration;
-    updateProvideDeclaration(node: ProvideDeclaration, exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined): ProvideDeclaration;
-    createConsumeDeclaration(consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined): ConsumeDeclaration;
-    updateConsumeDeclaration(node: ConsumeDeclaration, consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined): ConsumeDeclaration;
+    createProvideDeclaration(exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined, registryName?: StringLiteral): ProvideDeclaration;
+    updateProvideDeclaration(node: ProvideDeclaration, exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined, registryName?: StringLiteral): ProvideDeclaration;
+    createConsumeDeclaration(consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined, registryName?: StringLiteral): ConsumeDeclaration;
+    updateConsumeDeclaration(node: ConsumeDeclaration, consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined, registryName?: StringLiteral): ConsumeDeclaration;
     createConsumeSpecifier(propertyName: ModuleExportName | undefined, name: Identifier): ConsumeSpecifier;
     updateConsumeSpecifier(node: ConsumeSpecifier, propertyName: ModuleExportName | undefined, name: Identifier): ConsumeSpecifier;
     createNamedConsumes(elements: readonly ConsumeSpecifier[]): NamedConsumes;

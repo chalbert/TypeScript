@@ -1,17 +1,6 @@
 //// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
 
 //// [externalModule.ts]
-const version = "1.0.0";
-provide { version };
-export {};
-
-//// [typedScopeConsume.ts]
-// interface UserData {
-//     id: number;
-//     name: string;
-//     role: string;
-// }
-
 interface Config {
     environment: string;
     debug: boolean;
@@ -29,7 +18,7 @@ scope typedSource {
 
 scope typedConsumer {
     consume { config } from typedSource;
-    consume { version } from './externalModule';
+    consume { version } from 'externalModule';
 }
 
 // console.log(typedSource.name === 'typedSource');
@@ -82,14 +71,6 @@ export {};
 
 
 //// [externalModule.js]
-const version = "1.0.0";
-export {};
-//// [typedScopeConsume.js]
-// interface UserData {
-//     id: number;
-//     name: string;
-//     role: string;
-// }
 // const userData: UserData = { id: 1, name: "John", role: "admin" };
 const config = { environment: "production", debug: false };
 const typedSource = { name: "typedSource", __provided_config: config, async consume(key) { switch (key) {

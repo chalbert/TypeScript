@@ -4638,12 +4638,15 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     function createProvideDeclaration(
         provideClause: NamedProvideBindings | undefined,
         moduleSpecifier: Expression,
+        registryName: StringLiteral | undefined,
     ) {
         const node = createBaseDeclaration<ProvideDeclaration>(SyntaxKind.ProvideDeclaration);
         node.provideClause = provideClause;
         node.moduleSpecifier = moduleSpecifier;
+        node.registryName = registryName;
         node.transformFlags |= propagateChildFlags(node.provideClause) |
             propagateChildFlags(node.moduleSpecifier) |
+            propagateChildFlags(node.registryName) |
             TransformFlags.ContainsTypeScript;
         return node;
     }
@@ -4653,23 +4656,28 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         node: ProvideDeclaration,
         namedProvides: NamedProvides | undefined,
         moduleSpecifier: Expression,
+        registryName: StringLiteral | undefined,
     ) {
         return node.provideClause !== namedProvides
                 || node.moduleSpecifier !== moduleSpecifier
-            ? update(createProvideDeclaration(namedProvides, moduleSpecifier), node)
+                || node.registryName !== registryName
+            ? update(createProvideDeclaration(namedProvides, moduleSpecifier, registryName), node)
             : node;
     }
 
     // @api
     function createConsumeDeclaration(
         consumeClause: ConsumeClause | undefined,
-        moduleSpecifier: Expression,
+        moduleSpecifier: Expression | undefined,
+        registryName: StringLiteral | undefined,
     ): ConsumeDeclaration {
         const node = createBaseNode<ConsumeDeclaration>(SyntaxKind.ConsumeDeclaration);
         node.consumeClause = consumeClause;
         node.moduleSpecifier = moduleSpecifier;
+        node.registryName = registryName;
         node.transformFlags |= propagateChildFlags(node.consumeClause) |
-            propagateChildFlags(node.consumeClause) |
+            propagateChildFlags(node.moduleSpecifier) |
+            propagateChildFlags(node.registryName) |
             TransformFlags.ContainsTypeScript;
         node.transformFlags &= ~TransformFlags.ContainsPossibleTopLevelAwait; // always parsed in an Await context
         return node;
@@ -4679,11 +4687,13 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     function updateConsumeDeclaration(
         node: ConsumeDeclaration,
         consumeClause: ConsumeClause | undefined,
-        moduleSpecifier: Expression,
+        moduleSpecifier: Expression | undefined,
+        registryName: StringLiteral | undefined,
     ) {
         return node.consumeClause !== consumeClause
                 || node.moduleSpecifier !== moduleSpecifier
-            ? update(createConsumeDeclaration(consumeClause, moduleSpecifier), node)
+                || node.registryName !== registryName
+            ? update(createConsumeDeclaration(consumeClause, moduleSpecifier, registryName), node)
             : node;
     }
 

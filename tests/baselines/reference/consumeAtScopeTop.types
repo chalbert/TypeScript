@@ -4,15 +4,12 @@
 // Test valid consume at top of scope
 
 scope myScope {
->myScope : any
->        : ^^^
+>myScope : error
 
     // This should be valid - consume at top of scope
     consume { value };
 >value : 42
 >      : ^^
-> : any
-> : ^^^
     
     // Define the value we want to provide
     const value = 42;

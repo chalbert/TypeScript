@@ -8410,8 +8410,12 @@ namespace Parser {
                 moduleSpecifier = parseModuleSpecifier();
             }
         }
+        let registryName: StringLiteral | undefined;
+        if (parseOptional(SyntaxKind.InKeyword)) {
+            registryName = parseLiteralNode() as StringLiteral;
+        }
         parseSemicolon();
-        const node = factory.createProvideDeclaration(provideClause, moduleSpecifier);
+        const node = factory.createProvideDeclaration(provideClause, moduleSpecifier, registryName);
         return finishNode(node, pos);
     }
 
@@ -8427,10 +8431,17 @@ namespace Parser {
         }
 
         const consumeClause = tryParseConsumeClause(identifier, afterImportPos);
-        const moduleSpecifier = parseModuleSpecifier();
+        let moduleSpecifier: Expression | undefined;
+        if (parseOptional(SyntaxKind.FromKeyword)) {
+            moduleSpecifier = parseModuleSpecifier();
+        }
 
+        let registryName: StringLiteral | undefined;
+        if (parseOptional(SyntaxKind.InKeyword)) {
+            registryName = parseLiteralNode() as StringLiteral;
+        }
         parseSemicolon();
-        const node = factory.createConsumeDeclaration(consumeClause, moduleSpecifier);
+        const node = factory.createConsumeDeclaration(consumeClause, moduleSpecifier, registryName);
         return finishNode(node, pos);
     }
 
@@ -8586,7 +8597,7 @@ namespace Parser {
     }
     function tryParseConsumeClause(identifier: Identifier | undefined, pos: number) {
         // ConsumeDeclaration:
-        //  consume ConsumeClause from ModuleSpecifier ;
+        //  consume ConsumeClause [from ModuleSpecifier] ;
         //  consume ModuleSpecifier;
         let consumeClause: ConsumeClause | undefined;
         if (
@@ -8595,7 +8606,6 @@ namespace Parser {
             token() === SyntaxKind.OpenBraceToken // import {
         ) {
             consumeClause = parseConsumeClause(identifier, pos);
-            parseExpected(SyntaxKind.FromKeyword);
         }
         return consumeClause;
     }
