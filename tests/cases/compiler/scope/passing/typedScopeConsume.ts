@@ -2,11 +2,7 @@
 // @module: es2022
 // @strict: true
 
-// interface UserData {
-//     id: number;
-//     name: string;
-//     role: string;
-// }
+// @Filename: externalModule.ts
 
 interface Config {
     environment: string;
@@ -25,6 +21,7 @@ scope typedSource {
 
 scope typedConsumer {
     consume { config } from typedSource;
+    consume { version } from './externalModule';
 }
 
 // console.log(typedSource.name === 'typedSource');

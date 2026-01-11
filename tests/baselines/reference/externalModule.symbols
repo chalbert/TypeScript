@@ -1,0 +1,9 @@
+//// [tests/cases/compiler/scope/passing/externalModule.ts] ////
+
+=== externalModule.ts ===
+const version = "1.0.0";
+>version : Symbol(version, Decl(externalModule.ts, 0, 5))
+
+provide { version };
+>version : Symbol(version, Decl(externalModule.ts, 2, 9))
+

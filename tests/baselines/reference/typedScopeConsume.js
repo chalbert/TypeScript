@@ -1,5 +1,10 @@
 //// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
 
+//// [externalModule.ts]
+const version = "1.0.0";
+provide { version };
+export {};
+
 //// [typedScopeConsume.ts]
 // interface UserData {
 //     id: number;
@@ -24,6 +29,7 @@ scope typedSource {
 
 scope typedConsumer {
     consume { config } from typedSource;
+    consume { version } from './externalModule';
 }
 
 // console.log(typedSource.name === 'typedSource');
@@ -75,6 +81,9 @@ export {};
 // }
 
 
+//// [externalModule.js]
+const version = "1.0.0";
+export {};
 //// [typedScopeConsume.js]
 // interface UserData {
 //     id: number;
