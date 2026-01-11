@@ -1,0 +1,49 @@
+//// [tests/cases/compiler/scope/failing/registryValidation.ts] ////
+
+=== registryValidation.ts ===
+scope sourceScope {
+>sourceScope : any
+>            : ^^^
+
+    consume { foo }; // error: foo is only provided in registry "alpha"
+>foo : 1
+>    : ^
+
+    const foo = 1;
+>foo : 1
+>    : ^
+>1 : 1
+>  : ^
+
+    const bar = 2;
+>bar : 2
+>    : ^
+>2 : 2
+>  : ^
+
+    provide { foo } in 'alpha';
+>foo : 1
+>    : ^
+
+    provide { bar };
+>bar : 2
+>    : ^
+}
+
+scope consumerScope {
+>consumerScope : any
+>              : ^^^
+
+    consume { foo } from sourceScope in 'beta'; // error: registry "beta" is unknown on sourceScope
+>foo : 1
+>    : ^
+>sourceScope : any
+>            : ^^^
+
+    consume { bar } from sourceScope in 'alpha'; // error: bar is not provided in registry "alpha"
+>bar : 2
+>    : ^
+>sourceScope : any
+>            : ^^^
+}
+

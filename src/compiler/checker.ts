@@ -49596,12 +49596,6 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         const registryKey = getRegistryKey(node.registryName);
         const registryProvides = providedTypesByRegistry.get(registryKey);
 
-        if (!registryProvides || registryProvides.size === 0) {
-            const targetNode = node.registryName ?? node;
-            error(targetNode, Diagnostics.Cannot_find_name_0, registryKey);
-            return;
-        }
-
         if (node.consumeClause.namedBindings && node.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
             const namedConsumes = node.consumeClause.namedBindings;
 
@@ -49613,10 +49607,30 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     continue;
                 }
 
-                const providedType = registryProvides.get(propertyName.escapedText as string);
+                const key = propertyName.escapedText as string;
+                const providedType = registryProvides && registryProvides.get(key);
 
                 if (!providedType) {
-                    error(propertyName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(propertyName.escapedText));
+                    // Find if the key exists in any other registry
+                    let foundRegistry: string | undefined;
+                    forEachEntry(providedTypesByRegistry, (types, reg) => {
+                        if (reg !== registryKey && types.has(key)) {
+                            foundRegistry = reg;
+                        }
+                    });
+
+                    if (foundRegistry) {
+                        // If no registry was requested, indicate where it is available
+                        if (!node.registryName) {
+                            error(propertyName, Diagnostics.Name_0_is_only_provided_in_registry_1, unescapeLeadingUnderscores(propertyName.escapedText), foundRegistry);
+                        }
+                        else {
+                            error(propertyName, Diagnostics.Name_0_is_not_provided_in_registry_1, unescapeLeadingUnderscores(propertyName.escapedText), registryKey);
+                        }
+                    }
+                    else {
+                        error(propertyName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(propertyName.escapedText));
+                    }
                     continue;
                 }
 
@@ -49661,11 +49675,12 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         const providedTypesByRegistry = collectProvidedTypes(scopeDeclaration as ScopeDeclaration);
         const registryKey = getRegistryKey(node.registryName);
         const registryProvides = providedTypesByRegistry.get(registryKey);
-
-        if (!registryProvides || registryProvides.size === 0) {
-            const targetNode = node.registryName ?? node.moduleSpecifier;
-            error(targetNode, Diagnostics.Cannot_find_name_0, registryKey);
-            return;
+        if (!registryProvides) {
+            if (node.registryName) {
+                error(node.registryName, Diagnostics.Registry_0_is_unknown_on_scope_1, registryKey, unescapeLeadingUnderscores(scopeName));
+                return;
+            }
+            // No registry provided: proceed to per-specifier checks to possibly suggest available registries
         }
 
         // Process named consumes
@@ -49680,10 +49695,29 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     continue;
                 }
 
-                const providedType = registryProvides.get(propertyName.escapedText as string);
+                const key = propertyName.escapedText as string;
+                const providedType = registryProvides && registryProvides.get(key);
 
                 if (!providedType) {
-                    error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, unescapeLeadingUnderscores(scopeName), unescapeLeadingUnderscores(propertyName.escapedText));
+                    // See if another registry provides it
+                    let foundRegistry: string | undefined;
+                    forEachEntry(providedTypesByRegistry, (types, reg) => {
+                        if (reg !== registryKey && types.has(key)) {
+                            foundRegistry = reg;
+                        }
+                    });
+
+                    if (foundRegistry) {
+                        if (!node.registryName) {
+                            error(propertyName, Diagnostics.Name_0_is_only_provided_in_registry_1, unescapeLeadingUnderscores(propertyName.escapedText), foundRegistry);
+                        }
+                        else {
+                            error(propertyName, Diagnostics.Name_0_is_not_provided_in_registry_1, unescapeLeadingUnderscores(propertyName.escapedText), registryKey);
+                        }
+                    }
+                    else {
+                        error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, unescapeLeadingUnderscores(scopeName), unescapeLeadingUnderscores(propertyName.escapedText));
+                    }
                     continue;
                 }
 

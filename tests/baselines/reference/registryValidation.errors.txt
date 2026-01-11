@@ -1,0 +1,25 @@
+registryValidation.ts(2,15): error TS18064: Name 'foo' is only provided in registry 'alpha'.
+registryValidation.ts(10,41): error TS18062: Registry 'beta' is unknown on scope 'sourceScope'.
+registryValidation.ts(11,15): error TS18063: Name 'bar' is not provided in registry 'alpha'.
+
+
+==== registryValidation.ts (3 errors) ====
+    scope sourceScope {
+        consume { foo }; // error: foo is only provided in registry "alpha"
+                  ~~~
+!!! error TS18064: Name 'foo' is only provided in registry 'alpha'.
+        const foo = 1;
+        const bar = 2;
+        provide { foo } in 'alpha';
+        provide { bar };
+    }
+    
+    scope consumerScope {
+        consume { foo } from sourceScope in 'beta'; // error: registry "beta" is unknown on sourceScope
+                                            ~~~~~~
+!!! error TS18062: Registry 'beta' is unknown on scope 'sourceScope'.
+        consume { bar } from sourceScope in 'alpha'; // error: bar is not provided in registry "alpha"
+                  ~~~
+!!! error TS18063: Name 'bar' is not provided in registry 'alpha'.
+    }
+    

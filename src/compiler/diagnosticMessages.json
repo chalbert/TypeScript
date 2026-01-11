@@ -8591,4 +8591,17 @@
         "category": "Error",
         "code": 18061
     }
+    ,
+    "Registry '{0}' is unknown on scope '{1}'.": {
+        "category": "Error",
+        "code": 18062
+    },
+    "Name '{0}' is not provided in registry '{1}'.": {
+        "category": "Error",
+        "code": 18063
+    },
+    "Name '{0}' is only provided in registry '{1}'.": {
+        "category": "Error",
+        "code": 18064
+    }
 }
