@@ -8394,6 +8394,7 @@ namespace Parser {
         parseExpected(SyntaxKind.ProvideKeyword);
         let provideClause: NamedProvideBindings | undefined;
         let moduleSpecifier: Expression | undefined;
+        let registryName: StringLiteral | undefined;
         const namespaceProvidePos = getNodePos();
         if (parseOptional(SyntaxKind.AsteriskToken)) {
             if (parseOptional(SyntaxKind.AsKeyword)) {
@@ -8412,24 +8413,33 @@ namespace Parser {
             // If we don't have a 'from' keyword, see if we have a string literal such that ASI won't take effect.
             if (token() === SyntaxKind.FromKeyword || (token() === SyntaxKind.StringLiteral && !scanner.hasPrecedingLineBreak())) {
                 parseExpected(SyntaxKind.FromKeyword);
+                // Check for 'module' keyword to distinguish external module provision
+                let isModuleProvide = false;
+                if (token() === SyntaxKind.ModuleKeyword) {
+                    nextToken();
+                    isModuleProvide = true;
+                }
                 const savedDisallowIn = inDisallowInContext();
                 setDisallowInContext(true);
                 moduleSpecifier = parseModuleSpecifier();
                 setDisallowInContext(savedDisallowIn);
+
+                // Only parse registry for non-module provides (scope/current provides)
+                if (!isModuleProvide) {
+                    if (
+                        moduleSpecifier
+                        && moduleSpecifier.kind === SyntaxKind.BinaryExpression
+                        && (moduleSpecifier as BinaryExpression).operatorToken.kind === SyntaxKind.InKeyword
+                        && (moduleSpecifier as BinaryExpression).right.kind === SyntaxKind.StringLiteral
+                    ) {
+                        registryName = (moduleSpecifier as BinaryExpression).right as StringLiteral;
+                        moduleSpecifier = (moduleSpecifier as BinaryExpression).left;
+                    }
+                    else if (parseOptional(SyntaxKind.InKeyword)) {
+                        registryName = parseLiteralNode() as StringLiteral;
+                    }
+                }
             }
-        }
-        let registryName: StringLiteral | undefined;
-        if (
-            moduleSpecifier
-            && moduleSpecifier.kind === SyntaxKind.BinaryExpression
-            && (moduleSpecifier as BinaryExpression).operatorToken.kind === SyntaxKind.InKeyword
-            && (moduleSpecifier as BinaryExpression).right.kind === SyntaxKind.StringLiteral
-        ) {
-            registryName = (moduleSpecifier as BinaryExpression).right as StringLiteral;
-            moduleSpecifier = (moduleSpecifier as BinaryExpression).left;
-        }
-        else if (parseOptional(SyntaxKind.InKeyword)) {
-            registryName = parseLiteralNode() as StringLiteral;
         }
         parseSemicolon();
         const node = factory.createProvideDeclaration(provideClause, moduleSpecifier, registryName);

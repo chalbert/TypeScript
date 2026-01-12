@@ -4055,6 +4055,73 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
+    function getProvidedSymbolFromSourceFile(sf: SourceFile, nameText: __String): Symbol | undefined {
+        for (const stmt of sf.statements) {
+            if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
+            const provide = stmt as ProvideDeclaration;
+            if (!provide.provideClause || provide.provideClause.kind !== SyntaxKind.NamedProvides) continue;
+
+            for (const el of provide.provideClause.elements) {
+                if (el.kind !== SyntaxKind.ProvideSpecifier) continue;
+                const spec = el as ProvideSpecifier;
+                const exported = spec.name;
+                const local = spec.propertyName || spec.name;
+                if (!isIdentifier(exported) || !isIdentifier(local)) continue;
+                if (exported.escapedText !== nameText) continue;
+
+                // Prefer locals, fall back to exports if available
+                const localSymbol = sf.locals?.get(local.escapedText);
+                if (localSymbol) return localSymbol;
+                const exportedSymbol = sf.symbol?.exports?.get(local.escapedText);
+                if (exportedSymbol) return exportedSymbol;
+            }
+        }
+
+        return undefined;
+    }
+
+    function getProvidedSymbolFromModule(moduleSymbol: Symbol | undefined, nameText: __String): Symbol | undefined {
+        if (!moduleSymbol) {
+            return undefined;
+        }
+
+        const sf = (() => {
+            if (moduleSymbol.valueDeclaration && moduleSymbol.valueDeclaration.kind === SyntaxKind.SourceFile) {
+                return moduleSymbol.valueDeclaration as SourceFile;
+            }
+            if (moduleSymbol.declarations) {
+                for (const d of moduleSymbol.declarations) {
+                    if (d.kind === SyntaxKind.SourceFile) return d as SourceFile;
+                }
+            }
+            return undefined;
+        })();
+        if (!sf) return undefined;
+
+        for (const stmt of sf.statements) {
+            if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
+            const provide = stmt as ProvideDeclaration;
+            if (!provide.provideClause || provide.provideClause.kind !== SyntaxKind.NamedProvides) continue;
+
+            for (const el of provide.provideClause.elements) {
+                if (el.kind !== SyntaxKind.ProvideSpecifier) continue;
+                const spec = el as ProvideSpecifier;
+                const exported = spec.name;
+                const local = spec.propertyName || spec.name;
+                if (!isIdentifier(exported) || !isIdentifier(local)) continue;
+                if (exported.escapedText !== nameText) continue;
+
+                // Prefer locals, fall back to exports if available
+                const localSymbol = sf.locals?.get(local.escapedText);
+                if (localSymbol) return localSymbol;
+                const exportedSymbol = sf.symbol?.exports?.get(local.escapedText);
+                if (exportedSymbol) return exportedSymbol;
+            }
+        }
+
+        return undefined;
+    }
+
     function getExternalModuleMember(node: ImportDeclaration | ExportDeclaration | ProvideDeclaration | VariableDeclaration | JSDocImportTag, specifier: ImportOrExportSpecifier | ProvideSpecifier | BindingElement | PropertyAccessExpression, dontResolveAlias = false): Symbol | undefined {
         const moduleSpecifier = getExternalModuleRequireArgument(node) || (node as ImportDeclaration | ExportDeclaration | ProvideDeclaration | JSDocImportTag).moduleSpecifier!;
         const moduleSymbol = resolveExternalModuleName(node, moduleSpecifier)!; // TODO: GH#18217
@@ -4063,6 +4130,47 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return undefined;
         }
         const nameText = moduleExportNameTextEscaped(name);
+
+        // For provide-from-module on a scoped module (top-level provides), look up provided symbols
+        if (node.kind === SyntaxKind.ProvideDeclaration && isProvideSpecifier(specifier)) {
+            if (isStringLiteral(moduleSpecifier)) {
+                const modulePath = moduleSpecifier.text;
+
+                const currentFile = getSourceFileOfNode(node);
+                if (currentFile) {
+                    // Resolve the relative path against the current file's directory
+                    const currentDir = getDirectoryPath(currentFile.fileName);
+
+                    // Build the resolved path
+                    const resolvedPath = getNormalizedAbsolutePath(modulePath, currentDir);
+
+                    // Find the source file by checking all available source files
+                    const sourceFiles = host.getSourceFiles();
+                    for (const sf of sourceFiles) {
+                        const fileName = sf.fileName;
+                        // Check if this file matches the resolved path
+                        const matches = fileName === resolvedPath + ".ts" ||
+                                       fileName === resolvedPath + ".tsx" ||
+                                       fileName === resolvedPath + "/index.ts" ||
+                                       fileName === resolvedPath + "/index.tsx" ||
+                                       // Also try without extensions for direct matches
+                                       fileName === resolvedPath;
+                        if (matches) {
+                            const providedSymbol = getProvidedSymbolFromSourceFile(sf, nameText);
+                            if (providedSymbol) {
+                                return providedSymbol;
+                            }
+                        }
+                    }
+                }
+            }
+            if (moduleSymbol) {
+                const providedSymbol = getProvidedSymbolFromModule(moduleSymbol, nameText);
+                if (providedSymbol) {
+                    return providedSymbol;
+                }
+            }
+        }
         const suppressInteropError = nameText === InternalSymbolName.Default && allowSyntheticDefaultImports;
         const targetSymbol = resolveESModuleSymbol(moduleSymbol, moduleSpecifier, /*dontResolveAlias*/ false, suppressInteropError);
         if (targetSymbol) {
@@ -48802,43 +48910,88 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return;
         }
 
-        if (provideStmt.provideClause) {
-            if (provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
-                // provide { specificValue, anotherValue } from 'module'
-                const namedExports = provideStmt.provideClause;
-                for (const exportSpecifier of namedExports.elements) {
-                    if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
-                        const exportSpec = exportSpecifier;
-                        const importName = exportSpec.propertyName || exportSpec.name;
-                        const exportedName = exportSpec.name;
+        // Check if the module is a scoped module (has top-level provides)
+        const sourceFile = moduleSymbol.valueDeclaration && isSourceFile(moduleSymbol.valueDeclaration) ? moduleSymbol.valueDeclaration : undefined;
+        const isScopedModule = sourceFile && sourceFile.statements.some(stmt => stmt.kind === SyntaxKind.ProvideDeclaration);
 
-                        if (isIdentifier(importName) && isIdentifier(exportedName)) {
-                            const keyName = exportedName.escapedText as string;
-                            const importKeyName = importName.escapedText as string;
+        if (isScopedModule && sourceFile) {
+            // For scoped modules, get values from their provides, not exports
+            const moduleProvides = collectProvidedTypesFromSourceFile(sourceFile);
+            const moduleRegistryProvides = moduleProvides.get(registryKey);
 
-                            // Try to resolve the imported symbol from the external module
-                            const importedSymbol = getPropertyOfType(getTypeOfSymbol(moduleSymbol), importKeyName as __String);
-                            if (importedSymbol) {
-                                addProvidedType(providedTypes, registryKey, keyName, getTypeOfSymbol(importedSymbol));
+            if (provideStmt.provideClause) {
+                if (provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                    // provide { specificValue, anotherValue } from 'scoped-module'
+                    const namedExports = provideStmt.provideClause;
+                    for (const exportSpecifier of namedExports.elements) {
+                        if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                            const exportSpec = exportSpecifier;
+                            const importName = exportSpec.propertyName || exportSpec.name;
+                            const exportedName = exportSpec.name;
+
+                            if (isIdentifier(importName) && isIdentifier(exportedName)) {
+                                const keyName = exportedName.escapedText as string;
+                                const importKeyName = importName.escapedText as string;
+
+                                // Get the provided type from the scoped module
+                                const providedType = moduleRegistryProvides && moduleRegistryProvides.get(importKeyName);
+                                if (providedType) {
+                                    addProvidedType(providedTypes, registryKey, keyName, providedType);
+                                }
                             }
                         }
                     }
                 }
             }
-            else if (provideStmt.provideClause.kind === SyntaxKind.NamespaceProvide) {
-                // This case should not happen since ProvideDeclaration only supports NamedProvides
-                // But keeping for backwards compatibility in case the interface changes
-                // TODO: Handle namespace exports if needed in the future
+            else {
+                // provide * from 'scoped-module' - re-provide all provided values
+                if (moduleRegistryProvides) {
+                    moduleRegistryProvides.forEach((type, key) => {
+                        addProvidedType(providedTypes, registryKey, key, type);
+                    });
+                }
             }
         }
         else {
-            // provide * from 'module' - re-export all exports
-            const moduleType = getTypeOfSymbol(moduleSymbol);
-            const moduleProperties = getPropertiesOfType(moduleType);
+            // For regular modules, get values from exports
+            if (provideStmt.provideClause) {
+                if (provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                    // provide { specificValue, anotherValue } from 'module'
+                    const namedExports = provideStmt.provideClause;
+                    for (const exportSpecifier of namedExports.elements) {
+                        if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                            const exportSpec = exportSpecifier;
+                            const importName = exportSpec.propertyName || exportSpec.name;
+                            const exportedName = exportSpec.name;
 
-            for (const property of moduleProperties) {
-                if (property.escapedName !== "default" && property.escapedName !== "__esModule") {
-                    addProvidedType(providedTypes, registryKey, unescapeLeadingUnderscores(property.escapedName), getTypeOfSymbol(property));
+                            if (isIdentifier(importName) && isIdentifier(exportedName)) {
+                                const keyName = exportedName.escapedText as string;
+                                const importKeyName = importName.escapedText as string;
+
+                                // Try to resolve the imported symbol from the external module
+                                const importedSymbol = getPropertyOfType(getTypeOfSymbol(moduleSymbol), importKeyName as __String);
+                                if (importedSymbol) {
+                                    addProvidedType(providedTypes, registryKey, keyName, getTypeOfSymbol(importedSymbol));
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (provideStmt.provideClause.kind === SyntaxKind.NamespaceProvide) {
+                    // This case should not happen since ProvideDeclaration only supports NamedProvides
+                    // But keeping for backwards compatibility in case the interface changes
+                    // TODO: Handle namespace exports if needed in the future
+                }
+            }
+            else {
+                // provide * from 'module' - re-export all exports
+                const moduleType = getTypeOfSymbol(moduleSymbol);
+                const moduleProperties = getPropertiesOfType(moduleType);
+
+                for (const property of moduleProperties) {
+                    if (property.escapedName !== "default" && property.escapedName !== "__esModule") {
+                        addProvidedType(providedTypes, registryKey, unescapeLeadingUnderscores(property.escapedName), getTypeOfSymbol(property));
+                    }
                 }
             }
         }
@@ -51622,6 +51775,17 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         if (node.flags & NodeFlags.InWithStatement) {
             // We cannot answer semantic questions within a with block, do not proceed any further
             return undefined;
+        }
+
+        // Special case for provide specifier from module - must check BEFORE isDeclarationNameOrImportPropertyName
+        if (isProvideSpecifier(parent) && isIdentifier(node)) {
+            // parent = ProvideSpecifier, grandParent = ProvideClause, grandParent.parent = ProvideDeclaration
+            const provide = grandParent.parent as ProvideDeclaration;
+            if (provide.moduleSpecifier) {
+                // This is a provide specifier from a module - resolve to the provided symbol
+                const target = getTargetOfProvideSpecifier(parent as ProvideSpecifier, SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace);
+                if (target) return target;
+            }
         }
 
         if (isDeclarationNameOrImportPropertyName(node)) {
