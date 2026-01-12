@@ -48686,6 +48686,34 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                         }
                     }
                 }
+                else if (statement.kind === SyntaxKind.ConsumeDeclaration) {
+                    // Also include consumed values as available to other scopes
+                    const consumeStmt = statement as ConsumeDeclaration;
+                    const registryKey = getRegistryKey(consumeStmt.registryName);
+
+                    if (consumeStmt.consumeClause && consumeStmt.consumeClause.namedBindings && consumeStmt.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
+                        const namedConsumes = consumeStmt.consumeClause.namedBindings;
+                        for (const consumeSpecifier of namedConsumes.elements) {
+                            if (consumeSpecifier.kind !== SyntaxKind.ConsumeSpecifier) continue;
+
+                            const consumeSpec = consumeSpecifier;
+                            const localName = consumeSpec.name;
+                            const exportedName = consumeSpec.propertyName || consumeSpec.name;
+
+                            if (isIdentifier(localName) && isIdentifier(exportedName)) {
+                                const keyName = exportedName.escapedText as string;
+
+                                // The consumed value is available from this scope
+                                // Try to resolve its type from the consume declaration
+                                const consumedSymbol = getSymbolOfDeclaration(consumeSpec);
+                                if (consumedSymbol) {
+                                    const consumedType = getTypeOfSymbol(consumedSymbol);
+                                    addProvidedType(providedTypes, registryKey, keyName, consumedType);
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
