@@ -1,6 +1,4 @@
-consumer.ts(4,49): error TS2307: Cannot find module './providerModule' or its corresponding type declarations.
 consumer.ts(14,36): error TS2307: Cannot find module './serverModule' or its corresponding type declarations.
-consumer.ts(17,33): error TS2307: Cannot find module './providerModule' or its corresponding type declarations.
 consumer.ts(26,41): error TS2345: Argument of type '"apiUrl"' is not assignable to parameter of type '"localValue"'.
 consumer.ts(27,48): error TS2345: Argument of type '"timeout"' is not assignable to parameter of type '"localValue"'.
 consumer.ts(28,43): error TS2345: Argument of type '"debugMode"' is not assignable to parameter of type '"localValue"'.
@@ -19,13 +17,11 @@ consumer.ts(35,48): error TS2345: Argument of type '"maxRetries"' is not assigna
     export const enableMetrics = true;
     export const serverPort = 8080;
     
-==== consumer.ts (8 errors) ====
+==== consumer.ts (6 errors) ====
     // First scope: Test specific named imports from different modules
     scope appConfig {
         // Import specific values from provider module
         provide { apiUrl, timeout, debugMode } from "./providerModule";
-                                                    ~~~~~~~~~~~~~~~~~~
-!!! error TS2307: Cannot find module './providerModule' or its corresponding type declarations.
         
         // Local provide for comparison  
         const localValue = "app-local";
@@ -41,8 +37,6 @@ consumer.ts(35,48): error TS2345: Argument of type '"maxRetries"' is not assigna
         
         // Import specific values from different module (different from first scope)
         provide { maxRetries } from "./providerModule";
-                                    ~~~~~~~~~~~~~~~~~~
-!!! error TS2307: Cannot find module './providerModule' or its corresponding type declarations.
         
         // Local provide
         const environment = "development";

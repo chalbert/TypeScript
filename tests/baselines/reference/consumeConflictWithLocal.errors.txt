@@ -1,0 +1,43 @@
+consumeConflictWithLocal.ts(4,11): error TS2304: Cannot find name 'config'.
+consumeConflictWithLocal.ts(5,11): error TS2304: Cannot find name 'helper'.
+consumeConflictWithLocal.ts(6,11): error TS2304: Cannot find name 'value'.
+consumeConflictWithLocal.ts(9,11): error TS2304: Cannot find name 'validValue'.
+
+
+==== consumeConflictWithLocal.ts (4 errors) ====
+    // Test consume declaration conflicts with local declarations
+    
+    // These should error - consume conflicts with local declaration  
+    consume { config };
+              ~~~~~~
+!!! error TS2304: Cannot find name 'config'.
+    consume { helper };
+              ~~~~~~
+!!! error TS2304: Cannot find name 'helper'.
+    consume { value };
+              ~~~~~
+!!! error TS2304: Cannot find name 'value'.
+    
+    // This should work - second consume of same identifier is allowed (no local conflict)
+    consume { validValue };
+              ~~~~~~~~~~
+!!! error TS2304: Cannot find name 'validValue'.
+    
+    // Provide values from a scope after consuming to test runtime behavior
+    scope valueProvider {
+        const externalConfig = "external";  
+        const externalHelper = () => 99;
+        const externalValue = 42;
+        const validValue = 100;
+    
+        provide { externalConfig as config, externalHelper as helper, externalValue as value, validValue };
+    }
+    
+    // Local declarations that create conflicts
+    const config = "local value";
+    
+    function helper() {
+        return 42;
+    }
+    
+    export {};

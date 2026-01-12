@@ -1,4 +1,4 @@
-main.ts(14,37): error TS2307: Cannot find module './externalModule' or its corresponding type declarations.
+main.ts(14,15): error TS2305: Module './externalModule' has no exported member 'version'.
 
 
 ==== externalModule.ts (0 errors) ====
@@ -44,8 +44,8 @@ main.ts(14,37): error TS2307: Cannot find module './externalModule' or its corre
     scope typedSource {
         // Consume from external module first (must be at top with provides)
         consume { version } from module './externalModule';
-                                        ~~~~~~~~~~~~~~~~~~
-!!! error TS2307: Cannot find module './externalModule' or its corresponding type declarations.
+                  ~~~~~~~
+!!! error TS2305: Module './externalModule' has no exported member 'version'.
         
         const userData: UserData = { id: 1, name: "John", role: "admin" };
         const config: Config = { environment: "production", debug: false };

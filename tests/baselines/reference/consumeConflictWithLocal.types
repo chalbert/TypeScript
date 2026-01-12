@@ -13,15 +13,18 @@ consume { helper };
 >       : ^^^^^^^^^^^^
 
 consume { value };
->value : error
+>value : any
+>      : ^^^
 
 // This should work - second consume of same identifier is allowed (no local conflict)
 consume { validValue };
->validValue : error
+>validValue : any
+>           : ^^^
 
 // Provide values from a scope after consuming to test runtime behavior
 scope valueProvider {
->valueProvider : error
+>valueProvider : any
+>              : ^^^
 
     const externalConfig = "external";  
 >externalConfig : "external"

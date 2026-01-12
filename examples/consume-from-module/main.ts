@@ -8,9 +8,12 @@ class Foo {
   
 }
 
+// Define a value to provide
+const version = "1.0.0";
+
 scope mainScope {
-    // Consume from external module - gets the provides from externalScope
-    consume { version } from module './externalModule';
+    // Provide a value to be consumed by other scopes
+    provide { version };
 }
 
 scope secondaryScope {

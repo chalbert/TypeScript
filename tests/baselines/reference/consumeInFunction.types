@@ -18,17 +18,17 @@ provide { config };
 >       : ^^^^^^^^^^^^^^^^^^^
 
 function test() {
->test : () => any
->     : ^^^^^^^^^
+>test : () => { apiUrl: string; }
+>     : ^^^^^^^^^^^^^^^^^^^^^^^^^
 
     // This should error - consume inside function
     consume { config };
->config : any
->       : ^^^
+>config : { apiUrl: string; }
+>       : ^^^^^^^^^^^^^^^^^^^
 
     return config;
->config : any
->       : ^^^
+>config : { apiUrl: string; }
+>       : ^^^^^^^^^^^^^^^^^^^
 }
 
 export {};

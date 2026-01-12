@@ -12976,6 +12976,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 return type;
             }
         }
+        // Special handling for scope declarations
+        else if (declaration && declaration.kind === SyntaxKind.ScopeDeclaration) {
+            return getScopeObjectType(symbol);
+        }
         const type = createObjectType(ObjectFlags.Anonymous, symbol);
         if (symbol.flags & SymbolFlags.Class) {
             const baseTypeVariable = getBaseTypeVariableOfClass(symbol);
@@ -12984,6 +12988,69 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         else {
             return strictNullChecks && symbol.flags & SymbolFlags.Optional ? getOptionalType(type, /*isProperty*/ true) : type;
         }
+    }
+
+    function getScopeObjectType(symbol: Symbol): Type {
+        // Create an object type for the scope that includes:
+        // 1. name property (string)
+        // 2. consume method with proper signature
+
+        const members = createSymbolTable();
+
+        // Add 'name' property (string)
+        const nameSymbol = createSymbol(SymbolFlags.Property, "name" as __String);
+        nameSymbol.links.type = stringType;
+        members.set("name" as __String, nameSymbol);
+
+        // Add 'consume' method
+        // The consume signature should be: (key: string, registry?: string) => Promise<unknown>
+        const consumeSymbol = createSymbol(SymbolFlags.Method, "consume" as __String);
+
+        // Create the consume call signature
+        // (key: string, registry?: string) => Promise<unknown>
+        const keyParam = createSymbol(SymbolFlags.FunctionScopedVariable, "key" as __String);
+        keyParam.links.type = stringType;
+
+        const registryParam = createSymbol(SymbolFlags.FunctionScopedVariable, "registry" as __String);
+        registryParam.links.type = stringType;
+        registryParam.flags |= SymbolFlags.Optional;
+
+        // Create Promise<unknown> return type
+        const globalPromiseType = getGlobalPromiseType(/*reportErrors*/ false);
+        const returnType = globalPromiseType ? createTypeReference(globalPromiseType, [unknownType]) : unknownType;
+
+        // Create the signature
+        const consumeSignature = createSignature(
+            /*declaration*/ undefined,
+            /*typeParameters*/ undefined,
+            /*thisParameter*/ undefined,
+            [keyParam, registryParam],
+            returnType,
+            /*resolvedTypePredicate*/ undefined,
+            /*minArgumentCount*/ 1,
+            SignatureFlags.None,
+        );
+
+        // Set the consume method type - create an object type with call signatures
+        consumeSymbol.links.type = createAnonymousType(
+            consumeSymbol,
+            emptySymbols,
+            [consumeSignature],
+            emptyArray,
+            emptyArray,
+        );
+
+        members.set("consume" as __String, consumeSymbol);
+
+        // Create and return the scope object type with these members
+        const scopeType = createObjectType(ObjectFlags.Anonymous, symbol);
+        return setStructuredTypeMembers(
+            scopeType,
+            members,
+            emptyArray,
+            emptyArray,
+            emptyArray,
+        );
     }
 
     function getTypeOfEnumMember(symbol: Symbol): Type {
@@ -51546,22 +51613,6 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function getSymbolAtLocation(node: Node, ignoreErrors?: boolean): Symbol | undefined {
-        // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE - Log ALL node kinds to see what we're getting
-        if (node.kind === SyntaxKind.Identifier) {
-            const nm = unescapeLeadingUnderscores((node as Identifier).escapedText);
-            if (nm === "typedSource" || nm === "typedConsumer") {
-                // debug removed
-            }
-        }
-        else {
-            // @ts-ignore - Log non-identifier nodes too
-            const pos = node.pos;
-            const _end = node.end;
-            if (pos >= 600 && pos <= 700) {
-                // debug removed
-            }
-        }
-
         if (isSourceFile(node)) {
             return isExternalModule(node) ? getMergedSymbol(node.symbol) : undefined;
         }
@@ -51580,6 +51631,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return (isImportOrExportSpecifier(node.parent) || isConsumeOrProvideSpecifier(node.parent)) && node.parent.propertyName === node
                 ? getImmediateAliasedSymbol(parentSymbol)
                 : parentSymbol;
+        }
+        // Special case for scope declarations - the name might not be recognized by isDeclarationName
+        else if (parent.kind === SyntaxKind.ScopeDeclaration && (parent as ScopeDeclaration).name === node) {
+            return getSymbolOfDeclaration(parent as Declaration);
         }
         else if (isLiteralComputedPropertyDeclarationName(node)) {
             return getSymbolOfDeclaration(parent.parent as Declaration);

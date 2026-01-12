@@ -1,8 +1,7 @@
 provideThenConsume.ts(12,5): error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
-provideThenConsume.ts(22,15): error TS2304: Cannot find name 'value'.
 
 
-==== provideThenConsume.ts (2 errors) ====
+==== provideThenConsume.ts (1 errors) ====
     // Test valid provide before consume at scope top
     
     // First provide some values at module level
@@ -27,8 +26,6 @@ provideThenConsume.ts(22,15): error TS2304: Cannot find name 'value'.
     scope consumeOnly {
         // This should still be valid - consume at top when no provides
         consume { value };
-                  ~~~~~
-!!! error TS2304: Cannot find name 'value'.
         
         const result = value + 1;
         provide { result };
