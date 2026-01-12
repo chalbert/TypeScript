@@ -55,11 +55,15 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 Object.defineProperty(exports, "__esModule", { value: true });
 // This should error - consume after variable declaration
 var temp = 42;
-var invalidConsumeOrder = { name: "invalidConsumeOrder", __provided_temp: temp, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "temp": return [2 /*return*/, this.__provided_temp];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'temp'");
+var invalidConsumeOrder = { name: "invalidConsumeOrder", "__provided:default:temp": temp, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "temp": return [2 /*return*/, this["__provided:default:temp"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'temp'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

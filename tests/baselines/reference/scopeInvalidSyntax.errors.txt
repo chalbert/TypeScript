@@ -6,10 +6,11 @@ scopeInvalidSyntax.ts(24,6): error TS2451: Cannot redeclare block-scoped variabl
 scopeInvalidSyntax.ts(24,7): error TS1003: Identifier expected.
 scopeInvalidSyntax.ts(24,10): error TS1005: ';' expected.
 scopeInvalidSyntax.ts(24,10): error TS1351: An identifier or keyword cannot immediately follow a numeric literal.
+scopeInvalidSyntax.ts(24,10): error TS2552: Cannot find name 'invalid'. Did you mean 'oninvalid'?
 scopeInvalidSyntax.ts(26,2): error TS1005: '}' expected.
 
 
-==== scopeInvalidSyntax.ts (9 errors) ====
+==== scopeInvalidSyntax.ts (10 errors) ====
     // Test invalid scope syntax cases
     
     // Case 1: Missing name (anonymous scope) - should error
@@ -50,6 +51,9 @@ scopeInvalidSyntax.ts(26,2): error TS1005: '}' expected.
 !!! error TS1005: ';' expected.
              ~~~~~~~
 !!! error TS1351: An identifier or keyword cannot immediately follow a numeric literal.
+             ~~~~~~~
+!!! error TS2552: Cannot find name 'invalid'. Did you mean 'oninvalid'?
+!!! related TS2728 lib.dom.d.ts:--:--: 'oninvalid' is declared here.
         let w = 1;
     }
      

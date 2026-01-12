@@ -51,11 +51,15 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 42;
-var myScope = { name: "myScope", __provided_value: value, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "value": return [2 /*return*/, this.__provided_value];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'value'");
+var myScope = { name: "myScope", "__provided:default:value": value, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "value": return [2 /*return*/, this["__provided:default:value"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'value'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

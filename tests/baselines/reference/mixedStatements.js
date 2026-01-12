@@ -59,12 +59,16 @@ Object.defineProperty(exports, "__esModule", { value: true });
 var apiEndpoint = "api-endpoint";
 var config = "localhost:3000";
 var port = 8080;
-var mixed = { name: "mixed", __provided_apiEndpoint: apiEndpoint, __provided_config: config, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "apiEndpoint": return [2 /*return*/, this.__provided_apiEndpoint];
-                case "config": return [2 /*return*/, this.__provided_config];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'apiEndpoint', 'config'");
+var mixed = { name: "mixed", "__provided:default:apiEndpoint": apiEndpoint, "__provided:default:config": config, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "apiEndpoint": return [2 /*return*/, this["__provided:default:apiEndpoint"]];
+                    case "config": return [2 /*return*/, this["__provided:default:config"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'apiEndpoint', 'config'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

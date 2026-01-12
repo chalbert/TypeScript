@@ -102,8 +102,15 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 Object.defineProperty(exports, "__esModule", { value: true });
 var __import0 = __importStar(require("./moduleA"));
 var __import1 = __importStar(require("./moduleB"));
-var services = { name: "services", consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            throw new Error("No values provided in this scope");
+var services = { name: "services", consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    default: throw new Error("No values provided in registry 'default'");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
+            }
+            return [2 /*return*/];
         }); });
     } };

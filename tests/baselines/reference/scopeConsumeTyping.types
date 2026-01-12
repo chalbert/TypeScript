@@ -84,12 +84,12 @@ const userData = typedSource.consume('userData');
 >         : ^^^^^^^^^^^^^^^^^
 >typedSource.consume('userData') : Promise<UserData>
 >                                : ^^^^^^^^^^^^^^^^^
->typedSource.consume : { (key: "userData"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource : { name: string; consume(key: "userData"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>typedSource.consume : { (key: "userData", registry: string): Promise<UserData>; (key: "config", registry: string): Promise<Config>; (key: "version", registry: string): Promise<"1.0.0">; }
+>                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>typedSource : { name: string; consume(key: "userData", registry: string): Promise<UserData>; consume(key: "config", registry: string): Promise<Config>; consume(key: "version", registry: string): Promise<"1.0.0">; }
+>            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData", registry: string): Promise<UserData>; (key: "config", registry: string): Promise<Config>; (key: "version", registry: string): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'userData' : "userData"
 >           : ^^^^^^^^^^
 
@@ -98,12 +98,12 @@ const config = typedSource.consume('config');
 >       : ^^^^^^^^^^^^^^^
 >typedSource.consume('config') : Promise<Config>
 >                              : ^^^^^^^^^^^^^^^
->typedSource.consume : { (key: "userData"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource : { name: string; consume(key: "userData"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>typedSource.consume : { (key: "userData", registry: string): Promise<UserData>; (key: "config", registry: string): Promise<Config>; (key: "version", registry: string): Promise<"1.0.0">; }
+>                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>typedSource : { name: string; consume(key: "userData", registry: string): Promise<UserData>; consume(key: "config", registry: string): Promise<Config>; consume(key: "version", registry: string): Promise<"1.0.0">; }
+>            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData", registry: string): Promise<UserData>; (key: "config", registry: string): Promise<Config>; (key: "version", registry: string): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'config' : "config"
 >         : ^^^^^^^^
 
@@ -112,12 +112,12 @@ const version = typedSource.consume('version');
 >        : ^^^^^^^^^^^^^^^^
 >typedSource.consume('version') : Promise<"1.0.0">
 >                               : ^^^^^^^^^^^^^^^^
->typedSource.consume : { (key: "userData"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->typedSource : { name: string; consume(key: "userData"): Promise<UserData>; consume(key: "config"): Promise<Config>; consume(key: "version"): Promise<"1.0.0">; }
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData"): Promise<UserData>; (key: "config"): Promise<Config>; (key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>typedSource.consume : { (key: "userData", registry: string): Promise<UserData>; (key: "config", registry: string): Promise<Config>; (key: "version", registry: string): Promise<"1.0.0">; }
+>                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>typedSource : { name: string; consume(key: "userData", registry: string): Promise<UserData>; consume(key: "config", registry: string): Promise<Config>; consume(key: "version", registry: string): Promise<"1.0.0">; }
+>            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData", registry: string): Promise<UserData>; (key: "config", registry: string): Promise<Config>; (key: "version", registry: string): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'version' : "version"
 >          : ^^^^^^^^^
 

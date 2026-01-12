@@ -16,10 +16,10 @@ scope app {
 }
 
 const foo = app;
->foo : { name: string; consume(key: string): Promise<never>; }
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->app : { name: string; consume(key: string): Promise<never>; }
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>foo : { name: string; consume(key: string, registry: string): Promise<never>; }
+>    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>app : { name: string; consume(key: string, registry: string): Promise<never>; }
+>    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 // Case 2: Using scope as a value in expression
 scope data {
@@ -38,8 +38,8 @@ const result = data + 1;
 >       : ^^^
 >data + 1 : any
 >         : ^^^
->data : { name: string; consume(key: string): Promise<never>; }
->     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>data : { name: string; consume(key: string, registry: string): Promise<never>; }
+>     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >1 : 1
 >  : ^
 
@@ -73,8 +73,8 @@ const processed = process(config);
 >                : ^^^
 >process : (obj: any) => any
 >        : ^   ^^   ^^^^^^^^
->config : { name: string; consume(key: string): Promise<never>; }
->       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>config : { name: string; consume(key: string, registry: string): Promise<never>; }
+>       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 // Case 4: Destructuring attempt on scope
 scope user {
@@ -97,8 +97,8 @@ scope user {
 const { name } = user;
 >name : string
 >     : ^^^^^^
->user : { name: string; consume(key: string): Promise<never>; }
->     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>user : { name: string; consume(key: string, registry: string): Promise<never>; }
+>     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 function allo() {}
 >allo : () => void

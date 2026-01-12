@@ -51,11 +51,15 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 var service = "service-value";
-var namedScope = { name: "namedScope", __provided_service: service, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "service": return [2 /*return*/, this.__provided_service];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'service'");
+var namedScope = { name: "namedScope", "__provided:default:service": service, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "service": return [2 /*return*/, this["__provided:default:service"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'service'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

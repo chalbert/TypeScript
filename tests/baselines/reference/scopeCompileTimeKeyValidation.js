@@ -66,12 +66,16 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 Object.defineProperty(exports, "__esModule", { value: true });
 var message = "Hello";
 var count = 42;
-var testScope = { name: "testScope", __provided_message: message, __provided_count: count, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "message": return [2 /*return*/, this.__provided_message];
-                case "count": return [2 /*return*/, this.__provided_count];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'message', 'count'");
+var testScope = { name: "testScope", "__provided:default:message": message, "__provided:default:count": count, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "message": return [2 /*return*/, this["__provided:default:message"]];
+                    case "count": return [2 /*return*/, this["__provided:default:count"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'message', 'count'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

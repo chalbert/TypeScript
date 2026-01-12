@@ -67,13 +67,17 @@ exports.myScope = void 0;
 var importedApiUrl = "https://api.example.com";
 var importedTimeout = 5000;
 var localValue = "local";
-var myScope = { name: "myScope", __provided_apiUrl: importedApiUrl, __provided_timeout: importedTimeout, __provided_localValue: localValue, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "apiUrl": return [2 /*return*/, this.__provided_apiUrl];
-                case "timeout": return [2 /*return*/, this.__provided_timeout];
-                case "localValue": return [2 /*return*/, this.__provided_localValue];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'apiUrl', 'timeout', 'localValue'");
+var myScope = { name: "myScope", "__provided:default:apiUrl": importedApiUrl, "__provided:default:timeout": importedTimeout, "__provided:default:localValue": localValue, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "apiUrl": return [2 /*return*/, this["__provided:default:apiUrl"]];
+                    case "timeout": return [2 /*return*/, this["__provided:default:timeout"]];
+                    case "localValue": return [2 /*return*/, this["__provided:default:localValue"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'apiUrl', 'timeout', 'localValue'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

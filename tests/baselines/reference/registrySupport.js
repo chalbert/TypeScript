@@ -30,13 +30,25 @@ scope testScope2 {
 const version = "1.0.0";
 // Named registry
 const appName = "MyApp";
-const testScope = { name: "testScope", __provided_version: version, __provided_appName: appName, async consume(key) { switch (key) {
-        case "version": return this.__provided_version;
-        case "appName": return this.__provided_appName;
-        default: throw new Error("Unknown key '" + key + "'. Available keys: 'version', 'appName'");
+const testScope = { name: "testScope", "__provided:default:version": version, "__provided:appRegistry:appName": appName, async consume(key, registry?) { const registryKey = registry ?? "default"; switch (registryKey) {
+        case "default": switch (key) {
+            case "version": return this["__provided:default:version"];
+            default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'version'" + "");
+        }
+        case "appRegistry": switch (key) {
+            case "appName": return this["__provided:appRegistry:appName"];
+            default: throw new Error("Unknown key '" + key + "' in registry 'appRegistry'. Available keys: 'appName'" + "");
+        }
+        default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default', 'appRegistry'");
     } } };
 const config = { debug: true };
-const testScope2 = { name: "testScope2", __provided_config: config, async consume(key) { switch (key) {
-        case "config": return this.__provided_config;
-        default: throw new Error("Unknown key '" + key + "'. Available keys: 'config'");
+const testScope2 = { name: "testScope2", "__provided:debugRegistry:config": config, async consume(key, registry?) { const registryKey = registry ?? "default"; switch (registryKey) {
+        case "default": switch (key) {
+            default: throw new Error("No values provided in registry 'default'");
+        }
+        case "debugRegistry": switch (key) {
+            case "config": return this["__provided:debugRegistry:config"];
+            default: throw new Error("Unknown key '" + key + "' in registry 'debugRegistry'. Available keys: 'config'" + "");
+        }
+        default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default', 'debugRegistry'");
     } } };

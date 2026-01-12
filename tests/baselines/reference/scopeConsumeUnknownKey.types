@@ -56,12 +56,12 @@ async function testUnknownKey() {
 >                                    : ^^^^^^^^^^^^^^^^^^
 >myScope.consume('unknownKey') : Promise<"1.0.0"> & Promise<UserData>
 >                              : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "userData"): Promise<UserData>; consume(key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData"): Promise<UserData>; (key: "version"): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
+>                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "userData", registry: string): Promise<UserData>; consume(key: "version", registry: string): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'unknownKey' : "unknownKey"
 >             : ^^^^^^^^^^^^
 }

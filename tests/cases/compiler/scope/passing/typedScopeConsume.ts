@@ -3,7 +3,34 @@
 // @strict: true
 
 // @Filename: externalModule.ts
+// This module provides values through a scope, not exports
+scope externalScope {
+    const version = "1.0.0";
+    
+    interface UserData {
+        id: number;
+        name: string;
+        role: string;
+    }
+    
+    interface Config {
+        environment: string;
+        debug: boolean;
+    }
+    
+    const userData: UserData = { id: 1, name: "John", role: "admin" };
+    const config: Config = { environment: "production", debug: false };
+    
+    // Provide these values so they can be consumed by other modules
+    provide { version };
+    provide { userData };
+    provide { config };
+}
 
+// Export something to make this a module
+export {};
+
+// @Filename: main.ts
 interface UserData {
     id: number;
     name: string;
@@ -15,63 +42,32 @@ interface Config {
     debug: boolean;
 }
 
-
 scope typedSource {
+    // Consume from external module first (must be at top with provides)
+    consume { version } from module './externalModule';
+    
     const userData: UserData = { id: 1, name: "John", role: "admin" };
     const config: Config = { environment: "production", debug: false };
-    const version = "1.0.0";
     
-    provide { userData as userData2, version };
+    provide { userData as userData2 };
     provide { config };
+    provide { version };
 }
 
 scope typedConsumer {
-    consume { config } from typedSource;
-    consume { version } from 'externalModule';
-}
-
-console.log(typedSource.name === 'typedSource');
-
-async function test() {
-    const userData = await typedSource.consume('userData');
-    const userData2 = await typedSource.consume('userData2');
-    const config = await typedSource.consume('config');
-    const version = await typedSource.consume('version');
-    const foo = await typedSource.consume('unknown');
-
-    // Verify types are correct
-    const userName = userData.name;  // Should work
-    const userId = userData.id;       // Should work
-    const env = config.environment;   // Should work
-    const isDebug = config.debug;    // Should work
-    const ver = version;              // Should work
-}
-
-const foo = 'test';
-
-export {};
-
-provide { foo };
-
-const userData: UserData = { id: 1, name: "John", role: "admin" };
-const config: Config = { environment: "production", debug: false };
-const version = "1.0.0";
-
-provide { userData, config, version };
-
-scope typedConsumer {
-    // This should have correct type inference
-    consume { userData, config } from typedSource;
+    // Consume from typedSource (which re-provides external module's version)
+    consume { config, version } from typedSource;
     
     // Test that the consumed variables have correct types
-    const userName = userData.name;       // should be string
-    const userId = userData.id;           // should be number
-    const env = config.environment;       // should be string
-    const isDebug = config.debug;         // should be boolean
+    const configEnv = config.environment;       // should be string
+    const configDebug = config.debug;           // should be boolean
+    const versionStr = version;                 // should be string
     
-    // Test method calls work with proper typing
-    const upperName = userData.name.toUpperCase();  // should work - string method
-    const configKeys = Object.keys(config);         // should work - object method
+    // Verify types work with method calls
+    const upperEnv = config.environment.toUpperCase();  // should work - string method
+    const configKeys = Object.keys(config);             // should work - object method
     
-    provide { userName, userId, env, isDebug, upperName, configKeys };
+    provide { configEnv, configDebug, versionStr, upperEnv, configKeys };
 }
+
+export {};

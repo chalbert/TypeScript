@@ -1,4 +1,4 @@
-scopeValueReassignment.ts(15,16): error TS2365: Operator '+' cannot be applied to types '{ name: string; consume(key: string): Promise<never>; }' and 'number'.
+scopeValueReassignment.ts(15,16): error TS2365: Operator '+' cannot be applied to types '{ name: string; consume(key: string, registry: string): Promise<never>; }' and 'number'.
 scopeValueReassignment.ts(34,9): error TS2451: Cannot redeclare block-scoped variable 'name'.
 scopeValueReassignment.ts(37,9): error TS2451: Cannot redeclare block-scoped variable 'name'.
 
@@ -20,7 +20,7 @@ scopeValueReassignment.ts(37,9): error TS2451: Cannot redeclare block-scoped var
     
     const result = data + 1;
                    ~~~~~~~~
-!!! error TS2365: Operator '+' cannot be applied to types '{ name: string; consume(key: string): Promise<never>; }' and 'number'.
+!!! error TS2365: Operator '+' cannot be applied to types '{ name: string; consume(key: string, registry: string): Promise<never>; }' and 'number'.
     
     // Case 3: Passing scope as function argument
     scope config {

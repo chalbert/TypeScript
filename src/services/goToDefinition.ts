@@ -1,11 +1,13 @@
 import { isContextWithStartAndEndNode } from "./_namespaces/ts.FindAllReferences.js";
 import {
+    __String,
     AssignmentDeclarationKind,
     AssignmentExpression,
     AssignmentOperatorToken,
     CallLikeExpression,
     canHaveSymbol,
     concatenate,
+    ConsumeSpecifier,
     ContextFlags,
     createTextSpan,
     createTextSpanFromBounds,
@@ -79,6 +81,7 @@ import {
     isPropertyName,
     isRightSideOfPropertyAccess,
     isStaticModifier,
+    isStringLiteral,
     isSwitchStatement,
     isTypeAliasDeclaration,
     isTypeReferenceNode,
@@ -189,6 +192,66 @@ export function getDefinitionAtPosition(program: Program, sourceFile: SourceFile
     }
 
     let { symbol, failedAliasResolution } = getSymbol(node, typeChecker, stopAtAlias);
+
+    // Special handling for consume/provide module specifiers: resolve to the target file
+    if (isStringLiteral(node)) {
+        const parent = node.parent;
+        const isConsumeOrProvideModuleSpec = parent && (parent.kind === SyntaxKind.ConsumeDeclaration || parent.kind === SyntaxKind.ProvideDeclaration) && (parent as any).moduleSpecifier === node;
+        if (isConsumeOrProvideModuleSpec) {
+            const ref = program.getResolvedModuleFromModuleSpecifier(node, sourceFile)?.resolvedModule;
+            if (ref) {
+                return [{
+                    name: node.text,
+                    fileName: ref.resolvedFileName,
+                    containerName: undefined!,
+                    containerKind: undefined!,
+                    kind: ScriptElementKind.scriptElement,
+                    textSpan: createTextSpan(0, 0),
+                    failedAliasResolution,
+                    isAmbient: isDeclarationFileName(ref.resolvedFileName),
+                    unverified: false,
+                }];
+            }
+            else {
+                // Fallback: try to manually resolve the path
+                const baseDir = getDirectoryPath(sourceFile.fileName);
+                const possiblePaths = [
+                    resolvePath(baseDir, node.text + ".ts"),
+                    resolvePath(baseDir, node.text + ".js"),
+                    resolvePath(baseDir, node.text + "/index.ts"),
+                    resolvePath(baseDir, node.text + "/index.js"),
+                    resolvePath(baseDir, node.text),
+                ];
+                for (const path of possiblePaths) {
+                    const targetSourceFile = program.getSourceFile(path);
+                    if (targetSourceFile) {
+                        return [{
+                            name: node.text,
+                            fileName: path,
+                            containerName: undefined!,
+                            containerKind: undefined!,
+                            kind: ScriptElementKind.scriptElement,
+                            textSpan: createTextSpan(0, 0),
+                            failedAliasResolution,
+                            isAmbient: isDeclarationFileName(path),
+                            unverified: false,
+                        }];
+                    }
+                }
+            }
+        }
+    }
+
+    // Special handling for consume specifiers: resolve to the target provided symbol
+    if (isConsumeOrProvideSpecifier(node.parent) && node.parent.name === node && symbol) {
+        const targetSymbol = tryResolveConsumeSpecifierTarget(typeChecker, program, sourceFile, node);
+        if (targetSymbol && targetSymbol.declarations && targetSymbol.declarations.length > 0) {
+            // If the target symbol is an alias, get the aliased symbol
+            const resolved = (targetSymbol.flags & SymbolFlags.Alias) ? typeChecker.getAliasedSymbol(targetSymbol) : targetSymbol;
+            return map(resolved.declarations || [], d => createDefinitionInfo(d, typeChecker, resolved, node, /*unverified*/ false, failedAliasResolution));
+        }
+    }
+
     let fallbackNode = node;
 
     if (searchOtherFilesOnly && failedAliasResolution) {
@@ -573,6 +636,100 @@ function getSymbol(node: Node, checker: TypeChecker, stopAtAlias: boolean | unde
         }
     }
     return { symbol, failedAliasResolution };
+}
+
+/**
+ * For a consume specifier identifier like "version" in `consume { version } from './module'`,
+ * try to resolve the target provided symbol in the target module or scope.
+ */
+function tryResolveConsumeSpecifierTarget(typeChecker: TypeChecker, program: Program, sourceFile: SourceFile, node: Node): Symbol | undefined {
+    // Walk up to find the ConsumeSpecifier node
+    let current: Node | undefined = node.parent;
+    while (current && !isConsumeOrProvideSpecifier(current)) {
+        current = current.parent;
+    }
+    if (!current || !isConsumeOrProvideSpecifier(current)) {
+        return undefined;
+    }
+
+    const consumeSpecifier = current as ConsumeSpecifier;
+    const consumeClause = consumeSpecifier.parent?.parent;
+    const consumeDeclaration = consumeClause?.parent;
+
+    if (!consumeDeclaration || consumeDeclaration.kind !== SyntaxKind.ConsumeDeclaration) {
+        return undefined;
+    }
+
+    const moduleSpec = (consumeDeclaration as any).moduleSpecifier;
+    if (!moduleSpec) {
+        return undefined;
+    }
+
+    // Get the property name (the actual name to look up in the target)
+    const propertyName = consumeSpecifier.propertyName || consumeSpecifier.name;
+    if (!isIdentifier(propertyName)) {
+        return undefined;
+    }
+
+    const propertyText = propertyName.text;
+
+    // Try to resolve the module
+    let targetSourceFile: SourceFile | undefined;
+
+    if (isIdentifier(moduleSpec)) {
+        // Consuming from a scope (not yet fully supported in language service)
+        return undefined;
+    }
+    else if (isStringLiteral(moduleSpec)) {
+        // Consuming from an external module - resolve it
+        const resolvedModule = program.getResolvedModuleFromModuleSpecifier(moduleSpec, sourceFile)?.resolvedModule;
+        if (resolvedModule) {
+            targetSourceFile = program.getSourceFile(resolvedModule.resolvedFileName);
+        }
+        else {
+            // Fallback: manually construct the path
+            const baseDir = getDirectoryPath(sourceFile.fileName);
+            const possiblePaths = [
+                resolvePath(baseDir, moduleSpec.text + ".ts"),
+                resolvePath(baseDir, moduleSpec.text + ".js"),
+                resolvePath(baseDir, moduleSpec.text + "/index.ts"),
+                resolvePath(baseDir, moduleSpec.text + "/index.js"),
+                resolvePath(baseDir, moduleSpec.text),
+            ];
+            for (const path of possiblePaths) {
+                targetSourceFile = program.getSourceFile(path);
+                if (targetSourceFile) {
+                    break;
+                }
+            }
+        }
+    }
+
+    if (!targetSourceFile) {
+        return undefined;
+    }
+
+    // Try to find a symbol with this name in the target file
+    // Look for exports first, then look for any declaration
+    const moduleSymbol = targetSourceFile.symbol;
+    if (moduleSymbol && moduleSymbol.exports) {
+        const exported = moduleSymbol.exports.get(propertyText as __String);
+        if (exported) {
+            return exported;
+        }
+    }
+
+    // If not in exports, search the target file for a declaration with this name
+    // This handles the case of top-level provides
+    const targetSymbolTable = targetSourceFile.locals;
+    if (targetSymbolTable) {
+        const localSymbol = targetSymbolTable.get(propertyText as __String);
+        if (localSymbol) {
+            return localSymbol;
+        }
+    }
+
+    return undefined;
 }
 
 // Go to the original declaration for cases:

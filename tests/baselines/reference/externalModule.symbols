@@ -1,9 +1,42 @@
 //// [tests/cases/compiler/scope/passing/externalModule.ts] ////
 
 === externalModule.ts ===
-const version = "1.0.0";
->version : Symbol(version, Decl(externalModule.ts, 0, 5))
+export const version = "1.0.0";
+>version : Symbol(version, Decl(externalModule.ts, 0, 12))
 
-provide { version };
->version : Symbol(version, Decl(externalModule.ts, 2, 9))
+interface UserData {
+>UserData : Symbol(UserData, Decl(externalModule.ts, 0, 31))
+
+    id: number;
+>id : Symbol(UserData.id, Decl(externalModule.ts, 2, 20))
+
+    name: string;
+>name : Symbol(UserData.name, Decl(externalModule.ts, 3, 15))
+
+    role: string;
+>role : Symbol(UserData.role, Decl(externalModule.ts, 4, 17))
+}
+
+interface Config {
+>Config : Symbol(Config, Decl(externalModule.ts, 6, 1))
+
+    environment: string;
+>environment : Symbol(Config.environment, Decl(externalModule.ts, 8, 18))
+
+    debug: boolean;
+>debug : Symbol(Config.debug, Decl(externalModule.ts, 9, 24))
+}
+
+export const userData: UserData = { id: 1, name: "John", role: "admin" };
+>userData : Symbol(userData, Decl(externalModule.ts, 13, 12))
+>UserData : Symbol(UserData, Decl(externalModule.ts, 0, 31))
+>id : Symbol(id, Decl(externalModule.ts, 13, 35))
+>name : Symbol(name, Decl(externalModule.ts, 13, 42))
+>role : Symbol(role, Decl(externalModule.ts, 13, 56))
+
+export const config: Config = { environment: "production", debug: false };
+>config : Symbol(config, Decl(externalModule.ts, 14, 12))
+>Config : Symbol(Config, Decl(externalModule.ts, 6, 1))
+>environment : Symbol(environment, Decl(externalModule.ts, 14, 31))
+>debug : Symbol(debug, Decl(externalModule.ts, 14, 58))
 

@@ -143,14 +143,18 @@ exports.serverConfig = exports.appConfig = void 0;
 var __import0 = __importStar(require("./providerModule"));
 // Local provide for comparison  
 var localValue = "app-local";
-var appConfig = { name: "appConfig", __provided_apiUrl: __import0.apiUrl, __provided_timeout: __import0.timeout, __provided_debugMode: __import0.debugMode, __provided_localValue: localValue, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "apiUrl": return [2 /*return*/, this.__provided_apiUrl];
-                case "timeout": return [2 /*return*/, this.__provided_timeout];
-                case "debugMode": return [2 /*return*/, this.__provided_debugMode];
-                case "localValue": return [2 /*return*/, this.__provided_localValue];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'apiUrl', 'timeout', 'debugMode', 'localValue'");
+var appConfig = { name: "appConfig", "__provided:default:apiUrl": __import0.apiUrl, "__provided:default:timeout": __import0.timeout, "__provided:default:debugMode": __import0.debugMode, "__provided:default:localValue": localValue, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "apiUrl": return [2 /*return*/, this["__provided:default:apiUrl"]];
+                    case "timeout": return [2 /*return*/, this["__provided:default:timeout"]];
+                    case "debugMode": return [2 /*return*/, this["__provided:default:debugMode"]];
+                    case "localValue": return [2 /*return*/, this["__provided:default:localValue"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'apiUrl', 'timeout', 'debugMode', 'localValue'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });
@@ -160,13 +164,17 @@ var __import0 = __importStar(require("./serverModule"));
 var __import1 = __importStar(require("./providerModule"));
 // Local provide
 var environment = "development";
-var serverConfig = { name: "serverConfig", __provided_serverModule: __import0, __provided_maxRetries: __import1.maxRetries, __provided_environment: environment, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "serverModule": return [2 /*return*/, this.__provided_serverModule];
-                case "maxRetries": return [2 /*return*/, this.__provided_maxRetries];
-                case "environment": return [2 /*return*/, this.__provided_environment];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'serverModule', 'maxRetries', 'environment'");
+var serverConfig = { name: "serverConfig", "__provided:default:serverModule": __import0, "__provided:default:maxRetries": __import1.maxRetries, "__provided:default:environment": environment, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "serverModule": return [2 /*return*/, this["__provided:default:serverModule"]];
+                    case "maxRetries": return [2 /*return*/, this["__provided:default:maxRetries"]];
+                    case "environment": return [2 /*return*/, this["__provided:default:environment"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'serverModule', 'maxRetries', 'environment'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

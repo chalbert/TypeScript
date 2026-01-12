@@ -65,12 +65,16 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 var userData = { id: 1, name: "John" };
 var version = "1.0.0";
-var myScope = { name: "myScope", __provided_userData: userData, __provided_version: version, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "userData": return [2 /*return*/, this.__provided_userData];
-                case "version": return [2 /*return*/, this.__provided_version];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'userData', 'version'");
+var myScope = { name: "myScope", "__provided:default:userData": userData, "__provided:default:version": version, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "userData": return [2 /*return*/, this["__provided:default:userData"]];
+                    case "version": return [2 /*return*/, this["__provided:default:version"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'userData', 'version'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

@@ -108,12 +108,12 @@ async function testFirstScope() {
 >                                  : ^^^^^^^^^^^
 >appConfig.consume("apiUrl") : Promise<"app-local">
 >                            : ^^^^^^^^^^^^^^^^^^^^
->appConfig.consume : (key: "localValue") => Promise<"app-local">
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "localValue") => Promise<"app-local">
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume : (key: "localValue", registry: string) => Promise<"app-local">
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue", registry: string): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "localValue", registry: string) => Promise<"app-local">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"apiUrl" : "apiUrl"
 >         : ^^^^^^^^
 
@@ -124,12 +124,12 @@ async function testFirstScope() {
 >                                   : ^^^^^^^^^^^
 >appConfig.consume("timeout") : Promise<"app-local">
 >                             : ^^^^^^^^^^^^^^^^^^^^
->appConfig.consume : (key: "localValue") => Promise<"app-local">
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "localValue") => Promise<"app-local">
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume : (key: "localValue", registry: string) => Promise<"app-local">
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue", registry: string): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "localValue", registry: string) => Promise<"app-local">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"timeout" : "timeout"
 >          : ^^^^^^^^^
 
@@ -140,12 +140,12 @@ async function testFirstScope() {
 >                                     : ^^^^^^^^^^^
 >appConfig.consume("debugMode") : Promise<"app-local">
 >                               : ^^^^^^^^^^^^^^^^^^^^
->appConfig.consume : (key: "localValue") => Promise<"app-local">
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "localValue") => Promise<"app-local">
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume : (key: "localValue", registry: string) => Promise<"app-local">
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue", registry: string): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "localValue", registry: string) => Promise<"app-local">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"debugMode" : "debugMode"
 >            : ^^^^^^^^^^^
 
@@ -156,12 +156,12 @@ async function testFirstScope() {
 >                                      : ^^^^^^^^^^^
 >appConfig.consume("localValue") : Promise<"app-local">
 >                                : ^^^^^^^^^^^^^^^^^^^^
->appConfig.consume : (key: "localValue") => Promise<"app-local">
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "localValue") => Promise<"app-local">
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig.consume : (key: "localValue", registry: string) => Promise<"app-local">
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue", registry: string): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "localValue", registry: string) => Promise<"app-local">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"localValue" : "localValue"
 >             : ^^^^^^^^^^^^
 }
@@ -178,12 +178,12 @@ async function testSecondScope() {
 >                                           : ^^^^^^^^^^^^^
 >serverConfig.consume("serverModule") : Promise<"development">
 >                                     : ^^^^^^^^^^^^^^^^^^^^^^
->serverConfig.consume : (key: "environment") => Promise<"development">
->                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "environment"): Promise<"development">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "environment") => Promise<"development">
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig.consume : (key: "environment", registry: string) => Promise<"development">
+>                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig : { name: string; consume(key: "environment", registry: string): Promise<"development">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "environment", registry: string) => Promise<"development">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"serverModule" : "serverModule"
 >               : ^^^^^^^^^^^^^^
 
@@ -194,12 +194,12 @@ async function testSecondScope() {
 >                                         : ^^^^^^^^^^^^^
 >serverConfig.consume("maxRetries") : Promise<"development">
 >                                   : ^^^^^^^^^^^^^^^^^^^^^^
->serverConfig.consume : (key: "environment") => Promise<"development">
->                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "environment"): Promise<"development">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "environment") => Promise<"development">
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig.consume : (key: "environment", registry: string) => Promise<"development">
+>                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig : { name: string; consume(key: "environment", registry: string): Promise<"development">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "environment", registry: string) => Promise<"development">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"maxRetries" : "maxRetries"
 >             : ^^^^^^^^^^^^
 
@@ -210,19 +210,19 @@ async function testSecondScope() {
 >                                          : ^^^^^^^^^^^^^
 >serverConfig.consume("environment") : Promise<"development">
 >                                    : ^^^^^^^^^^^^^^^^^^^^^^
->serverConfig.consume : (key: "environment") => Promise<"development">
->                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "environment"): Promise<"development">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: "environment") => Promise<"development">
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig.consume : (key: "environment", registry: string) => Promise<"development">
+>                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig : { name: string; consume(key: "environment", registry: string): Promise<"development">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : (key: "environment", registry: string) => Promise<"development">
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >"environment" : "environment"
 >              : ^^^^^^^^^^^^^
 }
 
 export { appConfig, serverConfig };
->appConfig : { name: string; consume(key: "localValue"): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "environment"): Promise<"development">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : { name: string; consume(key: "localValue", registry: string): Promise<"app-local">; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>serverConfig : { name: string; consume(key: "environment", registry: string): Promise<"development">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

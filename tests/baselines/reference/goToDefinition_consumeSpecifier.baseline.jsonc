@@ -1,0 +1,23 @@
+// === goToDefinition ===
+// === /module.ts ===
+// <|const [|version|] = "1.0.0";|>
+// provide { version };
+
+// === /consumer.ts ===
+// import { value } from "./module";
+// scope testScope {
+//     consume { /*GOTO DEF*/[|version|] } from module "./module";
+// }
+
+  // === Details ===
+  [
+   {
+    "kind": "const",
+    "name": "version",
+    "containerName": "",
+    "isLocal": true,
+    "isAmbient": false,
+    "unverified": false,
+    "failedAliasResolution": true
+   }
+  ]

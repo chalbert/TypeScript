@@ -166,7 +166,6 @@ import {
     SatisfiesExpression,
     ScopeDeclaration,
     ScriptTarget,
-    StringLiteral,
     SetAccessorDeclaration,
     setCommentRange,
     setConstantValue,
@@ -191,6 +190,7 @@ import {
     SourceFile,
     startOnNewLine,
     Statement,
+    StringLiteral,
     SyntaxKind,
     TaggedTemplateExpression,
     takeWhile,
@@ -1592,10 +1592,11 @@ export function transformTypeScript(context: TransformationContext): Transformer
         if (providedValues.size > 0) {
             consumeBody.push(createRegistrySwitch(
                 providedValues,
-                (registryKey, key) => factory.createElementAccessExpression(
-                    factory.createThis(),
-                    factory.createStringLiteral(getProvidedPropertyName(registryKey, key)),
-                ),
+                (registryKey, key) =>
+                    factory.createElementAccessExpression(
+                        factory.createThis(),
+                        factory.createStringLiteral(getProvidedPropertyName(registryKey, key)),
+                    ),
             ));
         }
         else {
@@ -1810,10 +1811,11 @@ export function transformTypeScript(context: TransformationContext): Transformer
         if (providedValues.size > 0) {
             consumeBody.push(createRegistrySwitch(
                 providedValues,
-                (registryKey, key) => factory.createElementAccessExpression(
-                    factory.createThis(),
-                    factory.createStringLiteral(getProvidedPropertyName(registryKey, key)),
-                ),
+                (registryKey, key) =>
+                    factory.createElementAccessExpression(
+                        factory.createThis(),
+                        factory.createStringLiteral(getProvidedPropertyName(registryKey, key)),
+                    ),
             ));
         }
         else {

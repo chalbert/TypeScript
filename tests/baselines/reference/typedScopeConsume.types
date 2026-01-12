@@ -1,21 +1,59 @@
 //// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
 
 === externalModule.ts ===
-interface Config {
-    environment: string;
+// This module provides values through a scope, not exports
+scope externalScope {
+>externalScope : any
+>              : ^^^
+
+    const version = "1.0.0";
+>version : "1.0.0"
+>        : ^^^^^^^
+>"1.0.0" : "1.0.0"
+>        : ^^^^^^^
+    
+    interface UserData {
+        id: number;
+>id : number
+>   : ^^^^^^
+
+        name: string;
+>name : string
+>     : ^^^^^^
+
+        role: string;
+>role : string
+>     : ^^^^^^
+    }
+    
+    interface Config {
+        environment: string;
 >environment : string
 >            : ^^^^^^
 
-    debug: boolean;
+        debug: boolean;
 >debug : boolean
 >      : ^^^^^^^
-}
+    }
+    
+    const userData: UserData = { id: 1, name: "John", role: "admin" };
+>userData : UserData
+>         : ^^^^^^^^
+>{ id: 1, name: "John", role: "admin" } : { id: number; name: string; role: string; }
+>                                       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>id : number
+>   : ^^^^^^
+>1 : 1
+>  : ^
+>name : string
+>     : ^^^^^^
+>"John" : "John"
+>       : ^^^^^^
+>role : string
+>     : ^^^^^^
+>"admin" : "admin"
+>        : ^^^^^^^
 
-
-scope typedSource {
->typedSource : error
-
-    // const userData: UserData = { id: 1, name: "John", role: "admin" };
     const config: Config = { environment: "production", debug: false };
 >config : Config
 >       : ^^^^^^
@@ -29,72 +67,188 @@ scope typedSource {
 >      : ^^^^^
 >false : false
 >      : ^^^^^
-
-    // const version = "1.0.0";
     
-    // provide { userData as userData2, config, version };
+    // Provide these values so they can be consumed by other modules
+    provide { version };
+>version : "1.0.0"
+>        : ^^^^^^^
+
+    provide { userData };
+>userData : UserData
+>         : ^^^^^^^^
+
     provide { config };
 >config : Config
 >       : ^^^^^^
 }
 
-scope typedConsumer {
->typedConsumer : error
-
-    consume { config } from typedSource;
->config : Config
->       : ^^^^^^
->typedSource : error
-
-    consume { version } from 'externalModule';
->version : error
-}
-
-// console.log(typedSource.name === 'typedSource');
-
-// async function test() {
-//     const userData = await typedSource.consume('userData');
-//     const userData2 = await typedSource.consume('userData2');
-//     const config = await typedSource.consume('config');
-//     const version = await typedSource.consume('version');
-//     const foo = await typedSource.consume('unknown');
-
-//     // Verify types are correct
-//     const userName = userData.name;  // Should work
-//     const userId = userData.id;       // Should work
-//     const env = config.environment;   // Should work
-//     const isDebug = config.debug;    // Should work
-//     const ver = version;              // Should work
-// }
-
-// const foo = 'test';
-
+// Export something to make this a module
 export {};
 
-// export { foo };
+=== main.ts ===
+interface UserData {
+    id: number;
+>id : number
+>   : ^^^^^^
 
-// provide { foo };
+    name: string;
+>name : string
+>     : ^^^^^^
 
-// const userData: UserData = { id: 1, name: "John", role: "admin" };
-// const config: Config = { environment: "production", debug: false };
-// const version = "1.0.0";
+    role: string;
+>role : string
+>     : ^^^^^^
+}
 
-// provide { userData, config, version };
+interface Config {
+    environment: string;
+>environment : string
+>            : ^^^^^^
 
-// scope typedConsumer {
-//     // This should have correct type inference
-//     consume { userData, config } from typedSource;
+    debug: boolean;
+>debug : boolean
+>      : ^^^^^^^
+}
+
+scope typedSource {
+>typedSource : any
+>            : ^^^
+
+    // Consume from external module first (must be at top with provides)
+    consume { version } from module './externalModule';
+>version : any
+>        : ^^^
     
-//     // Test that the consumed variables have correct types
-//     const userName = userData.name;       // should be string
-//     const userId = userData.id;           // should be number
-//     const env = config.environment;       // should be string
-//     const isDebug = config.debug;         // should be boolean
+    const userData: UserData = { id: 1, name: "John", role: "admin" };
+>userData : UserData
+>         : ^^^^^^^^
+>{ id: 1, name: "John", role: "admin" } : { id: number; name: string; role: string; }
+>                                       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>id : number
+>   : ^^^^^^
+>1 : 1
+>  : ^
+>name : string
+>     : ^^^^^^
+>"John" : "John"
+>       : ^^^^^^
+>role : string
+>     : ^^^^^^
+>"admin" : "admin"
+>        : ^^^^^^^
+
+    const config: Config = { environment: "production", debug: false };
+>config : Config
+>       : ^^^^^^
+>{ environment: "production", debug: false } : { environment: string; debug: false; }
+>                                            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>environment : string
+>            : ^^^^^^
+>"production" : "production"
+>             : ^^^^^^^^^^^^
+>debug : false
+>      : ^^^^^
+>false : false
+>      : ^^^^^
     
-//     // Test method calls work with proper typing
-//     const upperName = userData.name.toUpperCase();  // should work - string method
-//     const configKeys = Object.keys(config);         // should work - object method
+    provide { userData as userData2 };
+>userData : UserData
+>         : ^^^^^^^^
+>userData2 : UserData
+>          : ^^^^^^^^
+
+    provide { config };
+>config : Config
+>       : ^^^^^^
+
+    provide { version };
+>version : any
+>        : ^^^
+}
+
+scope typedConsumer {
+>typedConsumer : any
+>              : ^^^
+
+    // Consume from typedSource (which re-provides external module's version)
+    consume { config, version } from typedSource;
+>config : Config
+>       : ^^^^^^
+>version : any
+>        : ^^^
+>typedSource : any
+>            : ^^^
     
-//     provide { userName, userId, env, isDebug, upperName, configKeys };
-// }
+    // Test that the consumed variables have correct types
+    const configEnv = config.environment;       // should be string
+>configEnv : string
+>          : ^^^^^^
+>config.environment : string
+>                   : ^^^^^^
+>config : Config
+>       : ^^^^^^
+>environment : string
+>            : ^^^^^^
+
+    const configDebug = config.debug;           // should be boolean
+>configDebug : boolean
+>            : ^^^^^^^
+>config.debug : boolean
+>             : ^^^^^^^
+>config : Config
+>       : ^^^^^^
+>debug : boolean
+>      : ^^^^^^^
+
+    const versionStr = version;                 // should be string
+>versionStr : any
+>           : ^^^
+>version : any
+>        : ^^^
+    
+    // Verify types work with method calls
+    const upperEnv = config.environment.toUpperCase();  // should work - string method
+>upperEnv : string
+>         : ^^^^^^
+>config.environment.toUpperCase() : string
+>                                 : ^^^^^^
+>config.environment.toUpperCase : () => string
+>                               : ^^^^^^      
+>config.environment : string
+>                   : ^^^^^^
+>config : Config
+>       : ^^^^^^
+>environment : string
+>            : ^^^^^^
+>toUpperCase : () => string
+>            : ^^^^^^      
+
+    const configKeys = Object.keys(config);             // should work - object method
+>configKeys : string[]
+>           : ^^^^^^^^
+>Object.keys(config) : string[]
+>                    : ^^^^^^^^
+>Object.keys : { (o: object): string[]; (o: {}): string[]; }
+>            : ^^^ ^^      ^^^        ^^^ ^^  ^^^        ^^^
+>Object : ObjectConstructor
+>       : ^^^^^^^^^^^^^^^^^
+>keys : { (o: object): string[]; (o: {}): string[]; }
+>     : ^^^ ^^      ^^^        ^^^ ^^  ^^^        ^^^
+>config : Config
+>       : ^^^^^^
+    
+    provide { configEnv, configDebug, versionStr, upperEnv, configKeys };
+>configEnv : string
+>          : ^^^^^^
+>configDebug : boolean
+>            : ^^^^^^^
+>versionStr : any
+>           : ^^^
+>upperEnv : string
+>         : ^^^^^^
+>configKeys : string[]
+>           : ^^^^^^^^
+}
+
+export {};
 

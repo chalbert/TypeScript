@@ -35,9 +35,9 @@ scope mixed {
 
 // This should work fine - no parsing errors
 const test = mixed;
->test : { name: string; consume(key: "apiEndpoint"): Promise<"api-endpoint">; consume(key: "config"): Promise<string>; }
->     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->mixed : { name: string; consume(key: "apiEndpoint"): Promise<"api-endpoint">; consume(key: "config"): Promise<string>; }
->      : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>test : { name: string; consume(key: "apiEndpoint", registry: string): Promise<"api-endpoint">; consume(key: "config", registry: string): Promise<string>; }
+>     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>mixed : { name: string; consume(key: "apiEndpoint", registry: string): Promise<"api-endpoint">; consume(key: "config", registry: string): Promise<string>; }
+>      : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 export {};

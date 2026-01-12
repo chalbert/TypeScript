@@ -38,12 +38,12 @@ async function testValidKeys() {
 >                                   : ^^^^^^^
 >testScope.consume('message') : Promise<"Hello">
 >                             : ^^^^^^^^^^^^^^^^
->testScope.consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message"): Promise<"Hello">; consume(key: "count"): Promise<42>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message", registry: string): Promise<"Hello">; consume(key: "count", registry: string): Promise<42>; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'message' : "message"
 >          : ^^^^^^^^^
 
@@ -54,12 +54,12 @@ async function testValidKeys() {
 >                                 : ^^
 >testScope.consume('count') : Promise<42>
 >                           : ^^^^^^^^^^^
->testScope.consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message"): Promise<"Hello">; consume(key: "count"): Promise<42>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message", registry: string): Promise<"Hello">; consume(key: "count", registry: string): Promise<42>; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'count' : "count"
 >        : ^^^^^^^
 }
@@ -76,12 +76,12 @@ async function testInvalidKeys() {
 >                                   : ^^^^^
 >testScope.consume('unknown') : Promise<42> & Promise<"Hello">
 >                             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope.consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message"): Promise<"Hello">; consume(key: "count"): Promise<42>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message", registry: string): Promise<"Hello">; consume(key: "count", registry: string): Promise<42>; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'unknown' : "unknown"
 >          : ^^^^^^^^^
 
@@ -92,12 +92,12 @@ async function testInvalidKeys() {
 >                                   : ^^^^^
 >testScope.consume('missing') : Promise<42> & Promise<"Hello">
 >                             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope.consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message"): Promise<"Hello">; consume(key: "count"): Promise<42>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message"): Promise<"Hello">; (key: "count"): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope.consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
+>                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>testScope : { name: string; consume(key: "message", registry: string): Promise<"Hello">; consume(key: "count", registry: string): Promise<42>; }
+>          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >'missing' : "missing"
 >          : ^^^^^^^^^
 }

@@ -29,8 +29,8 @@ console.log(myScope.name); // Should output "myScope"
 >    : ^^^^    ^^     ^^^^^    
 >myScope.name : string
 >             : ^^^^^^
->myScope : { name: string; consume(key: "value"): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "value", registry: string): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >name : string
 >     : ^^^^^^
 
@@ -47,8 +47,8 @@ console.log(typeof myScope.name); // Should output "string"
 >                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >myScope.name : string
 >             : ^^^^^^
->myScope : { name: string; consume(key: "value"): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "value", registry: string): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >name : string
 >     : ^^^^^^
 
@@ -65,8 +65,8 @@ console.log(myScope.name === "myScope"); // Should output true
 >                           : ^^^^^^^
 >myScope.name : string
 >             : ^^^^^^
->myScope : { name: string; consume(key: "value"): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : { name: string; consume(key: "value", registry: string): Promise<42>; }
+>        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >name : string
 >     : ^^^^^^
 >"myScope" : "myScope"
@@ -100,8 +100,8 @@ console.log(anotherScope.name === "anotherScope"); // Should output true
 >                                     : ^^^^^^^
 >anotherScope.name : string
 >                  : ^^^^^^
->anotherScope : { name: string; consume(key: "data"): Promise<"hello">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>anotherScope : { name: string; consume(key: "data", registry: string): Promise<"hello">; }
+>             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 >name : string
 >     : ^^^^^^
 >"anotherScope" : "anotherScope"

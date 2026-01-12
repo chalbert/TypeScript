@@ -4,7 +4,8 @@
 // Test consume statements not at top of scope declaration
 
 scope myScope {
->myScope : error
+>myScope : any
+>        : ^^^
 
     const value = 42;
 >value : 42

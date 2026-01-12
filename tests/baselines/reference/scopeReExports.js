@@ -85,12 +85,16 @@ Object.defineProperty(exports, "__esModule", { value: true });
 var __import0 = __importStar(require("auth"));
 var __import1 = __importStar(require("db"));
 var __import2 = __importStar(require("logging"));
-var platform = { name: "platform", __provided_DatabaseService: __import1.DatabaseService, __provided_AppLogger: __import2.Logger, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "DatabaseService": return [2 /*return*/, this.__provided_DatabaseService];
-                case "AppLogger": return [2 /*return*/, this.__provided_AppLogger];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'DatabaseService', 'AppLogger'");
+var platform = { name: "platform", "__provided:default:DatabaseService": __import1.DatabaseService, "__provided:default:AppLogger": __import2.Logger, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "DatabaseService": return [2 /*return*/, this["__provided:default:DatabaseService"]];
+                    case "AppLogger": return [2 /*return*/, this["__provided:default:AppLogger"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'DatabaseService', 'AppLogger'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

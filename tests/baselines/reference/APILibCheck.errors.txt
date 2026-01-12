@@ -1,8 +1,8 @@
-typescript.d.ts(5359,15): error TS2430: Interface 'ConsumeClause' incorrectly extends interface 'NamedDeclaration'.
+typescript.d.ts(5361,15): error TS2430: Interface 'ConsumeClause' incorrectly extends interface 'NamedDeclaration'.
   Types of property 'name' are incompatible.
     Type 'Identifier | undefined' is not assignable to type 'DeclarationName'.
       Type 'undefined' is not assignable to type 'DeclarationName'.
-typescript.internal.d.ts(10327,15): error TS2430: Interface 'ConsumeClause' incorrectly extends interface 'NamedDeclaration'.
+typescript.internal.d.ts(10329,15): error TS2430: Interface 'ConsumeClause' incorrectly extends interface 'NamedDeclaration'.
   Types of property 'name' are incompatible.
     Type 'Identifier | undefined' is not assignable to type 'DeclarationName'.
       Type 'undefined' is not assignable to type 'DeclarationName'.

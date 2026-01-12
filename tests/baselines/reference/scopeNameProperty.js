@@ -62,11 +62,15 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 var value = 42;
-var myScope = { name: "myScope", __provided_value: value, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "value": return [2 /*return*/, this.__provided_value];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'value'");
+var myScope = { name: "myScope", "__provided:default:value": value, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "value": return [2 /*return*/, this["__provided:default:value"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'value'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });
@@ -76,11 +80,15 @@ console.log(myScope.name); // Should output "myScope"
 console.log(typeof myScope.name); // Should output "string"
 console.log(myScope.name === "myScope"); // Should output true
 var data = "hello";
-var anotherScope = { name: "anotherScope", __provided_data: data, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "data": return [2 /*return*/, this.__provided_data];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'data'");
+var anotherScope = { name: "anotherScope", "__provided:default:data": data, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "data": return [2 /*return*/, this["__provided:default:data"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'data'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

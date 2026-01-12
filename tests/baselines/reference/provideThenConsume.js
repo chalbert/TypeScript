@@ -77,22 +77,30 @@ var value = 200;
 var exportedValue = 42;
 // Use the consumed value
 var processed = externalValue * 2;
-var provideThenConsume = { name: "provideThenConsume", __provided_exportedValue: exportedValue, __provided_processed: processed, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "exportedValue": return [2 /*return*/, this.__provided_exportedValue];
-                case "processed": return [2 /*return*/, this.__provided_processed];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'exportedValue', 'processed'");
+var provideThenConsume = { name: "provideThenConsume", "__provided:default:exportedValue": exportedValue, "__provided:default:processed": processed, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "exportedValue": return [2 /*return*/, this["__provided:default:exportedValue"]];
+                    case "processed": return [2 /*return*/, this["__provided:default:processed"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'exportedValue', 'processed'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });
     } };
 var result = value + 1;
-var consumeOnly = { name: "consumeOnly", __provided_result: result, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "result": return [2 /*return*/, this.__provided_result];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'result'");
+var consumeOnly = { name: "consumeOnly", "__provided:default:result": result, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "result": return [2 /*return*/, this["__provided:default:result"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'result'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

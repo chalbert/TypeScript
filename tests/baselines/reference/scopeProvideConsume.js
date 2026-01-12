@@ -88,14 +88,18 @@ var message = "Hello TypeScript";
 var count = 100;
 var isActive = true;
 var items = [1, 2, 3];
-var dataScope = { name: "dataScope", __provided_message: message, __provided_count: count, __provided_isActive: isActive, __provided_items: items, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "message": return [2 /*return*/, this.__provided_message];
-                case "count": return [2 /*return*/, this.__provided_count];
-                case "isActive": return [2 /*return*/, this.__provided_isActive];
-                case "items": return [2 /*return*/, this.__provided_items];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'message', 'count', 'isActive', 'items'");
+var dataScope = { name: "dataScope", "__provided:default:message": message, "__provided:default:count": count, "__provided:default:isActive": isActive, "__provided:default:items": items, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "message": return [2 /*return*/, this["__provided:default:message"]];
+                    case "count": return [2 /*return*/, this["__provided:default:count"]];
+                    case "isActive": return [2 /*return*/, this["__provided:default:isActive"]];
+                    case "items": return [2 /*return*/, this["__provided:default:items"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'message', 'count', 'isActive', 'items'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });
@@ -127,9 +131,16 @@ function testConsume() {
     });
 }
 testConsume();
-var emptyScope = { name: "emptyScope", consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            throw new Error("No values provided in this scope");
+var emptyScope = { name: "emptyScope", consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    default: throw new Error("No values provided in registry 'default'");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
+            }
+            return [2 /*return*/];
         }); });
     } };
 function testError() {

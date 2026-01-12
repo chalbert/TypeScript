@@ -82,23 +82,44 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 var x = 42;
-var app = { name: "app", consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            throw new Error("No values provided in this scope");
+var app = { name: "app", consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    default: throw new Error("No values provided in registry 'default'");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
+            }
+            return [2 /*return*/];
         }); });
     } };
 var foo = app;
 var y = 24;
-var data = { name: "data", consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            throw new Error("No values provided in this scope");
+var data = { name: "data", consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    default: throw new Error("No values provided in registry 'default'");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
+            }
+            return [2 /*return*/];
         }); });
     } };
 var result = data + 1;
 var setting = "test";
-var config = { name: "config", consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            throw new Error("No values provided in this scope");
+var config = { name: "config", consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    default: throw new Error("No values provided in registry 'default'");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
+            }
+            return [2 /*return*/];
         }); });
     } };
 function process(obj) {
@@ -107,9 +128,16 @@ function process(obj) {
 var processed = process(config);
 var name = "Alice";
 var age = 25;
-var user = { name: "user", consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            throw new Error("No values provided in this scope");
+var user = { name: "user", consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    default: throw new Error("No values provided in registry 'default'");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
+            }
+            return [2 /*return*/];
         }); });
     } };
 var name = user.name;

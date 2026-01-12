@@ -27,11 +27,19 @@ scope typedConsumer {
 "use strict";
 // Simple test case to debug ConsumerSpecifier binding
 const userData = { id: 1, name: "John" };
-const typedSource = { name: "typedSource", __provided_userData: userData, async consume(key) { switch (key) {
-        case "userData": return this.__provided_userData;
-        default: throw new Error("Unknown key '" + key + "'. Available keys: 'userData'");
+const typedSource = { name: "typedSource", "__provided:default:userData": userData, async consume(key, registry?) { const registryKey = registry ?? "default"; switch (registryKey) {
+        case "default": switch (key) {
+            case "userData": return this["__provided:default:userData"];
+            default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'userData'" + "");
+        }
+        default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
     } } };
 // Use the consumed data to trigger alias resolution
 const userId = userData.id;
 const userName = userData.name;
-const typedConsumer = { name: "typedConsumer", async consume(key) { throw new Error("No values provided in this scope"); } };
+const typedConsumer = { name: "typedConsumer", async consume(key, registry?) { const registryKey = registry ?? "default"; switch (registryKey) {
+        case "default": switch (key) {
+            default: throw new Error("No values provided in registry 'default'");
+        }
+        default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
+    } } };

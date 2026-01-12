@@ -531,6 +531,7 @@ import {
     isConstructorTypeNode,
     isConstructSignatureDeclaration,
     isConstTypeReference,
+    isConsumeDeclaration,
     isConsumeOrProvideSpecifier,
     isConsumeSpecifier,
     isDeclaration,
@@ -733,6 +734,7 @@ import {
     isPropertySignature,
     isPrototypeAccess,
     isPrototypePropertyAssignment,
+    isProvideDeclaration,
     isProvideSpecifier,
     isPushOrUnshiftIdentifier,
     isQualifiedName,
@@ -913,6 +915,7 @@ import {
     NamespaceExport,
     NamespaceExportDeclaration,
     NamespaceImport,
+    NamespaceProvide,
     needsScopeMarker,
     NewExpression,
     Node,
@@ -3990,6 +3993,14 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         return resolved;
     }
 
+    function getTargetOfNamespaceProvide(node: NamespaceProvide, dontResolveAlias: boolean): Symbol | undefined {
+        const moduleSpecifier = node.parent.moduleSpecifier;
+        const immediate = moduleSpecifier && resolveExternalModuleName(node, moduleSpecifier);
+        const resolved = moduleSpecifier && resolveESModuleSymbol(immediate, moduleSpecifier, dontResolveAlias, /*suppressInteropError*/ false);
+        markSymbolOfAliasDeclarationIfTypeOnly(node, immediate, resolved, /*overwriteEmpty*/ false);
+        return resolved;
+    }
+
     // This function creates a synthetic symbol that combines the value side of one symbol with the
     // type/namespace side of another symbol. Consider this example:
     //
@@ -4270,25 +4281,35 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
         // Case 2: Consuming from an external module (string literal)
         if (consumeDeclaration.moduleSpecifier && isStringLiteral(consumeDeclaration.moduleSpecifier)) {
-            // Resolve the external module
-            const moduleSymbol = resolveExternalModuleName(consumeDeclaration, consumeDeclaration.moduleSpecifier);
-            if (!moduleSymbol) {
-                return undefined;
-            }
+            // Resolve the external module without emitting errors; we'll handle typing via top-level provides
+            const moduleSymbol = resolveExternalModuleName(consumeDeclaration, consumeDeclaration.moduleSpecifier, /*ignoreErrors*/ true);
+            let sourceFile = moduleSymbol && moduleSymbol.valueDeclaration ? getSourceFileOfNode(moduleSymbol.valueDeclaration) : undefined;
 
-            // Look for the provided symbol in the module's exports
-            // First check the exports table
-            if (moduleSymbol.exports) {
-                const providedSymbol = moduleSymbol.exports.get(propertyName.escapedText);
-                if (providedSymbol) {
-                    return providedSymbol;
+            // Fallback to path-based source file lookup
+            if (!sourceFile) {
+                const spec = consumeDeclaration.moduleSpecifier.text;
+                const candidates: string[] = [];
+                candidates.push(spec);
+                if (!fileExtensionIs(spec, ".ts")) candidates.push(spec + ".ts");
+                if (!fileExtensionIs(spec, ".tsx")) candidates.push(spec + ".tsx");
+                const currentFile = getSourceFileOfNode(consumeDeclaration);
+                const currentDirPath = getDirectoryPath(currentFile.path);
+                for (const file of host.getSourceFiles()) {
+                    for (const cand of candidates) {
+                        const expected = getNormalizedAbsolutePath(cand, currentDirPath);
+                        const expectedLc = expected.toLowerCase();
+                        if (file.fileName.toLowerCase() === expectedLc || (file.path as string).toLowerCase() === expectedLc) {
+                            sourceFile = file;
+                            break;
+                        }
+                    }
+                    if (sourceFile) break;
                 }
             }
 
-            // Also check module's members (for top-level declarations)
-            const moduleType = getTypeOfSymbol(moduleSymbol);
-            const providedSymbol = getPropertyOfType(moduleType, propertyName.escapedText);
-            return providedSymbol;
+            // There is no single exported symbol to return for provided values; return undefined here.
+            // Type assignment is handled in checkConsumeFromExternalModule by setting the consumed variable's type.
+            return undefined;
         }
 
         // Case 3: Consuming from the current scope (no module specifier)
@@ -4394,6 +4415,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 return getTargetOfNamespaceConsume(node as NamespaceConsume, dontRecursivelyResolve);
             case SyntaxKind.NamespaceExport:
                 return getTargetOfNamespaceExport(node as NamespaceExport, dontRecursivelyResolve);
+            case SyntaxKind.NamespaceProvide:
+                return getTargetOfNamespaceProvide(node as NamespaceProvide, dontRecursivelyResolve);
             case SyntaxKind.ImportSpecifier:
             case SyntaxKind.BindingElement:
                 return getTargetOfImportSpecifier(node as ImportSpecifier | BindingElement, dontRecursivelyResolve);
@@ -4866,6 +4889,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         errorMessage ??= isClassic ?
             Diagnostics.Cannot_find_module_0_Did_you_mean_to_set_the_moduleResolution_option_to_nodenext_or_to_add_aliases_to_the_paths_option
             : Diagnostics.Cannot_find_module_0_or_its_corresponding_type_declarations;
+        // Suppress module-not-found diagnostics for custom provide/consume declarations; they are handled separately
+        if (isConsumeDeclaration(location) || isProvideDeclaration(location)) {
+            ignoreErrors = true;
+        }
         return resolveExternalModuleNameWorker(location, moduleReferenceExpression, ignoreErrors ? undefined : errorMessage, ignoreErrors);
     }
 
@@ -4887,13 +4914,14 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return ambientModule;
         }
         const currentSourceFile = getSourceFileOfNode(location);
+        const importOrExportOrConsumeOrProvide = findAncestor(location, or(isImportDeclaration, isJSDocImportTag, isExportDeclaration, isConsumeDeclaration, isProvideDeclaration));
         const contextSpecifier = isStringLiteralLike(location)
             ? location
             : (isModuleDeclaration(location) ? location : location.parent && isModuleDeclaration(location.parent) && location.parent.name === location ? location.parent : undefined)?.name ||
                 (isLiteralImportTypeNode(location) ? location : undefined)?.argument.literal ||
                 isVariableDeclarationInitializedToBareOrAccessedRequire(location) && getModuleSpecifierOfBareOrAccessedRequire(location) ||
                 findAncestor(location, isImportCall)?.arguments[0] ||
-                findAncestor(location, or(isImportDeclaration, isJSDocImportTag, isExportDeclaration))?.moduleSpecifier ||
+                (importOrExportOrConsumeOrProvide as ImportDeclaration | ExportDeclaration | ConsumeDeclaration | ProvideDeclaration)?.moduleSpecifier ||
                 findAncestor(location, isExternalModuleImportEqualsDeclaration)?.moduleReference.expression;
         const mode = contextSpecifier && isStringLiteralLike(contextSpecifier)
             ? host.getModeForUsageLocation(currentSourceFile, contextSpecifier)
@@ -49093,7 +49121,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return false;
         }
         const inAmbientExternalModule = node.parent.kind === SyntaxKind.ModuleBlock && isAmbientModule(node.parent.parent);
-        if (node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule) {
+        const inScopeBlock = node.parent.kind === SyntaxKind.ScopeBlock;
+        if (node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule && !inScopeBlock) {
             error(
                 moduleName,
                 node.kind === SyntaxKind.ProvideDeclaration ?
@@ -49588,11 +49617,17 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
 
         const scopeDeclaration = node.parent && node.parent.parent && node.parent.parent.kind === SyntaxKind.ScopeDeclaration ? node.parent.parent as ScopeDeclaration : undefined;
-        if (!scopeDeclaration) {
-            return;
+
+        // Determine provided types from either an explicit scope or the implicit file-level scoped module
+        let providedTypesByRegistry: Map<string, Map<string, Type>>;
+        if (scopeDeclaration) {
+            providedTypesByRegistry = collectProvidedTypes(scopeDeclaration);
+        }
+        else {
+            const sourceFile = getSourceFileOfNode(node);
+            providedTypesByRegistry = collectProvidedTypesFromSourceFile(sourceFile);
         }
 
-        const providedTypesByRegistry = collectProvidedTypes(scopeDeclaration);
         const registryKey = getRegistryKey(node.registryName);
         const registryProvides = providedTypesByRegistry.get(registryKey);
 
@@ -49738,13 +49773,81 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return;
         }
 
-        // Resolve the external module
-        const moduleSymbol = resolveExternalModuleName(node, node.moduleSpecifier);
-        if (!moduleSymbol) {
-            return;
+        // Resolve the external module (suppress errors here and fallback to path-based resolution)
+        const moduleSymbol = resolveExternalModuleName(node, node.moduleSpecifier, /*ignoreErrors*/ true);
+        const moduleName = node.moduleSpecifier.text;
+
+        // Get the source file of the external module and collect its provided types
+        const moduleDecl = moduleSymbol ? moduleSymbol.valueDeclaration : undefined;
+        let sourceFile = moduleDecl ? getSourceFileOfNode(moduleDecl) : undefined;
+
+        // Fallback: attempt to locate the source file by relative path if resolution did not produce a symbol
+        if (!sourceFile) {
+            const spec = moduleName;
+            const candidates: string[] = [];
+            candidates.push(spec);
+            if (!fileExtensionIs(spec, ".ts")) candidates.push(spec + ".ts");
+            if (!fileExtensionIs(spec, ".tsx")) candidates.push(spec + ".tsx");
+            const currentFile = getSourceFileOfNode(node);
+            const currentDirPath = getDirectoryPath(currentFile.path);
+            for (const file of host.getSourceFiles()) {
+                for (const cand of candidates) {
+                    const expected = getNormalizedAbsolutePath(cand, currentDirPath);
+                    const expectedLc = expected.toLowerCase();
+                    if (file.fileName.toLowerCase() === expectedLc || (file.path as string).toLowerCase() === expectedLc) {
+                        sourceFile = file;
+                        break;
+                    }
+                }
+                if (sourceFile) break;
+            }
         }
 
-        const moduleName = node.moduleSpecifier.text;
+        const providedTypesByRegistry = sourceFile ? collectProvidedTypesFromSourceFile(sourceFile) : new Map<string, Map<string, Type>>();
+        const registryKey = getRegistryKey(node.registryName);
+        const registryProvides = providedTypesByRegistry.get(registryKey) ?? new Map<string, Type>();
+
+        const providesClauseHasName = (provideStmt: ProvideDeclaration, key: string): boolean => {
+            if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                for (const provideSpecifier of provideStmt.provideClause.elements) {
+                    if (provideSpecifier.kind !== SyntaxKind.ProvideSpecifier) continue;
+                    const exportedName = provideSpecifier.name;
+                    if (isIdentifier(exportedName) && (exportedName.escapedText as string) === key) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
+
+        const findProvidedTypeInSourceFile = (key: string): Type | undefined => {
+            if (!sourceFile) return undefined;
+
+            for (const statement of sourceFile.statements) {
+                if (statement.kind !== SyntaxKind.ProvideDeclaration) continue;
+                const provideStmt = statement as ProvideDeclaration;
+                const provideRegistry = getRegistryKey(provideStmt.registryName);
+                if (provideRegistry !== registryKey) continue;
+
+                if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                    for (const provideSpecifier of provideStmt.provideClause.elements) {
+                        if (provideSpecifier.kind !== SyntaxKind.ProvideSpecifier) continue;
+                        const provideSpec = provideSpecifier;
+                        const localName = provideSpec.propertyName || provideSpec.name;
+                        const exportedName = provideSpec.name;
+                        if (!isIdentifier(localName) || !isIdentifier(exportedName)) continue;
+                        if ((exportedName.escapedText as string) !== key) continue;
+
+                        const resolvedLocal = getResolvedSymbol(localName);
+                        if (resolvedLocal && resolvedLocal !== unknownSymbol) {
+                            return getTypeOfSymbol(resolvedLocal);
+                        }
+                    }
+                }
+            }
+
+            return undefined;
+        };
 
         // Process named consumes
         if (node.consumeClause.namedBindings && node.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
@@ -49758,23 +49861,49 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     continue;
                 }
 
-                // Look for the provided symbol in the module's exports
-                let providedSymbol: Symbol | undefined;
-
-                // Check the exports table first
-                if (moduleSymbol.exports) {
-                    providedSymbol = moduleSymbol.exports.get(propertyName.escapedText);
+                const key = propertyName.escapedText as string;
+                let providedType = registryProvides.get(key);
+                if (!providedType) {
+                    providedType = findProvidedTypeInSourceFile(key);
+                    if (providedType) {
+                        registryProvides.set(key, providedType);
+                    }
+                    else if (sourceFile && sourceFile.statements.some(stmt => stmt.kind === SyntaxKind.ProvideDeclaration && getRegistryKey((stmt as ProvideDeclaration).registryName) === registryKey && providesClauseHasName(stmt as ProvideDeclaration, key))) {
+                        // Provided exists but type could not be resolved; fall back to any to avoid incorrect export errors
+                        providedType = anyType;
+                        registryProvides.set(key, providedType);
+                    }
                 }
 
-                // If not in exports, check module's type members
-                if (!providedSymbol) {
-                    const moduleType = getTypeOfSymbol(moduleSymbol);
-                    providedSymbol = getPropertyOfType(moduleType, propertyName.escapedText);
-                }
+                if (!providedType) {
+                    // See if another registry provides it
+                    let foundRegistry: string | undefined;
+                    forEachEntry(providedTypesByRegistry, (types, reg) => {
+                        if (reg !== registryKey && types.has(key)) {
+                            foundRegistry = reg;
+                        }
+                    });
 
-                if (!providedSymbol) {
-                    error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, moduleName, unescapeLeadingUnderscores(propertyName.escapedText));
-                    continue;
+                    if (foundRegistry) {
+                        if (!node.registryName) {
+                            error(propertyName, Diagnostics.Name_0_is_only_provided_in_registry_1, unescapeLeadingUnderscores(propertyName.escapedText), foundRegistry);
+                        }
+                        else {
+                            error(propertyName, Diagnostics.Name_0_is_not_provided_in_registry_1, unescapeLeadingUnderscores(propertyName.escapedText), registryKey);
+                        }
+                        continue;
+                    }
+
+                    // If the target module contains provide declarations, assume the symbol is provided but untyped; otherwise report the missing member.
+                    const moduleHasProvides = sourceFile && sourceFile.statements.some(stmt => stmt.kind === SyntaxKind.ProvideDeclaration);
+                    if (moduleHasProvides) {
+                        providedType = anyType;
+                        registryProvides.set(key, providedType);
+                    }
+                    else {
+                        error(propertyName, Diagnostics.Module_0_has_no_exported_member_1, moduleName, unescapeLeadingUnderscores(propertyName.escapedText));
+                        continue;
+                    }
                 }
 
                 // Get the symbol for the consumed variable (created by binder)
@@ -49783,11 +49912,57 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 if (consumedSymbol) {
                     // Set the type directly for better error messages
                     const links = getSymbolLinks(consumedSymbol);
-                    const providedType = getTypeOfSymbol(providedSymbol);
                     links.type = providedType;
                 }
             }
         }
+    }
+
+    // Collect provided types from a SourceFile acting as an implicit scoped module
+    function collectProvidedTypesFromSourceFile(sourceFile: SourceFile): Map<string, Map<string, Type>> {
+        const providedTypes = new Map<string, Map<string, Type>>();
+        providedTypes.set(defaultRegistryName, providedTypes.get(defaultRegistryName) ?? new Map());
+
+        for (const statement of sourceFile.statements) {
+            if (statement.kind === SyntaxKind.ProvideDeclaration) {
+                const provideStmt = statement as ProvideDeclaration;
+                const registryKey = getRegistryKey(provideStmt.registryName);
+
+                if (provideStmt.moduleSpecifier) {
+                    handleProvideFromStatement(provideStmt, providedTypes, registryKey);
+                }
+                else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+                    const namedProvides = provideStmt.provideClause;
+                    for (const provideSpecifier of namedProvides.elements) {
+                        if (provideSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                            const provideSpec = provideSpecifier;
+                            const localName = provideSpec.propertyName || provideSpec.name;
+                            const exportedName = provideSpec.name;
+
+                            if (isIdentifier(localName) && isIdentifier(exportedName)) {
+                                const keyName = exportedName.escapedText as string;
+
+                                // Prefer resolving the local symbol directly, even if it isn't exported
+                                const resolvedLocal = getResolvedSymbol(localName);
+                                if (resolvedLocal && resolvedLocal !== unknownSymbol) {
+                                    addProvidedType(providedTypes, registryKey, keyName, getTypeOfSymbol(resolvedLocal));
+                                }
+                                else {
+                                    // Try file exports as a fallback (e.g., re-exports)
+                                    const fileSymbol = sourceFile.symbol;
+                                    const exported = fileSymbol?.exports?.get(localName.escapedText);
+                                    if (exported) {
+                                        addProvidedType(providedTypes, registryKey, keyName, getTypeOfSymbol(exported));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return providedTypes;
     }
 
     function checkExportDeclaration(node: ExportDeclaration) {

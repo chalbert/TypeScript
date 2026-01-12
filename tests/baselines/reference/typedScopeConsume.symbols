@@ -1,86 +1,161 @@
 //// [tests/cases/compiler/scope/passing/typedScopeConsume.ts] ////
 
 === externalModule.ts ===
-interface Config {
->Config : Symbol(Config, Decl(externalModule.ts, 0, 0))
+// This module provides values through a scope, not exports
+scope externalScope {
+    const version = "1.0.0";
+>version : Symbol(version, Decl(externalModule.ts, 2, 9))
+    
+    interface UserData {
+>UserData : Symbol(UserData, Decl(externalModule.ts, 2, 28))
 
-    environment: string;
->environment : Symbol(Config.environment, Decl(externalModule.ts, 0, 18))
+        id: number;
+>id : Symbol(UserData.id, Decl(externalModule.ts, 4, 24))
 
-    debug: boolean;
->debug : Symbol(Config.debug, Decl(externalModule.ts, 1, 24))
+        name: string;
+>name : Symbol(UserData.name, Decl(externalModule.ts, 5, 19))
+
+        role: string;
+>role : Symbol(UserData.role, Decl(externalModule.ts, 6, 21))
+    }
+    
+    interface Config {
+>Config : Symbol(Config, Decl(externalModule.ts, 8, 5))
+
+        environment: string;
+>environment : Symbol(Config.environment, Decl(externalModule.ts, 10, 22))
+
+        debug: boolean;
+>debug : Symbol(Config.debug, Decl(externalModule.ts, 11, 28))
+    }
+    
+    const userData: UserData = { id: 1, name: "John", role: "admin" };
+>userData : Symbol(userData, Decl(externalModule.ts, 15, 9))
+>UserData : Symbol(UserData, Decl(externalModule.ts, 2, 28))
+>id : Symbol(id, Decl(externalModule.ts, 15, 32))
+>name : Symbol(name, Decl(externalModule.ts, 15, 39))
+>role : Symbol(role, Decl(externalModule.ts, 15, 53))
+
+    const config: Config = { environment: "production", debug: false };
+>config : Symbol(config, Decl(externalModule.ts, 16, 9))
+>Config : Symbol(Config, Decl(externalModule.ts, 8, 5))
+>environment : Symbol(environment, Decl(externalModule.ts, 16, 28))
+>debug : Symbol(debug, Decl(externalModule.ts, 16, 55))
+    
+    // Provide these values so they can be consumed by other modules
+    provide { version };
+>version : Symbol(externalScope.version, Decl(externalModule.ts, 19, 13))
+
+    provide { userData };
+>userData : Symbol(externalScope.userData, Decl(externalModule.ts, 20, 13))
+
+    provide { config };
+>config : Symbol(externalScope.config, Decl(externalModule.ts, 21, 13))
 }
 
+// Export something to make this a module
+export {};
+
+=== main.ts ===
+interface UserData {
+>UserData : Symbol(UserData, Decl(main.ts, 0, 0))
+
+    id: number;
+>id : Symbol(UserData.id, Decl(main.ts, 0, 20))
+
+    name: string;
+>name : Symbol(UserData.name, Decl(main.ts, 1, 15))
+
+    role: string;
+>role : Symbol(UserData.role, Decl(main.ts, 2, 17))
+}
+
+interface Config {
+>Config : Symbol(Config, Decl(main.ts, 4, 1))
+
+    environment: string;
+>environment : Symbol(Config.environment, Decl(main.ts, 6, 18))
+
+    debug: boolean;
+>debug : Symbol(Config.debug, Decl(main.ts, 7, 24))
+}
 
 scope typedSource {
-    // const userData: UserData = { id: 1, name: "John", role: "admin" };
-    const config: Config = { environment: "production", debug: false };
->config : Symbol(config, Decl(externalModule.ts, 8, 9))
->Config : Symbol(Config, Decl(externalModule.ts, 0, 0))
->environment : Symbol(environment, Decl(externalModule.ts, 8, 28))
->debug : Symbol(debug, Decl(externalModule.ts, 8, 55))
-
-    // const version = "1.0.0";
+    // Consume from external module first (must be at top with provides)
+    consume { version } from module './externalModule';
+>version : Symbol(version, Decl(main.ts, 13, 13))
     
-    // provide { userData as userData2, config, version };
+    const userData: UserData = { id: 1, name: "John", role: "admin" };
+>userData : Symbol(userData, Decl(main.ts, 15, 9))
+>UserData : Symbol(UserData, Decl(main.ts, 0, 0))
+>id : Symbol(id, Decl(main.ts, 15, 32))
+>name : Symbol(name, Decl(main.ts, 15, 39))
+>role : Symbol(role, Decl(main.ts, 15, 53))
+
+    const config: Config = { environment: "production", debug: false };
+>config : Symbol(config, Decl(main.ts, 16, 9))
+>Config : Symbol(Config, Decl(main.ts, 4, 1))
+>environment : Symbol(environment, Decl(main.ts, 16, 28))
+>debug : Symbol(debug, Decl(main.ts, 16, 55))
+    
+    provide { userData as userData2 };
+>userData : Symbol(userData, Decl(main.ts, 15, 9))
+>userData2 : Symbol(typedSource.userData2, Decl(main.ts, 18, 13))
+
     provide { config };
->config : Symbol(typedSource.config, Decl(externalModule.ts, 12, 13))
+>config : Symbol(typedSource.config, Decl(main.ts, 19, 13))
+
+    provide { version };
+>version : Symbol(typedSource.version, Decl(main.ts, 20, 13))
 }
 
 scope typedConsumer {
-    consume { config } from typedSource;
->config : Symbol(config, Decl(externalModule.ts, 16, 13))
->typedSource : Symbol(typedSource, Decl(externalModule.ts, 3, 1))
+    // Consume from typedSource (which re-provides external module's version)
+    consume { config, version } from typedSource;
+>config : Symbol(config, Decl(main.ts, 25, 13))
+>version : Symbol(version, Decl(main.ts, 25, 21))
+>typedSource : Symbol(typedSource, Decl(main.ts, 9, 1))
+    
+    // Test that the consumed variables have correct types
+    const configEnv = config.environment;       // should be string
+>configEnv : Symbol(configEnv, Decl(main.ts, 28, 9))
+>config.environment : Symbol(Config.environment, Decl(main.ts, 6, 18))
+>config : Symbol(config, Decl(main.ts, 25, 13))
+>environment : Symbol(Config.environment, Decl(main.ts, 6, 18))
 
-    consume { version } from 'externalModule';
->version : Symbol(version, Decl(externalModule.ts, 17, 13))
+    const configDebug = config.debug;           // should be boolean
+>configDebug : Symbol(configDebug, Decl(main.ts, 29, 9))
+>config.debug : Symbol(Config.debug, Decl(main.ts, 7, 24))
+>config : Symbol(config, Decl(main.ts, 25, 13))
+>debug : Symbol(Config.debug, Decl(main.ts, 7, 24))
+
+    const versionStr = version;                 // should be string
+>versionStr : Symbol(versionStr, Decl(main.ts, 30, 9))
+>version : Symbol(version, Decl(main.ts, 25, 21))
+    
+    // Verify types work with method calls
+    const upperEnv = config.environment.toUpperCase();  // should work - string method
+>upperEnv : Symbol(upperEnv, Decl(main.ts, 33, 9))
+>config.environment.toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+>config.environment : Symbol(Config.environment, Decl(main.ts, 6, 18))
+>config : Symbol(config, Decl(main.ts, 25, 13))
+>environment : Symbol(Config.environment, Decl(main.ts, 6, 18))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+
+    const configKeys = Object.keys(config);             // should work - object method
+>configKeys : Symbol(configKeys, Decl(main.ts, 34, 9))
+>Object.keys : Symbol(ObjectConstructor.keys, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --))
+>Object : Symbol(Object, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>keys : Symbol(ObjectConstructor.keys, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --))
+>config : Symbol(config, Decl(main.ts, 25, 13))
+    
+    provide { configEnv, configDebug, versionStr, upperEnv, configKeys };
+>configEnv : Symbol(typedConsumer.configEnv, Decl(main.ts, 36, 13))
+>configDebug : Symbol(typedConsumer.configDebug, Decl(main.ts, 36, 24))
+>versionStr : Symbol(typedConsumer.versionStr, Decl(main.ts, 36, 37))
+>upperEnv : Symbol(typedConsumer.upperEnv, Decl(main.ts, 36, 49))
+>configKeys : Symbol(typedConsumer.configKeys, Decl(main.ts, 36, 59))
 }
 
-// console.log(typedSource.name === 'typedSource');
-
-// async function test() {
-//     const userData = await typedSource.consume('userData');
-//     const userData2 = await typedSource.consume('userData2');
-//     const config = await typedSource.consume('config');
-//     const version = await typedSource.consume('version');
-//     const foo = await typedSource.consume('unknown');
-
-//     // Verify types are correct
-//     const userName = userData.name;  // Should work
-//     const userId = userData.id;       // Should work
-//     const env = config.environment;   // Should work
-//     const isDebug = config.debug;    // Should work
-//     const ver = version;              // Should work
-// }
-
-// const foo = 'test';
-
 export {};
-
-// export { foo };
-
-// provide { foo };
-
-// const userData: UserData = { id: 1, name: "John", role: "admin" };
-// const config: Config = { environment: "production", debug: false };
-// const version = "1.0.0";
-
-// provide { userData, config, version };
-
-// scope typedConsumer {
-//     // This should have correct type inference
-//     consume { userData, config } from typedSource;
-    
-//     // Test that the consumed variables have correct types
-//     const userName = userData.name;       // should be string
-//     const userId = userData.id;           // should be number
-//     const env = config.environment;       // should be string
-//     const isDebug = config.debug;         // should be boolean
-    
-//     // Test method calls work with proper typing
-//     const upperName = userData.name.toUpperCase();  // should work - string method
-//     const configKeys = Object.keys(config);         // should work - object method
-    
-//     provide { userName, userId, env, isDebug, upperName, configKeys };
-// }
 

@@ -74,14 +74,18 @@ var externalConfig = "external";
 var externalHelper = function () { return 99; };
 var externalValue = 42;
 var validValue = 100;
-var valueProvider = { name: "valueProvider", __provided_config: externalConfig, __provided_helper: externalHelper, __provided_value: externalValue, __provided_validValue: validValue, consume: function (key) {
-        return __awaiter(this, void 0, void 0, function () { return __generator(this, function (_a) {
-            switch (key) {
-                case "config": return [2 /*return*/, this.__provided_config];
-                case "helper": return [2 /*return*/, this.__provided_helper];
-                case "value": return [2 /*return*/, this.__provided_value];
-                case "validValue": return [2 /*return*/, this.__provided_validValue];
-                default: throw new Error("Unknown key '" + key + "'. Available keys: 'config', 'helper', 'value', 'validValue'");
+var valueProvider = { name: "valueProvider", "__provided:default:config": externalConfig, "__provided:default:helper": externalHelper, "__provided:default:value": externalValue, "__provided:default:validValue": validValue, consume: function (key, registry?) {
+        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
+            registryKey = registry !== null && registry !== void 0 ? registry : "default";
+            switch (registryKey) {
+                case "default": switch (key) {
+                    case "config": return [2 /*return*/, this["__provided:default:config"]];
+                    case "helper": return [2 /*return*/, this["__provided:default:helper"]];
+                    case "value": return [2 /*return*/, this["__provided:default:value"]];
+                    case "validValue": return [2 /*return*/, this["__provided:default:validValue"]];
+                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'config', 'helper', 'value', 'validValue'" + "");
+                }
+                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
             }
             return [2 /*return*/];
         }); });

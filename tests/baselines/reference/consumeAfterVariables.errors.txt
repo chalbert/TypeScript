@@ -1,0 +1,17 @@
+consumeAfterVariables.ts(6,5): error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
+
+
+==== consumeAfterVariables.ts (1 errors) ====
+    // Test invalid consume positioning - after non-provide/consume statements
+    
+    scope invalidConsumeOrder {
+        // This should error - consume after variable declaration
+        const temp = 42;
+        consume { value };  // Error: TS1551
+        ~~~~~~~~~~~~~~~~~~
+!!! error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
+        
+        provide { temp };
+    }
+    
+    export {};
