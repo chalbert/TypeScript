@@ -4407,7 +4407,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     const provideDecl = stmt as ProvideDeclaration;
                     // @ts-ignore DEBUG
                     console.log('[consume] Found ProvideDeclaration with moduleSpecifier:', !!provideDecl.moduleSpecifier);
-                    
+
                     // Check if this is a provide-from-module
                     if (provideDecl.provideClause && provideDecl.moduleSpecifier && provideDecl.provideClause.kind === SyntaxKind.NamedProvides) {
                         // NamedProvides has elements property
@@ -48953,10 +48953,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
         // Resolve the module being imported from
         const moduleSymbol = resolveExternalModuleName(provideStmt, provideStmt.moduleSpecifier);
-        
+
         // @ts-ignore DEBUG
         console.log('[handleProvideFromStatement] moduleSymbol:', !!moduleSymbol, 'moduleSpecifier kind:', provideStmt.moduleSpecifier.kind);
-        
+
         // For provide-from-module syntax, if module resolution fails, try resolving directly from provide specifiers
         if (!moduleSymbol && provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
             // @ts-ignore DEBUG
@@ -48966,12 +48966,12 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
                     const exportSpec = exportSpecifier as ProvideSpecifier;
                     const exportedName = exportSpec.name;
-                    
+
                     if (isIdentifier(exportedName)) {
                         const keyName = exportedName.escapedText as string;
                         // @ts-ignore DEBUG
                         console.log('[handleProvideFromStatement] Resolving symbol for:', keyName);
-                        
+
                         // Use getExternalModuleMember to resolve the symbol
                         const resolvedSymbol = getExternalModuleMember(provideStmt, exportSpec, /*dontResolveAlias*/ false);
                         // @ts-ignore DEBUG
@@ -48987,7 +48987,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
             return;
         }
-        
+
         if (!moduleSymbol) {
             return;
         }
