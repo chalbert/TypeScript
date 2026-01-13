@@ -3,6 +3,8 @@
 === scopedModuleProvideFromLocal.ts ===
 // Test provide from functionality with local values (to avoid module resolution issues)
 scope myScope {
+>myScope : Symbol(myScope, Decl(scopedModuleProvideFromLocal.ts, 0, 0))
+
     // Simulating imported values with local variables
     const importedApiUrl = "https://api.example.com";
 >importedApiUrl : Symbol(importedApiUrl, Decl(scopedModuleProvideFromLocal.ts, 3, 9))

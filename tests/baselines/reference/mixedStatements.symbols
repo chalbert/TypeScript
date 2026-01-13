@@ -4,6 +4,8 @@
 // Test that both provide and regular statements work together in scope blocks
 
 scope mixed {
+>mixed : Symbol(mixed, Decl(mixedStatements.ts, 0, 0))
+
     const apiEndpoint = "api-endpoint";
 >apiEndpoint : Symbol(apiEndpoint, Decl(mixedStatements.ts, 3, 9))
 

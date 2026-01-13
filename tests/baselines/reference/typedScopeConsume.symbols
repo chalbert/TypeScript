@@ -3,6 +3,8 @@
 === externalModule.ts ===
 // This module provides values through a scope, not exports
 scope externalScope {
+>externalScope : Symbol(externalScope, Decl(externalModule.ts, 0, 0))
+
     const version = "1.0.0";
 >version : Symbol(version, Decl(externalModule.ts, 2, 9))
     
@@ -81,6 +83,8 @@ interface Config {
 }
 
 scope typedSource {
+>typedSource : Symbol(typedSource, Decl(main.ts, 9, 1))
+
     // Consume from external module first (must be at top with provides)
     consume { version } from module './externalModule';
 >version : Symbol(version, Decl(main.ts, 13, 13))
@@ -110,6 +114,8 @@ scope typedSource {
 }
 
 scope typedConsumer {
+>typedConsumer : Symbol(typedConsumer, Decl(main.ts, 21, 1))
+
     // Consume from typedSource (which re-provides external module's version)
     consume { config, version } from typedSource;
 >config : Symbol(config, Decl(main.ts, 25, 13))

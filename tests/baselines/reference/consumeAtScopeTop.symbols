@@ -4,6 +4,8 @@
 // Test valid consume at top of scope
 
 scope myScope {
+>myScope : Symbol(myScope, Decl(consumeAtScopeTop.ts, 0, 0))
+
     // This should be valid - consume at top of scope
     consume { value };
 >value : Symbol(value, Decl(consumeAtScopeTop.ts, 4, 13), Decl(consumeAtScopeTop.ts, 7, 9))

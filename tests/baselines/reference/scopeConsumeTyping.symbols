@@ -27,6 +27,8 @@ interface Config {
 }
 
 scope typedSource {
+>typedSource : Symbol(typedSource, Decl(scopeConsumeTyping.ts, 11, 1))
+
     const userData: UserData = { id: 1, name: "John", role: "admin" };
 >userData : Symbol(userData, Decl(scopeConsumeTyping.ts, 14, 9))
 >UserData : Symbol(UserData, Decl(scopeConsumeTyping.ts, 0, 0))

@@ -2,6 +2,8 @@
 
 === registrySupport.ts ===
 scope testScope {
+>testScope : Symbol(testScope, Decl(registrySupport.ts, 0, 0))
+
     // Default registry
     const version = "1.0.0";
 >version : Symbol(version, Decl(registrySupport.ts, 2, 9), Decl(registrySupport.ts, 10, 13))
@@ -27,6 +29,8 @@ scope testScope {
 
 // Test consuming with registry (should work if registry exists in scope)
 scope testScope2 {
+>testScope2 : Symbol(testScope2, Decl(registrySupport.ts, 14, 1))
+
     const config = { debug: true };
 >config : Symbol(config, Decl(registrySupport.ts, 18, 9))
 >debug : Symbol(debug, Decl(registrySupport.ts, 18, 20))

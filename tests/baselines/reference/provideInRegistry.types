@@ -1,0 +1,24 @@
+//// [tests/cases/compiler/provideInRegistry.ts] ////
+
+=== provideInRegistry.ts ===
+// Test: provide with 'in' keyword for custom registry
+
+scope testScope {
+>testScope : error
+
+    class CustomElement {}
+>CustomElement : CustomElement
+>              : ^^^^^^^^^^^^^
+
+    provide { CustomElement } in 'customElements';
+>CustomElement : typeof CustomElement
+>              : ^^^^^^^^^^^^^^^^^^^^
+}
+
+scope anotherScope {
+>anotherScope : error
+
+    provide { item } from './module' in 'registry';
+>item : error
+}
+

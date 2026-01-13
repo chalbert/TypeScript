@@ -26,6 +26,8 @@ export const serverPort = 8080;
 === consumer.ts ===
 // First scope: Test specific named imports from different modules
 scope appConfig {
+>appConfig : Symbol(appConfig, Decl(consumer.ts, 0, 0))
+
     // Import specific values from provider module
     provide { apiUrl, timeout, debugMode } from "./providerModule";
 >apiUrl : Symbol(appConfig.apiUrl, Decl(consumer.ts, 3, 13))
@@ -42,6 +44,8 @@ scope appConfig {
 
 // Second scope: Test namespace import from different module
 scope serverConfig {
+>serverConfig : Symbol(serverConfig, Decl(consumer.ts, 8, 1))
+
     // Import entire module as namespace
     provide * as serverModule from "./serverModule";
     

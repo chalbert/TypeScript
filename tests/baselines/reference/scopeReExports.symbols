@@ -3,6 +3,8 @@
 === scopeReExports.ts ===
 // Test re-export patterns: provide * from 'module' and provide { name } from 'module'
 scope platform {
+>platform : Symbol(platform, Decl(scopeReExports.ts, 0, 0))
+
     provide * from 'auth';
     provide { DatabaseService } from 'db';  
 >DatabaseService : Symbol(platform.DatabaseService, Decl(scopeReExports.ts, 3, 13))

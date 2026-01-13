@@ -5,6 +5,7 @@
 
 // Named scope with usage
 scope app {
+>app : Symbol(app, Decl(scopeWithUsage.ts, 0, 0))
 }
 
 // Use the scope variable (async)

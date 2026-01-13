@@ -8440,6 +8440,10 @@ namespace Parser {
                     }
                 }
             }
+            else if (parseOptional(SyntaxKind.InKeyword)) {
+                // Handle provide { ... } in 'registry' syntax (without 'from')
+                registryName = parseLiteralNode() as StringLiteral;
+            }
         }
         parseSemicolon();
         const node = factory.createProvideDeclaration(provideClause, moduleSpecifier, registryName);

@@ -4,6 +4,8 @@
 // Test consume statements not at top of scope declaration
 
 scope myScope {
+>myScope : Symbol(myScope, Decl(consumeNotAtScopeTop.ts, 0, 0))
+
     const value = 42;
 >value : Symbol(value, Decl(consumeNotAtScopeTop.ts, 3, 9), Decl(consumeNotAtScopeTop.ts, 7, 13))
 

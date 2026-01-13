@@ -12,12 +12,16 @@ class Foo {
 // const version = "1.0.0";
 
 scope mainScope {
+    const a = 'a value from mainScope';
+
     class A extends HTMLElement {
     }
     // Provide from a scoped module - this directly provides values from externalModule
     // without needing to consume them first
     provide { version } from module './externalModule';
     provide { A } in 'customElements';
+    provide { a };
+    provide * from './otherModule';
 }
 
 scope secondaryScope {
@@ -25,7 +29,11 @@ scope secondaryScope {
     consume { a } from mainScope;
     consume { version } from mainScope;
 
+    consume { A } from mainScope in 'customElements';
+
     provide { a };
+
+    consume { foo } from mainScope;
     
     // version should have the correct type (string)
     const msg: string = version;
@@ -41,6 +49,9 @@ scope tertiaryScope {
 async function testConsume() {
     const v = await mainScope.consume("version");
     console.log(v); // Should be "1.0.0"
+
+    const A = await secondaryScope.consume('A', 'customElements');
+    const a = await secondaryScope.consume('a');
 }
 
 export {};

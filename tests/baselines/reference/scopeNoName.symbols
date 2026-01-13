@@ -3,6 +3,8 @@
 === scopeNoName.ts ===
 // Test case: scope without name (anonymous scope)
 scope {
+> : Symbol((Missing), Decl(scopeNoName.ts, 0, 0))
+
     let x = 42;
 >x : Symbol(x, Decl(scopeNoName.ts, 2, 7))
 

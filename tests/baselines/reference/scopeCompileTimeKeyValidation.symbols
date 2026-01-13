@@ -4,6 +4,8 @@
 // Test that unknown keys are rejected at compile time
 
 scope testScope {
+>testScope : Symbol(testScope, Decl(scopeCompileTimeKeyValidation.ts, 0, 0))
+
     const message = "Hello";
 >message : Symbol(message, Decl(scopeCompileTimeKeyValidation.ts, 3, 9))
 

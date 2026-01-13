@@ -2,6 +2,8 @@
 
 === registryValidation.ts ===
 scope sourceScope {
+>sourceScope : Symbol(sourceScope, Decl(registryValidation.ts, 0, 0))
+
     consume { foo }; // error: foo is only provided in registry "alpha"
 >foo : Symbol(foo, Decl(registryValidation.ts, 1, 13), Decl(registryValidation.ts, 2, 9))
 
@@ -19,6 +21,8 @@ scope sourceScope {
 }
 
 scope consumerScope {
+>consumerScope : Symbol(consumerScope, Decl(registryValidation.ts, 6, 1))
+
     consume { foo } from sourceScope in 'beta'; // error: registry "beta" is unknown on sourceScope
 >foo : Symbol(foo, Decl(registryValidation.ts, 9, 13))
 >sourceScope : Symbol(sourceScope, Decl(registryValidation.ts, 0, 0))

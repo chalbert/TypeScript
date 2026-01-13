@@ -15,6 +15,8 @@ provide { externalValue, value };
 >value : Symbol(value, Decl(provideThenConsume.ts, 5, 24))
 
 scope provideThenConsume {
+>provideThenConsume : Symbol(provideThenConsume, Decl(provideThenConsume.ts, 5, 33))
+
     // This should be valid - provide first, then consume
     const exportedValue = 42;
 >exportedValue : Symbol(exportedValue, Decl(provideThenConsume.ts, 9, 9))
@@ -35,6 +37,8 @@ scope provideThenConsume {
 }
 
 scope consumeOnly {
+>consumeOnly : Symbol(consumeOnly, Decl(provideThenConsume.ts, 17, 1))
+
     // This should still be valid - consume at top when no provides
     consume { value };
 >value : Symbol(value, Decl(provideThenConsume.ts, 21, 13))

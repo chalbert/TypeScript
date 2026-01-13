@@ -4,6 +4,8 @@
 // Test comprehensive provide and consume functionality
 
 scope dataScope {
+>dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
+
     const message = "Hello TypeScript";
 >message : Symbol(message, Decl(scopeProvideConsume.ts, 3, 9))
 
@@ -75,6 +77,8 @@ testConsume();
 
 // Test error for unknown key
 scope emptyScope {
+>emptyScope : Symbol(emptyScope, Decl(scopeProvideConsume.ts, 24, 14))
+
     // No provides
 }
 
