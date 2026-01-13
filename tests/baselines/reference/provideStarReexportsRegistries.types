@@ -1,0 +1,60 @@
+//// [tests/cases/compiler/scope/passing/provideStarReexportsRegistries.ts] ////
+
+=== otherModule.ts ===
+scope otherScope {
+>otherScope : any
+>           : ^^^
+
+    class CustomEl extends HTMLElement {}
+>CustomEl : CustomEl
+>         : ^^^^^^^^
+>HTMLElement : HTMLElement
+>            : ^^^^^^^^^^^
+
+    const foo = 123;
+>foo : 123
+>    : ^^^
+>123 : 123
+>    : ^^^
+
+    provide { foo };
+>foo : 123
+>    : ^^^
+
+    provide { CustomEl } in 'customElements';
+>CustomEl : typeof CustomEl
+>         : ^^^^^^^^^^^^^^^
+}
+
+=== main.ts ===
+provide * from './otherModule';
+
+scope consumer {
+>consumer : any
+>         : ^^^
+
+    consume { foo } from main;
+>foo : any
+>    : ^^^
+>main : any
+>     : ^^^
+
+    consume { CustomEl } from main in 'customElements';
+>CustomEl : any
+>         : ^^^
+>main : any
+>     : ^^^
+
+    const n: number = foo;
+>n : number
+>  : ^^^^^^
+>foo : any
+>    : ^^^
+
+    const el: CustomEl = CustomEl;
+>el : CustomEl
+>   : ^^^^^^^^
+>CustomEl : any
+>         : ^^^
+}
+

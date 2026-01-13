@@ -22,6 +22,7 @@ import {
     comparePaths,
     compareValues,
     Comparison,
+    ConsumeDeclaration,
     CompilerHost,
     CompilerOptions,
     computeLineAndCharacterOfPosition,
@@ -253,6 +254,7 @@ import {
     pathIsRelative,
     Program,
     ProgramHost,
+    ProvideDeclaration,
     ProjectReference,
     ProjectReferenceFile,
     projectReferenceIsEqualTo,
@@ -279,6 +281,7 @@ import {
     returnFalse,
     returnUndefined,
     SatisfiesExpression,
+    ScopeDeclaration,
     ScriptKind,
     ScriptTarget,
     setParent,
@@ -3358,7 +3361,15 @@ export function createProgram(_rootNamesOrOptions: readonly string[] | CreatePro
         return;
 
         function collectModuleReferences(node: Statement, inAmbientModule: boolean): void {
-            if (isAnyImportOrReExport(node)) {
+            if (node.kind === SyntaxKind.ScopeDeclaration) {
+                const scopeDecl = node as ScopeDeclaration;
+                if (scopeDecl.body) {
+                    for (const statement of scopeDecl.body.statements) {
+                        collectModuleReferences(statement, inAmbientModule);
+                    }
+                }
+            }
+            else if (isAnyImportOrReExport(node)) {
                 const moduleNameExpr = getExternalModuleName(node);
                 // TypeScript 1.0 spec (April 2014): 12.1.6
                 // An ExternalImportDeclaration in an AmbientExternalModuleDeclaration may reference other external modules
@@ -3376,6 +3387,22 @@ export function createProgram(_rootNamesOrOptions: readonly string[] | CreatePro
                             usesUriStyleNodeCoreModules = false;
                         }
                     }
+                }
+            }
+            else if (node.kind === SyntaxKind.ProvideDeclaration) {
+                const provideDecl = node as ProvideDeclaration;
+                const moduleNameExpr = provideDecl.moduleSpecifier;
+                if (moduleNameExpr && isStringLiteral(moduleNameExpr) && moduleNameExpr.text) {
+                    setParentRecursive(node, /*incremental*/ false);
+                    imports = append(imports, moduleNameExpr);
+                }
+            }
+            else if (node.kind === SyntaxKind.ConsumeDeclaration) {
+                const consumeDecl = node as ConsumeDeclaration;
+                const moduleNameExpr = consumeDecl.moduleSpecifier;
+                if (moduleNameExpr && isStringLiteral(moduleNameExpr) && moduleNameExpr.text) {
+                    setParentRecursive(node, /*incremental*/ false);
+                    imports = append(imports, moduleNameExpr);
                 }
             }
             else if (isModuleDeclaration(node)) {

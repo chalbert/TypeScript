@@ -1,0 +1,27 @@
+main.ts(4,26): error TS2304: Cannot find name 'main'.
+main.ts(5,31): error TS2304: Cannot find name 'main'.
+
+
+==== otherModule.ts (0 errors) ====
+    scope otherScope {
+        class CustomEl extends HTMLElement {}
+        const foo = 123;
+        provide { foo };
+        provide { CustomEl } in 'customElements';
+    }
+    
+==== main.ts (2 errors) ====
+    provide * from './otherModule';
+    
+    scope consumer {
+        consume { foo } from main;
+                             ~~~~
+!!! error TS2304: Cannot find name 'main'.
+        consume { CustomEl } from main in 'customElements';
+                                  ~~~~
+!!! error TS2304: Cannot find name 'main'.
+    
+        const n: number = foo;
+        const el: CustomEl = CustomEl;
+    }
+    

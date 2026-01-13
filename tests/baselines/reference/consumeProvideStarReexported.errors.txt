@@ -1,0 +1,31 @@
+consumer.ts(2,26): error TS2304: Cannot find name 'main'.
+consumer.ts(3,24): error TS2304: Cannot find name 'main'.
+otherModule.ts(2,5): error TS1184: Modifiers cannot appear here.
+
+
+==== otherModule.ts (1 errors) ====
+    scope otherModule {
+        export const foo = 123;
+        ~~~~~~
+!!! error TS1184: Modifiers cannot appear here.
+        class A {}
+        provide { foo };
+        provide { A } in 'customElements';
+    }
+    
+==== main.ts (0 errors) ====
+    provide * from './otherModule';
+    
+==== consumer.ts (2 errors) ====
+    scope consumerScope {
+        consume { foo } from main;
+                             ~~~~
+!!! error TS2304: Cannot find name 'main'.
+        consume { A } from main in 'customElements';
+                           ~~~~
+!!! error TS2304: Cannot find name 'main'.
+    
+        const n: number = foo;
+        const C = A;
+    }
+    

@@ -1,0 +1,60 @@
+//// [tests/cases/compiler/scope/passing/consumeProvideStarReexported.ts] ////
+
+=== otherModule.ts ===
+scope otherModule {
+>otherModule : any
+>            : ^^^
+
+    export const foo = 123;
+>foo : 123
+>    : ^^^
+>123 : 123
+>    : ^^^
+
+    class A {}
+>A : A
+>  : ^
+
+    provide { foo };
+>foo : 123
+>    : ^^^
+
+    provide { A } in 'customElements';
+>A : typeof A
+>  : ^^^^^^^^
+}
+
+=== main.ts ===
+
+provide * from './otherModule';
+
+=== consumer.ts ===
+scope consumerScope {
+>consumerScope : any
+>              : ^^^
+
+    consume { foo } from main;
+>foo : any
+>    : ^^^
+>main : any
+>     : ^^^
+
+    consume { A } from main in 'customElements';
+>A : any
+>  : ^^^
+>main : any
+>     : ^^^
+
+    const n: number = foo;
+>n : number
+>  : ^^^^^^
+>foo : any
+>    : ^^^
+
+    const C = A;
+>C : any
+>  : ^^^
+>A : any
+>  : ^^^
+}
+

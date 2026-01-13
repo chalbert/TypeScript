@@ -1986,6 +1986,10 @@
         "category": "Error",
         "code": 2305
     },
+    "Module '{0}' has no provided member '{1}'.": {
+        "category": "Error",
+        "code": 1557
+    },
     "File '{0}' is not a module.": {
         "category": "Error",
         "code": 2306
