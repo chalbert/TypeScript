@@ -4384,7 +4384,54 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 return undefined;
             }
 
-            return sourceLocals.get(propertyName.escapedText);
+            // First try direct locals lookup
+            let result = sourceLocals.get(propertyName.escapedText);
+            if (result) {
+                return result;
+            }
+
+            // If not found in locals, check if it's provided from an external module within the scope
+            const scopeDecl = scopeDeclaration as ScopeDeclaration;
+            // @ts-ignore DEBUG
+            console.log('[consume] Looking for', propertyName.escapedText, 'in scope', scopeDecl.name?.getText());
+            // @ts-ignore DEBUG
+            console.log('[consume] Scope has body:', !!scopeDecl.body);
+            if (scopeDecl.body) {
+                // @ts-ignore DEBUG
+                console.log('[consume] Scope body has', scopeDecl.body.statements.length, 'statements');
+                // Look for provide declarations inside the scope's body
+                for (const stmt of scopeDecl.body.statements) {
+                    // @ts-ignore DEBUG
+                    console.log('[consume] Checking statement kind:', stmt.kind, 'vs ProvideDeclaration:', SyntaxKind.ProvideDeclaration);
+                    if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
+                    const provideDecl = stmt as ProvideDeclaration;
+                    // @ts-ignore DEBUG
+                    console.log('[consume] Found ProvideDeclaration with moduleSpecifier:', !!provideDecl.moduleSpecifier);
+                    
+                    // Check if this is a provide-from-module
+                    if (provideDecl.provideClause && provideDecl.moduleSpecifier && provideDecl.provideClause.kind === SyntaxKind.NamedProvides) {
+                        // NamedProvides has elements property
+                        const namedProvides = provideDecl.provideClause as (Node & { elements: NodeArray<ProvideSpecifier> });
+                        // @ts-ignore DEBUG
+                        console.log('[consume] NamedProvides has', namedProvides.elements.length, 'elements');
+                        for (const spec of namedProvides.elements) {
+                            if (spec.kind !== SyntaxKind.ProvideSpecifier) continue;
+                            const provideSpec = spec as ProvideSpecifier;
+                            const exportedName = provideSpec.name;
+                            // @ts-ignore DEBUG
+                            console.log('[consume] Checking provide specifier:', isIdentifier(exportedName) ? exportedName.escapedText : 'not identifier');
+                            if (isIdentifier(exportedName) && exportedName.escapedText === propertyName.escapedText) {
+                                // Found a matching provide specifier from module - resolve it
+                                // @ts-ignore DEBUG
+                                console.log('[consume] Found match! Resolving via getExternalModuleMember');
+                                return getExternalModuleMember(provideDecl, provideSpec, /*dontResolveAlias*/ false);
+                            }
+                        }
+                    }
+                }
+            }
+
+            return result;
         }
 
         // Case 2: Consuming from an external module (string literal)
@@ -48906,6 +48953,41 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
         // Resolve the module being imported from
         const moduleSymbol = resolveExternalModuleName(provideStmt, provideStmt.moduleSpecifier);
+        
+        // @ts-ignore DEBUG
+        console.log('[handleProvideFromStatement] moduleSymbol:', !!moduleSymbol, 'moduleSpecifier kind:', provideStmt.moduleSpecifier.kind);
+        
+        // For provide-from-module syntax, if module resolution fails, try resolving directly from provide specifiers
+        if (!moduleSymbol && provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
+            // @ts-ignore DEBUG
+            console.log('[handleProvideFromStatement] Using direct resolution for provide-from-module');
+            const namedExports = provideStmt.provideClause;
+            for (const exportSpecifier of namedExports.elements) {
+                if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
+                    const exportSpec = exportSpecifier as ProvideSpecifier;
+                    const exportedName = exportSpec.name;
+                    
+                    if (isIdentifier(exportedName)) {
+                        const keyName = exportedName.escapedText as string;
+                        // @ts-ignore DEBUG
+                        console.log('[handleProvideFromStatement] Resolving symbol for:', keyName);
+                        
+                        // Use getExternalModuleMember to resolve the symbol
+                        const resolvedSymbol = getExternalModuleMember(provideStmt, exportSpec, /*dontResolveAlias*/ false);
+                        // @ts-ignore DEBUG
+                        console.log('[handleProvideFromStatement] Resolved symbol:', !!resolvedSymbol);
+                        if (resolvedSymbol) {
+                            const resolvedType = getTypeOfSymbol(resolvedSymbol);
+                            // @ts-ignore DEBUG
+                            console.log('[handleProvideFromStatement] Adding type for', keyName, 'to registry', registryKey);
+                            addProvidedType(providedTypes, registryKey, keyName, resolvedType);
+                        }
+                    }
+                }
+            }
+            return;
+        }
+        
         if (!moduleSymbol) {
             return;
         }
