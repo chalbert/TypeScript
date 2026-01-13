@@ -95,9 +95,12 @@ import {
     Node,
     NodeFlags,
     ObjectFlags,
+    ProvideDeclaration,
+    ProvideSpecifier,
     Program,
     ResolvedModuleWithFailedLookupLocations,
     resolvePath,
+    ScopeDeclaration,
     ScriptElementKind,
     SignatureDeclaration,
     skipAlias,
@@ -105,10 +108,12 @@ import {
     skipTrivia,
     some,
     SourceFile,
+    StringLiteral,
     SwitchStatement,
     Symbol,
     SymbolDisplay,
     SymbolFlags,
+    SymbolTable,
     SyntaxKind,
     textRangeContainsPositionInclusive,
     TextSpan,
@@ -673,36 +678,123 @@ function tryResolveConsumeSpecifierTarget(typeChecker: TypeChecker, program: Pro
 
     const propertyText = propertyName.text;
 
-    // Try to resolve the module
-    let targetSourceFile: SourceFile | undefined;
-
     if (isIdentifier(moduleSpec)) {
-        // Consuming from a scope (not yet fully supported in language service)
-        return undefined;
-    }
-    else if (isStringLiteral(moduleSpec)) {
-        // Consuming from an external module - resolve it
-        const resolvedModule = program.getResolvedModuleFromModuleSpecifier(moduleSpec, sourceFile)?.resolvedModule;
-        if (resolvedModule) {
-            targetSourceFile = program.getSourceFile(resolvedModule.resolvedFileName);
+        const scopeSymbol = typeChecker.getSymbolAtLocation(moduleSpec);
+        const scopeDecl = scopeSymbol?.declarations?.find(d => d.kind === SyntaxKind.ScopeDeclaration) as ScopeDeclaration | undefined;
+        if (!scopeDecl) {
+            return undefined;
         }
-        else {
-            // Fallback: manually construct the path
-            const baseDir = getDirectoryPath(sourceFile.fileName);
-            const possiblePaths = [
-                resolvePath(baseDir, moduleSpec.text + ".ts"),
-                resolvePath(baseDir, moduleSpec.text + ".js"),
-                resolvePath(baseDir, moduleSpec.text + "/index.ts"),
-                resolvePath(baseDir, moduleSpec.text + "/index.js"),
-                resolvePath(baseDir, moduleSpec.text),
-            ];
-            for (const path of possiblePaths) {
-                targetSourceFile = program.getSourceFile(path);
-                if (targetSourceFile) {
-                    break;
+
+        const visited = new Set<string>();
+
+        const resolveProvidedSymbolInFile = (target: SourceFile, lookupName: string): Symbol | undefined => {
+            if (visited.has(target.fileName)) {
+                return undefined;
+            }
+            visited.add(target.fileName);
+
+            const moduleSymbol = target.symbol;
+            const exported = moduleSymbol?.exports?.get(lookupName as __String);
+            if (exported) return exported;
+
+            const locals: SymbolTable | undefined = (target as any).locals;
+            if (locals) {
+                const localSymbol = locals.get(lookupName as __String);
+                if (localSymbol) return localSymbol;
+            }
+
+            for (const stmt of target.statements) {
+                if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
+                const provideDecl = stmt as ProvideDeclaration;
+                const provideClause = provideDecl.provideClause;
+
+                if (provideClause && provideClause.kind === SyntaxKind.NamedProvides) {
+                    for (const spec of provideClause.elements) {
+                        if (spec.kind !== SyntaxKind.ProvideSpecifier) continue;
+                        const provideSpec = spec as ProvideSpecifier;
+                        const exportedName = provideSpec.name;
+                        const importName = provideSpec.propertyName || provideSpec.name;
+
+                        if (!isIdentifier(exportedName) || exportedName.text !== lookupName) continue;
+
+                        if (!provideDecl.moduleSpecifier) {
+                            if (isIdentifier(importName)) {
+                                const sym = typeChecker.getSymbolAtLocation(importName);
+                                if (sym) return sym;
+                            }
+                        }
+                        else if (isStringLiteral(provideDecl.moduleSpecifier)) {
+                            const targetSource = resolveModuleLikeSourceFile(provideDecl.moduleSpecifier, target, program);
+                            if (!targetSource) continue;
+                            const targetName = isIdentifier(importName) ? importName.text : lookupName;
+                            const resolved = resolveProvidedSymbolInFile(targetSource, targetName);
+                            if (resolved) return resolved;
+                        }
+                    }
+                }
+                else if (provideDecl.moduleSpecifier && isStringLiteral(provideDecl.moduleSpecifier)) {
+                    const targetSource = resolveModuleLikeSourceFile(provideDecl.moduleSpecifier, target, program);
+                    if (!targetSource) continue;
+                    const resolved = resolveProvidedSymbolInFile(targetSource, lookupName);
+                    if (resolved) return resolved;
+                }
+            }
+
+            return undefined;
+        };
+
+        const locals: SymbolTable | undefined = (scopeDecl as any).locals;
+        if (locals) {
+            const localSymbol = locals.get(propertyText as __String);
+            if (localSymbol) return localSymbol;
+        }
+
+        if (scopeDecl.body) {
+            for (const stmt of scopeDecl.body.statements) {
+                if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
+                const provideDecl = stmt as ProvideDeclaration;
+                const provideClause = provideDecl.provideClause;
+
+                if (provideClause && provideClause.kind === SyntaxKind.NamedProvides) {
+                    for (const spec of provideClause.elements) {
+                        if (spec.kind !== SyntaxKind.ProvideSpecifier) continue;
+                        const provideSpec = spec as ProvideSpecifier;
+                        const exportedName = provideSpec.name;
+                        const importName = provideSpec.propertyName || provideSpec.name;
+
+                        if (!isIdentifier(exportedName) || exportedName.text !== propertyText) continue;
+
+                        if (!provideDecl.moduleSpecifier) {
+                            if (isIdentifier(importName)) {
+                                const sym = typeChecker.getSymbolAtLocation(importName);
+                                if (sym) return sym;
+                            }
+                        }
+                        else if (isStringLiteral(provideDecl.moduleSpecifier)) {
+                            const targetSource = resolveModuleLikeSourceFile(provideDecl.moduleSpecifier, sourceFile, program);
+                            if (!targetSource) continue;
+                            const targetName = isIdentifier(importName) ? importName.text : propertyText;
+                            const resolved = resolveProvidedSymbolInFile(targetSource, targetName);
+                            if (resolved) return resolved;
+                        }
+                    }
+                }
+                else if (provideDecl.moduleSpecifier && isStringLiteral(provideDecl.moduleSpecifier)) {
+                    const targetSource = resolveModuleLikeSourceFile(provideDecl.moduleSpecifier, sourceFile, program);
+                    if (!targetSource) continue;
+                    const resolved = resolveProvidedSymbolInFile(targetSource, propertyText);
+                    if (resolved) return resolved;
                 }
             }
         }
+
+        return undefined;
+    }
+
+    let targetSourceFile: SourceFile | undefined;
+
+    if (isStringLiteral(moduleSpec)) {
+        targetSourceFile = resolveModuleLikeSourceFile(moduleSpec, sourceFile, program);
     }
 
     if (!targetSourceFile) {
@@ -727,6 +819,29 @@ function tryResolveConsumeSpecifierTarget(typeChecker: TypeChecker, program: Pro
         if (localSymbol) {
             return localSymbol;
         }
+    }
+
+    return undefined;
+}
+
+function resolveModuleLikeSourceFile(moduleSpec: StringLiteral, containingFile: SourceFile, program: Program): SourceFile | undefined {
+    const resolved = program.getResolvedModuleFromModuleSpecifier(moduleSpec, containingFile)?.resolvedModule;
+    if (resolved) {
+        return program.getSourceFile(resolved.resolvedFileName);
+    }
+
+    const baseDir = getDirectoryPath(containingFile.fileName);
+    const candidates = [
+        resolvePath(baseDir, moduleSpec.text + ".ts"),
+        resolvePath(baseDir, moduleSpec.text + ".js"),
+        resolvePath(baseDir, moduleSpec.text + "/index.ts"),
+        resolvePath(baseDir, moduleSpec.text + "/index.js"),
+        resolvePath(baseDir, moduleSpec.text),
+    ];
+
+    for (const candidate of candidates) {
+        const sf = program.getSourceFile(candidate);
+        if (sf) return sf;
     }
 
     return undefined;

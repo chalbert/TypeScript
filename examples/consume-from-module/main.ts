@@ -34,6 +34,8 @@ scope secondaryScope {
     provide { a };
 
     consume { foo } from mainScope;
+    consume { bar } from mainScope in 'numbers';
+    consume { B } from mainScope in 'customElements';
     
     // version should have the correct type (string)
     const msg: string = version;
