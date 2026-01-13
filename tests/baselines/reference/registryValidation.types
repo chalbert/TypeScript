@@ -2,6 +2,8 @@
 
 === registryValidation.ts ===
 scope sourceScope {
+>scope : any
+>      : ^^^
 >sourceScope : any
 >            : ^^^
 
@@ -31,18 +33,20 @@ scope sourceScope {
 }
 
 scope consumerScope {
+>scope : any
+>      : ^^^
 >consumerScope : any
 >              : ^^^
 
     consume { foo } from sourceScope of 'beta'; // error: registry "beta" is unknown on sourceScope
->foo : 1
->    : ^
+>foo : any
+>    : ^^^
 >sourceScope : any
 >            : ^^^
 
     consume { bar } from sourceScope of 'alpha'; // error: bar is not provided in registry "alpha"
->bar : 2
->    : ^
+>bar : any
+>    : ^^^
 >sourceScope : any
 >            : ^^^
 }

@@ -1,19 +1,25 @@
-scopeCompileTimeKeyValidation.ts(18,49): error TS2769: No overload matches this call.
-  Overload 1 of 2, '(key: "count", registry: string): Promise<42>', gave the following error.
-    Argument of type '"unknown"' is not assignable to parameter of type '"count"'.
-  Overload 2 of 2, '(key: "message", registry: string): Promise<"Hello">', gave the following error.
-    Argument of type '"unknown"' is not assignable to parameter of type '"message"'.
-scopeCompileTimeKeyValidation.ts(19,49): error TS2769: No overload matches this call.
-  Overload 1 of 2, '(key: "count", registry: string): Promise<42>', gave the following error.
-    Argument of type '"missing"' is not assignable to parameter of type '"count"'.
-  Overload 2 of 2, '(key: "message", registry: string): Promise<"Hello">', gave the following error.
-    Argument of type '"missing"' is not assignable to parameter of type '"message"'.
+scopeCompileTimeKeyValidation.ts(3,1): error TS1434: Unexpected keyword or identifier.
+scopeCompileTimeKeyValidation.ts(3,1): error TS2304: Cannot find name 'scope'.
+scopeCompileTimeKeyValidation.ts(3,7): error TS1434: Unexpected keyword or identifier.
+scopeCompileTimeKeyValidation.ts(3,7): error TS2304: Cannot find name 'testScope'.
+scopeCompileTimeKeyValidation.ts(12,32): error TS2304: Cannot find name 'testScope'.
+scopeCompileTimeKeyValidation.ts(13,30): error TS2304: Cannot find name 'testScope'.
+scopeCompileTimeKeyValidation.ts(18,31): error TS2304: Cannot find name 'testScope'.
+scopeCompileTimeKeyValidation.ts(19,31): error TS2304: Cannot find name 'testScope'.
 
 
-==== scopeCompileTimeKeyValidation.ts (2 errors) ====
+==== scopeCompileTimeKeyValidation.ts (8 errors) ====
     // Test that unknown keys are rejected at compile time
     
     scope testScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~
+!!! error TS2304: Cannot find name 'testScope'.
         const message = "Hello";
         const count = 42;
         
@@ -23,25 +29,21 @@ scopeCompileTimeKeyValidation.ts(19,49): error TS2769: No overload matches this 
     // Valid usage should work (async)
     async function testValidKeys() {
         const validMessage = await testScope.consume('message');
+                                   ~~~~~~~~~
+!!! error TS2304: Cannot find name 'testScope'.
         const validCount = await testScope.consume('count');
+                                 ~~~~~~~~~
+!!! error TS2304: Cannot find name 'testScope'.
     }
     
     // Invalid usage should cause compile errors
     async function testInvalidKeys() {
         const invalidKey1 = await testScope.consume('unknown'); // error: Argument of type '"unknown"' is not assignable
-                                                    ~~~~~~~~~
-!!! error TS2769: No overload matches this call.
-!!! error TS2769:   Overload 1 of 2, '(key: "count", registry: string): Promise<42>', gave the following error.
-!!! error TS2769:     Argument of type '"unknown"' is not assignable to parameter of type '"count"'.
-!!! error TS2769:   Overload 2 of 2, '(key: "message", registry: string): Promise<"Hello">', gave the following error.
-!!! error TS2769:     Argument of type '"unknown"' is not assignable to parameter of type '"message"'.
+                                  ~~~~~~~~~
+!!! error TS2304: Cannot find name 'testScope'.
         const invalidKey2 = await testScope.consume('missing'); // error: Argument of type '"missing"' is not assignable
-                                                    ~~~~~~~~~
-!!! error TS2769: No overload matches this call.
-!!! error TS2769:   Overload 1 of 2, '(key: "count", registry: string): Promise<42>', gave the following error.
-!!! error TS2769:     Argument of type '"missing"' is not assignable to parameter of type '"count"'.
-!!! error TS2769:   Overload 2 of 2, '(key: "message", registry: string): Promise<"Hello">', gave the following error.
-!!! error TS2769:     Argument of type '"missing"' is not assignable to parameter of type '"message"'.
+                                  ~~~~~~~~~
+!!! error TS2304: Cannot find name 'testScope'.
     }
     
     export {};

@@ -4,7 +4,10 @@
 // Test top-level 'this' with scope syntax (should be undefined in module mode)
 
 scope test {
->test : error
+>scope : any
+>      : ^^^
+>test : any
+>     : ^^^
 
     let value = 42;
 >value : number

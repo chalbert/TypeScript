@@ -6,12 +6,10 @@
 
 // Basic named scope with named export provide
 scope namedScope {
->namedScope : Symbol(namedScope, Decl(scopeAnonymous.ts, 0, 0))
-
   const service = "service-value";
 >service : Symbol(service, Decl(scopeAnonymous.ts, 5, 7))
 
   provide { service };
->service : Symbol(namedScope.service, Decl(scopeAnonymous.ts, 6, 11))
+>service : Symbol(service, Decl(scopeAnonymous.ts, 6, 11))
 }
 

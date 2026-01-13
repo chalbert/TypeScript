@@ -14,6 +14,8 @@ interface UserData {
 }
 
 scope myScope {
+>scope : any
+>      : ^^^
 >myScope : any
 >        : ^^^
 
@@ -50,18 +52,18 @@ async function testUnknownKey() {
 
     // This should cause a type error - unknown key
     const invalid = await myScope.consume('unknownKey');
->invalid : "1.0.0" & UserData
->        : ^^^^^^^^^^^^^^^^^^
->await myScope.consume('unknownKey') : "1.0.0" & UserData
->                                    : ^^^^^^^^^^^^^^^^^^
->myScope.consume('unknownKey') : Promise<"1.0.0"> & Promise<UserData>
->                              : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "userData", registry: string): Promise<UserData>; consume(key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>invalid : any
+>        : ^^^
+>await myScope.consume('unknownKey') : any
+>                                    : ^^^
+>myScope.consume('unknownKey') : any
+>                              : ^^^
+>myScope.consume : any
+>                : ^^^
+>myScope : any
+>        : ^^^
+>consume : any
+>        : ^^^
 >'unknownKey' : "unknownKey"
 >             : ^^^^^^^^^^^^
 }

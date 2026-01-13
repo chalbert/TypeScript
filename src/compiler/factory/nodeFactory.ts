@@ -397,8 +397,8 @@ import {
     sameFlatMap,
     SatisfiesExpression,
     Scanner,
-    ScopeBlock,
-    ScopeDeclaration,
+    InjectorBlock,
+    InjectorDeclaration,
     ScriptTarget,
     SemicolonClassElement,
     SetAccessorDeclaration,
@@ -770,10 +770,10 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         updateTypeAliasDeclaration,
         createEnumDeclaration,
         updateEnumDeclaration,
-        createScopeDeclaration,
-        updateScopeDeclaration,
-        createScopeBlock,
-        updateScopeBlock,
+        createInjectorDeclaration,
+        updateInjectorDeclaration,
+        createInjectorBlock,
+        updateInjectorBlock,
         createProvideDeclaration,
         updateProvideDeclaration,
         createConsumeDeclaration,
@@ -4580,12 +4580,12 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     }
 
     // @api
-    function createScopeDeclaration(
+    function createInjectorDeclaration(
         modifiers: readonly ModifierLike[] | undefined,
         name: string | Identifier,
-        body: ScopeBlock,
+        body: InjectorBlock,
     ) {
-        const node = createBaseDeclaration<ScopeDeclaration>(SyntaxKind.ScopeDeclaration);
+        const node = createBaseDeclaration<InjectorDeclaration>(SyntaxKind.InjectorDeclaration);
         node.modifiers = asNodeArray(modifiers);
         node.name = asName(name);
         node.body = body;
@@ -4601,36 +4601,36 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
     }
 
     // @api
-    function updateScopeDeclaration(
-        node: ScopeDeclaration,
+    function updateInjectorDeclaration(
+        node: InjectorDeclaration,
         modifiers: readonly ModifierLike[] | undefined,
         name: Identifier,
-        body: ScopeBlock,
+        body: InjectorBlock,
     ) {
         return node.modifiers !== modifiers
                 || node.name !== name
                 || node.body !== body
-            ? update(createScopeDeclaration(modifiers, name, body), node)
+            ? update(createInjectorDeclaration(modifiers, name, body), node)
             : node;
     }
 
     // @api
-    function createScopeBlock(
+    function createInjectorBlock(
         statements: readonly Statement[],
     ) {
-        const node = createBaseNode<ScopeBlock>(SyntaxKind.ScopeBlock);
+        const node = createBaseNode<InjectorBlock>(SyntaxKind.InjectorBlock);
         node.statements = createNodeArray(statements);
         node.transformFlags |= propagateChildrenFlags(node.statements);
         return node;
     }
 
     // @api
-    function updateScopeBlock(
-        node: ScopeBlock,
+    function updateInjectorBlock(
+        node: InjectorBlock,
         statements: readonly Statement[],
     ) {
         return node.statements !== statements
-            ? update(createScopeBlock(statements), node)
+            ? update(createInjectorBlock(statements), node)
             : node;
     }
 

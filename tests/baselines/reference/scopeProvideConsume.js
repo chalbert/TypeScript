@@ -84,26 +84,14 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-var message = "Hello TypeScript";
-var count = 100;
-var isActive = true;
-var items = [1, 2, 3];
-var dataScope = { name: "dataScope", "__provided:default:message": message, "__provided:default:count": count, "__provided:default:isActive": isActive, "__provided:default:items": items, consume: function (key, registry?) {
-        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
-            registryKey = registry !== null && registry !== void 0 ? registry : "default";
-            switch (registryKey) {
-                case "default": switch (key) {
-                    case "message": return [2 /*return*/, this["__provided:default:message"]];
-                    case "count": return [2 /*return*/, this["__provided:default:count"]];
-                    case "isActive": return [2 /*return*/, this["__provided:default:isActive"]];
-                    case "items": return [2 /*return*/, this["__provided:default:items"]];
-                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'message', 'count', 'isActive', 'items'" + "");
-                }
-                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
-            }
-            return [2 /*return*/];
-        }); });
-    } };
+scope;
+dataScope;
+{
+    var message_1 = "Hello TypeScript";
+    var count_1 = 100;
+    var isActive_1 = true;
+    var items_1 = [1, 2, 3];
+}
 // Test consuming different types (async)
 function testConsume() {
     return __awaiter(this, void 0, void 0, function () {
@@ -131,18 +119,12 @@ function testConsume() {
     });
 }
 testConsume();
-var emptyScope = { name: "emptyScope", consume: function (key, registry?) {
-        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
-            registryKey = registry !== null && registry !== void 0 ? registry : "default";
-            switch (registryKey) {
-                case "default": switch (key) {
-                    default: throw new Error("No values provided in registry 'default'");
-                }
-                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
-            }
-            return [2 /*return*/];
-        }); });
-    } };
+// Test error for unknown key
+scope;
+emptyScope;
+{
+    // No provides
+}
 function testError() {
     return __awaiter(this, void 0, void 0, function () {
         var e_1;

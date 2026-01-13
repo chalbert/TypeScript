@@ -3123,7 +3123,7 @@ export function getContainingClassExcludingClassDecorators(node: Node): ClassLik
 }
 
 /** @internal */
-export type ThisContainer =
+export type ThisInjector =
     | FunctionDeclaration
     | FunctionExpression
     | ModuleDeclaration
@@ -3142,14 +3142,14 @@ export type ThisContainer =
     | SourceFile;
 
 /** @internal */
-export function getThisContainer(node: Node, includeArrowFunctions: false, includeClassComputedPropertyName: false): ThisContainer;
+export function getThisInjector(node: Node, includeArrowFunctions: false, includeClassComputedPropertyName: false): ThisInjector;
 /** @internal */
-export function getThisContainer(node: Node, includeArrowFunctions: false, includeClassComputedPropertyName: boolean): ThisContainer | ComputedPropertyName;
+export function getThisInjector(node: Node, includeArrowFunctions: false, includeClassComputedPropertyName: boolean): ThisInjector | ComputedPropertyName;
 /** @internal */
-export function getThisContainer(node: Node, includeArrowFunctions: boolean, includeClassComputedPropertyName: false): ThisContainer | ArrowFunction;
+export function getThisInjector(node: Node, includeArrowFunctions: boolean, includeClassComputedPropertyName: false): ThisInjector | ArrowFunction;
 /** @internal */
-export function getThisContainer(node: Node, includeArrowFunctions: boolean, includeClassComputedPropertyName: boolean): ThisContainer | ArrowFunction | ComputedPropertyName;
-export function getThisContainer(node: Node, includeArrowFunctions: boolean, includeClassComputedPropertyName: boolean) {
+export function getThisInjector(node: Node, includeArrowFunctions: boolean, includeClassComputedPropertyName: boolean): ThisInjector | ArrowFunction | ComputedPropertyName;
+export function getThisInjector(node: Node, includeArrowFunctions: boolean, includeClassComputedPropertyName: boolean) {
     Debug.assert(node.kind !== SyntaxKind.SourceFile);
     while (true) {
         node = node.parent;
@@ -3207,7 +3207,7 @@ export function getThisContainer(node: Node, includeArrowFunctions: boolean, inc
             case SyntaxKind.IndexSignature:
             case SyntaxKind.EnumDeclaration:
             case SyntaxKind.SourceFile:
-                return node as ThisContainer | ArrowFunction;
+                return node as ThisInjector | ArrowFunction;
         }
     }
 }
@@ -3217,7 +3217,7 @@ export function getThisContainer(node: Node, includeArrowFunctions: boolean, inc
  *
  * @internal
  */
-export function isThisContainerOrFunctionBlock(node: Node): boolean {
+export function isThisInjectorOrFunctionBlock(node: Node): boolean {
     switch (node.kind) {
         // Arrow functions use the same scope, but may do so in a "delayed" manner
         // For example, `const getThis = () => this` may be before a super() call in a derived constructor
@@ -3248,13 +3248,13 @@ export function isInTopLevelContext(node: Node): boolean {
     if (isIdentifier(node) && (isClassDeclaration(node.parent) || isFunctionDeclaration(node.parent)) && node.parent.name === node) {
         node = node.parent;
     }
-    const container = getThisContainer(node, /*includeArrowFunctions*/ true, /*includeClassComputedPropertyName*/ false);
+    const container = getThisInjector(node, /*includeArrowFunctions*/ true, /*includeClassComputedPropertyName*/ false);
     return isSourceFile(container);
 }
 
 /** @internal */
 export function getNewTargetContainer(node: Node): FunctionDeclaration | ConstructorDeclaration | FunctionExpression | undefined {
-    const container = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+    const container = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
     if (container) {
         switch (container.kind) {
             case SyntaxKind.Constructor:

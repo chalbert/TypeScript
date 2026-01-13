@@ -1,52 +1,76 @@
-scopeInvalidSyntax.ts(4,7): error TS1003: Identifier expected.
-scopeInvalidSyntax.ts(10,5): error TS1005: '{' expected.
-scopeInvalidSyntax.ts(18,6): error TS2451: Cannot redeclare block-scoped variable '(Missing)'.
-scopeInvalidSyntax.ts(18,7): error TS1003: Identifier expected.
-scopeInvalidSyntax.ts(24,6): error TS2451: Cannot redeclare block-scoped variable '(Missing)'.
-scopeInvalidSyntax.ts(24,7): error TS1003: Identifier expected.
+scopeInvalidSyntax.ts(4,1): error TS1434: Unexpected keyword or identifier.
+scopeInvalidSyntax.ts(4,1): error TS2304: Cannot find name 'scope'.
+scopeInvalidSyntax.ts(9,1): error TS1434: Unexpected keyword or identifier.
+scopeInvalidSyntax.ts(9,1): error TS2304: Cannot find name 'scope'.
+scopeInvalidSyntax.ts(9,7): error TS2304: Cannot find name 'app'.
+scopeInvalidSyntax.ts(11,1): error TS1128: Declaration or statement expected.
+scopeInvalidSyntax.ts(14,1): error TS1434: Unexpected keyword or identifier.
+scopeInvalidSyntax.ts(14,1): error TS2304: Cannot find name 'scope'.
+scopeInvalidSyntax.ts(14,7): error TS1434: Unexpected keyword or identifier.
+scopeInvalidSyntax.ts(14,7): error TS2304: Cannot find name 'data'.
+scopeInvalidSyntax.ts(18,1): error TS1434: Unexpected keyword or identifier.
+scopeInvalidSyntax.ts(18,1): error TS2304: Cannot find name 'scope'.
+scopeInvalidSyntax.ts(24,1): error TS1434: Unexpected keyword or identifier.
+scopeInvalidSyntax.ts(24,1): error TS2304: Cannot find name 'scope'.
 scopeInvalidSyntax.ts(24,10): error TS1005: ';' expected.
 scopeInvalidSyntax.ts(24,10): error TS1351: An identifier or keyword cannot immediately follow a numeric literal.
 scopeInvalidSyntax.ts(24,10): error TS2552: Cannot find name 'invalid'. Did you mean 'oninvalid'?
 scopeInvalidSyntax.ts(26,2): error TS1005: '}' expected.
 
 
-==== scopeInvalidSyntax.ts (10 errors) ====
+==== scopeInvalidSyntax.ts (18 errors) ====
     // Test invalid scope syntax cases
     
     // Case 1: Missing name (anonymous scope) - should error
     scope {
-          ~
-!!! error TS1003: Identifier expected.
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
         let x = 42;
     }
     
     // Case 2: Malformed curly brackets - missing opening brace
     scope app
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~
+!!! error TS2304: Cannot find name 'app'.
         let y = 24;
-        ~~~
-!!! error TS1005: '{' expected.
     }
+    ~
+!!! error TS1128: Declaration or statement expected.
     
     // Case 3: Malformed curly brackets - missing closing brace
     scope data {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~
+!!! error TS2304: Cannot find name 'data'.
         let z = 13;
     
     // Case 4: Empty scope name
     scope {
-         
-!!! error TS2451: Cannot redeclare block-scoped variable '(Missing)'.
-          ~
-!!! error TS1003: Identifier expected.
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
     }
     
     export {};
     
     // Case 5: Invalid characters in scope name
     scope 123invalid {
-         
-!!! error TS2451: Cannot redeclare block-scoped variable '(Missing)'.
-          ~~~
-!!! error TS1003: Identifier expected.
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
              ~~~~~~~
 !!! error TS1005: ';' expected.
              ~~~~~~~
@@ -58,3 +82,4 @@ scopeInvalidSyntax.ts(26,2): error TS1005: '}' expected.
     }
      
 !!! error TS1005: '}' expected.
+!!! related TS1007 scopeInvalidSyntax.ts:14:12: The parser expected to find a '}' to match the '{' token here.

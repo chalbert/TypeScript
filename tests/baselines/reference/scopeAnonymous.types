@@ -6,7 +6,10 @@
 
 // Basic named scope with named export provide
 scope namedScope {
->namedScope : error
+>scope : any
+>      : ^^^
+>namedScope : any
+>           : ^^^
 
   const service = "service-value";
 >service : "service-value"

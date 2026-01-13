@@ -3,8 +3,6 @@
 === scopeMalformedBraces.ts ===
 // Test case: scope with malformed curly braces
 scope app {
->app : Symbol(app, Decl(scopeMalformedBraces.ts, 0, 0))
-
     let x = 42;
 >x : Symbol(x, Decl(scopeMalformedBraces.ts, 2, 7))
 

@@ -1,17 +1,32 @@
-consumeNotAtScopeTop.ts(8,5): error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
+consumeNotAtScopeTop.ts(3,1): error TS1434: Unexpected keyword or identifier.
+consumeNotAtScopeTop.ts(3,1): error TS2304: Cannot find name 'scope'.
+consumeNotAtScopeTop.ts(3,7): error TS1434: Unexpected keyword or identifier.
+consumeNotAtScopeTop.ts(3,7): error TS2304: Cannot find name 'myScope'.
+consumeNotAtScopeTop.ts(8,5): error TS991473: A consume declaration can only be used at the top level of a module.
+consumeNotAtScopeTop.ts(8,15): error TS2304: Cannot find name 'value'.
 
 
-==== consumeNotAtScopeTop.ts (1 errors) ====
+==== consumeNotAtScopeTop.ts (6 errors) ====
     // Test consume statements not at top of scope declaration
     
     scope myScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
         const value = 42;
         provide { value };
         
         // This should error - consume not at top of scope
         consume { value };
         ~~~~~~~~~~~~~~~~~~
-!!! error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                  ~~~~~
+!!! error TS2304: Cannot find name 'value'.
     }
     
     export {};

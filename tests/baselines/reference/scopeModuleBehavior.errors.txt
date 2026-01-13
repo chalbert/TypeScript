@@ -1,0 +1,25 @@
+scopeModuleBehavior.ts(3,1): error TS1434: Unexpected keyword or identifier.
+scopeModuleBehavior.ts(3,1): error TS2304: Cannot find name 'scope'.
+scopeModuleBehavior.ts(3,7): error TS1434: Unexpected keyword or identifier.
+scopeModuleBehavior.ts(3,7): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+
+
+==== scopeModuleBehavior.ts (4 errors) ====
+    // Test to demonstrate scope syntax making file a module
+    
+    scope test {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~
+!!! error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+        let value = 42;
+    }
+    
+    // This should be in module context now
+    console.log("Module test");
+    
+    export {};

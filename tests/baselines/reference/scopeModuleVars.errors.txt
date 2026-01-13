@@ -1,0 +1,26 @@
+scopeModuleVars.ts(3,1): error TS1434: Unexpected keyword or identifier.
+scopeModuleVars.ts(3,1): error TS2304: Cannot find name 'scope'.
+scopeModuleVars.ts(3,7): error TS1434: Unexpected keyword or identifier.
+scopeModuleVars.ts(3,7): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+
+
+==== scopeModuleVars.ts (4 errors) ====
+    // Test global variable behavior with scope syntax (should be module-local)
+    
+    scope test {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~
+!!! error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+        let value = 42;
+    }
+    
+    var globalVar = "I am a variable";
+    declare var window: any;
+    console.log(window.globalVar); // Should be undefined in module mode
+    
+    export {};

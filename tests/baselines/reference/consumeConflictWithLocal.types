@@ -23,6 +23,8 @@ consume { validValue };
 
 // Provide values from a scope after consuming to test runtime behavior
 scope valueProvider {
+>scope : any
+>      : ^^^
 >valueProvider : any
 >              : ^^^
 

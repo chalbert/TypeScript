@@ -164,7 +164,7 @@ import {
     ProvideDeclaration,
     removeAllComments,
     SatisfiesExpression,
-    ScopeDeclaration,
+    InjectorDeclaration,
     ScriptTarget,
     SetAccessorDeclaration,
     setCommentRange,
@@ -427,9 +427,9 @@ export function transformTypeScript(context: TransformationContext): Transformer
             case SyntaxKind.ConsumeDeclaration:
                 // Handle consume declarations directly in source element visitor
                 return visitConsumeDeclaration(node as ConsumeDeclaration);
-            case SyntaxKind.ScopeDeclaration:
-                // Handle scope declarations that may need imports at source file level
-                return visitScopeDeclarationAtSourceLevel(node as ScopeDeclaration);
+            case SyntaxKind.InjectorDeclaration:
+                // Handle container declarations that may need imports at source file level
+                return visitInjectorDeclarationAtSourceLevel(node as InjectorDeclaration);
             default:
                 return visitorWorker(node);
         }
@@ -725,9 +725,9 @@ export function transformTypeScript(context: TransformationContext): Transformer
                 // See the implementation of `getLeadingComments` in comments.ts for more details.
                 return factory.createNotEmittedStatement(node);
 
-            case SyntaxKind.ScopeDeclaration:
-                // TypeScript scope declarations generate runtime scope objects.
-                return visitScopeDeclaration(node as ScopeDeclaration);
+            case SyntaxKind.InjectorDeclaration:
+                // TypeScript container declarations generate runtime container objects.
+                return visitInjectorDeclaration(node as InjectorDeclaration);
 
             case SyntaxKind.ProvideDeclaration:
                 // TypeScript provide declarations are elided.
@@ -1462,7 +1462,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
         );
     }
 
-    function visitScopeDeclaration(node: ScopeDeclaration): Statement {
+    function visitInjectorDeclaration(node: InjectorDeclaration): Statement {
         // Create wrapper block that contains variable declarations followed by scope object
         const statements: Statement[] = [];
         const properties: ObjectLiteralElementLike[] = [];
@@ -1672,7 +1672,7 @@ export function transformTypeScript(context: TransformationContext): Transformer
         );
     }
 
-    function visitScopeDeclarationAtSourceLevel(node: ScopeDeclaration): VisitResult<Statement | undefined> {
+    function visitInjectorDeclarationAtSourceLevel(node: InjectorDeclaration): VisitResult<Statement | undefined> {
         // Create an object literal with the name property, provided values, and consume method
         const statements: Statement[] = [];
         const properties: ObjectLiteralElementLike[] = [];
@@ -1857,22 +1857,22 @@ export function transformTypeScript(context: TransformationContext): Transformer
             factory.createBlock(consumeBody),
         ));
 
-        const scopeObject = factory.createObjectLiteralExpression(properties);
+        const injectorObject = factory.createObjectLiteralExpression(properties);
 
-        const scopeDeclaration = factory.createVariableStatement(
+        const injectorDeclaration = factory.createVariableStatement(
             /*modifiers*/ undefined,
             factory.createVariableDeclarationList([
                 factory.createVariableDeclaration(
                     node.name,
                     /*exclamationToken*/ undefined,
                     /*type*/ undefined,
-                    scopeObject,
+                    injectorObject,
                 ),
             ], NodeFlags.Const),
         );
 
         // Add the scope declaration after all imports
-        statements.push(scopeDeclaration);
+        statements.push(injectorDeclaration);
 
         // Return array of statements (imports + scope declaration)
         return statements;

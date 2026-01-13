@@ -1,0 +1,40 @@
+scopeReExport.ts(3,1): error TS1434: Unexpected keyword or identifier.
+scopeReExport.ts(3,1): error TS2304: Cannot find name 'scope'.
+scopeReExport.ts(3,7): error TS1434: Unexpected keyword or identifier.
+scopeReExport.ts(3,7): error TS2304: Cannot find name 'services'.
+
+
+==== scopeReExport.ts (4 errors) ====
+    // Test Case 3: Re-export syntax with multiple provides
+    
+    scope services {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~
+!!! error TS2304: Cannot find name 'services'.
+        provide * from './moduleA';
+        provide * from './moduleB';
+    }
+    
+    // Expected AST structure:
+    // ScopeDeclaration {
+    //   name: Identifier("services"),
+    //   body: ScopeBlock {
+    //     statements: [
+    //       ProvideDeclaration {
+    //         exportClause: NamespaceExport { name: "*" },
+    //         moduleSpecifier: StringLiteral("./moduleA")
+    //       },
+    //       ProvideDeclaration {
+    //         exportClause: NamespaceExport { name: "*" },
+    //         moduleSpecifier: StringLiteral("./moduleB")
+    //       }
+    //     ]
+    //   }
+    // }
+    
+    export {};

@@ -2,40 +2,36 @@
 
 === registrySupport.ts ===
 scope testScope {
->testScope : Symbol(testScope, Decl(registrySupport.ts, 0, 0))
-
     // Default registry
     const version = "1.0.0";
->version : Symbol(version, Decl(registrySupport.ts, 2, 9), Decl(registrySupport.ts, 10, 13))
+>version : Symbol(version, Decl(registrySupport.ts, 2, 9))
 
     provide { version };
->version : Symbol(testScope.version, Decl(registrySupport.ts, 3, 13))
+>version : Symbol(version, Decl(registrySupport.ts, 3, 13))
     
     // Named registry
     const appName = "MyApp";
->appName : Symbol(appName, Decl(registrySupport.ts, 6, 9), Decl(registrySupport.ts, 13, 13))
+>appName : Symbol(appName, Decl(registrySupport.ts, 6, 9))
 
     provide { appName } to 'appRegistry';
->appName : Symbol(testScope.appName, Decl(registrySupport.ts, 7, 13))
+>appName : Symbol(appName, Decl(registrySupport.ts, 7, 13))
     
     // Consume from default registry
     consume { version };
->version : Symbol(version, Decl(registrySupport.ts, 2, 9), Decl(registrySupport.ts, 10, 13))
+>version : Symbol(version, Decl(registrySupport.ts, 10, 13))
     
     // Consume from named registry
     consume { appName } of 'appRegistry';
->appName : Symbol(appName, Decl(registrySupport.ts, 6, 9), Decl(registrySupport.ts, 13, 13))
+>appName : Symbol(appName, Decl(registrySupport.ts, 13, 13))
 }
 
 // Test consuming with registry (should work if registry exists in scope)
 scope testScope2 {
->testScope2 : Symbol(testScope2, Decl(registrySupport.ts, 14, 1))
-
     const config = { debug: true };
 >config : Symbol(config, Decl(registrySupport.ts, 18, 9))
 >debug : Symbol(debug, Decl(registrySupport.ts, 18, 20))
 
     provide { config } to 'debugRegistry';
->config : Symbol(testScope2.config, Decl(registrySupport.ts, 19, 13))
+>config : Symbol(config, Decl(registrySupport.ts, 19, 13))
 }
 

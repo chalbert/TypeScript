@@ -1,0 +1,60 @@
+debugConsumerSpecifier.ts(8,1): error TS1434: Unexpected keyword or identifier.
+debugConsumerSpecifier.ts(8,1): error TS2304: Cannot find name 'scope'.
+debugConsumerSpecifier.ts(8,7): error TS1435: Unknown keyword or identifier. Did you mean 'type dSource'?
+debugConsumerSpecifier.ts(8,7): error TS2304: Cannot find name 'typedSource'.
+debugConsumerSpecifier.ts(10,15): error TS2300: Duplicate identifier 'userData'.
+debugConsumerSpecifier.ts(13,1): error TS1434: Unexpected keyword or identifier.
+debugConsumerSpecifier.ts(13,1): error TS2304: Cannot find name 'scope'.
+debugConsumerSpecifier.ts(13,7): error TS1435: Unknown keyword or identifier. Did you mean 'type dConsumer'?
+debugConsumerSpecifier.ts(13,7): error TS2304: Cannot find name 'typedConsumer'.
+debugConsumerSpecifier.ts(15,5): error TS991473: A consume declaration can only be used at the top level of a module.
+debugConsumerSpecifier.ts(15,15): error TS2300: Duplicate identifier 'userData'.
+debugConsumerSpecifier.ts(15,31): error TS2304: Cannot find name 'typedSource'.
+
+
+==== debugConsumerSpecifier.ts (12 errors) ====
+    // Simple test case to debug ConsumerSpecifier binding
+    
+    interface UserData {
+        id: number;
+        name: string;
+    }
+    
+    scope typedSource {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'type dSource'?
+          ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedSource'.
+        const userData: UserData = { id: 1, name: "John" };
+        provide { userData };
+                  ~~~~~~~~
+!!! error TS2300: Duplicate identifier 'userData'.
+    }
+    
+    scope typedConsumer {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'type dConsumer'?
+          ~~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedConsumer'.
+        // Debug: What happens when we consume from typedSource?
+        consume { userData } from typedSource;
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                  ~~~~~~~~
+!!! error TS2300: Duplicate identifier 'userData'.
+                                  ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedSource'.
+        
+        // Use the consumed data to trigger alias resolution
+        const userId = userData.id;
+        const userName = userData.name;
+    }
+    

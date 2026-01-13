@@ -191,8 +191,8 @@ import {
     RestTypeNode,
     ReturnStatement,
     SatisfiesExpression,
-    ScopeBlock,
-    ScopeDeclaration,
+    InjectorBlock,
+    InjectorDeclaration,
     SemicolonClassElement,
     SetAccessorDeclaration,
     ShorthandPropertyAssignment,
@@ -1218,12 +1218,12 @@ export function isJSDocImportTag(node: Node): node is JSDocImportTag {
     return node.kind === SyntaxKind.JSDocImportTag;
 }
 
-export function isScopeDeclaration(node: Node): node is ScopeDeclaration {
-    return node.kind === SyntaxKind.ScopeDeclaration;
+export function isInjectorDeclaration(node: Node): node is InjectorDeclaration {
+    return node.kind === SyntaxKind.InjectorDeclaration;
 }
 
-export function isScopeBlock(node: Node): node is ScopeBlock {
-    return node.kind === SyntaxKind.ScopeBlock;
+export function isInjectorBlock(node: Node): node is InjectorBlock {
+    return node.kind === SyntaxKind.InjectorBlock;
 }
 
 export function isProvideDeclaration(node: Node): node is ProvideDeclaration {

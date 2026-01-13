@@ -1,27 +1,70 @@
+consumer.ts(1,1): error TS1434: Unexpected keyword or identifier.
+consumer.ts(1,1): error TS2304: Cannot find name 'scope'.
+consumer.ts(1,7): error TS1435: Unknown keyword or identifier. Did you mean 'consume rScope'?
+consumer.ts(1,7): error TS2304: Cannot find name 'consumerScope'.
+consumer.ts(2,5): error TS991473: A consume declaration can only be used at the top level of a module.
+consumer.ts(2,15): error TS2300: Duplicate identifier 'foo'.
 consumer.ts(2,26): error TS2304: Cannot find name 'main'.
+consumer.ts(3,5): error TS991473: A consume declaration can only be used at the top level of a module.
+consumer.ts(3,15): error TS2300: Duplicate identifier 'A'.
 consumer.ts(3,24): error TS2304: Cannot find name 'main'.
-otherModule.ts(2,5): error TS1184: Modifiers cannot appear here.
+otherModule.ts(1,1): error TS1434: Unexpected keyword or identifier.
+otherModule.ts(1,1): error TS2304: Cannot find name 'scope'.
+otherModule.ts(1,7): error TS1434: Unexpected keyword or identifier.
+otherModule.ts(1,7): error TS2304: Cannot find name 'otherModule'.
+otherModule.ts(4,15): error TS2300: Duplicate identifier 'foo'.
+otherModule.ts(5,15): error TS2300: Duplicate identifier 'A'.
 
 
-==== otherModule.ts (1 errors) ====
+==== otherModule.ts (6 errors) ====
     scope otherModule {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'otherModule'.
         export const foo = 123;
-        ~~~~~~
-!!! error TS1184: Modifiers cannot appear here.
         class A {}
         provide { foo };
+                  ~~~
+!!! error TS2300: Duplicate identifier 'foo'.
+!!! related TS6203 consumer.ts:2:15: 'foo' was also declared here.
         provide { A } to 'customElements';
+                  ~
+!!! error TS2300: Duplicate identifier 'A'.
+!!! related TS6203 consumer.ts:3:15: 'A' was also declared here.
     }
     
 ==== main.ts (0 errors) ====
     provide * from './otherModule';
     
-==== consumer.ts (2 errors) ====
+==== consumer.ts (10 errors) ====
     scope consumerScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'consume rScope'?
+          ~~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'consumerScope'.
         consume { foo } from main;
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                  ~~~
+!!! error TS2300: Duplicate identifier 'foo'.
+!!! related TS6203 otherModule.ts:4:15: 'foo' was also declared here.
                              ~~~~
 !!! error TS2304: Cannot find name 'main'.
         consume { A } from main of 'customElements';
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                  ~
+!!! error TS2300: Duplicate identifier 'A'.
+!!! related TS6203 otherModule.ts:5:15: 'A' was also declared here.
                            ~~~~
 !!! error TS2304: Cannot find name 'main'.
     

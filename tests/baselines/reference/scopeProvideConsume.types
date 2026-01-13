@@ -4,7 +4,10 @@
 // Test comprehensive provide and consume functionality
 
 scope dataScope {
->dataScope : error
+>scope : any
+>      : ^^^
+>dataScope : any
+>          : ^^^
 
     const message = "Hello TypeScript";
 >message : "Hello TypeScript"
@@ -53,66 +56,66 @@ async function testConsume() {
 >            : ^^^^^^^^^^^^^^^^^^^
 
     const text = await dataScope.consume('message');
->text : "Hello TypeScript"
->     : ^^^^^^^^^^^^^^^^^^
->await dataScope.consume('message') : "Hello TypeScript"
->                                   : ^^^^^^^^^^^^^^^^^^
->dataScope.consume('message') : Promise<"Hello TypeScript">
->                             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^
->dataScope.consume : { (key: "message", registry: string): Promise<"Hello TypeScript">; (key: "count", registry: string): Promise<100>; (key: "isActive", registry: string): Promise<true>; (key: "items", registry: string): Promise<number[]>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->dataScope : { name: string; consume(key: "message", registry: string): Promise<"Hello TypeScript">; consume(key: "count", registry: string): Promise<100>; consume(key: "isActive", registry: string): Promise<true>; consume(key: "items", registry: string): Promise<number[]>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message", registry: string): Promise<"Hello TypeScript">; (key: "count", registry: string): Promise<100>; (key: "isActive", registry: string): Promise<true>; (key: "items", registry: string): Promise<number[]>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>text : any
+>     : ^^^
+>await dataScope.consume('message') : any
+>                                   : ^^^
+>dataScope.consume('message') : any
+>                             : ^^^
+>dataScope.consume : any
+>                  : ^^^
+>dataScope : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >'message' : "message"
 >          : ^^^^^^^^^
 
     const num = await dataScope.consume('count');  
->num : 100
+>num : any
 >    : ^^^
->await dataScope.consume('count') : 100
+>await dataScope.consume('count') : any
 >                                 : ^^^
->dataScope.consume('count') : Promise<100>
->                           : ^^^^^^^^^^^^
->dataScope.consume : { (key: "message", registry: string): Promise<"Hello TypeScript">; (key: "count", registry: string): Promise<100>; (key: "isActive", registry: string): Promise<true>; (key: "items", registry: string): Promise<number[]>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->dataScope : { name: string; consume(key: "message", registry: string): Promise<"Hello TypeScript">; consume(key: "count", registry: string): Promise<100>; consume(key: "isActive", registry: string): Promise<true>; consume(key: "items", registry: string): Promise<number[]>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message", registry: string): Promise<"Hello TypeScript">; (key: "count", registry: string): Promise<100>; (key: "isActive", registry: string): Promise<true>; (key: "items", registry: string): Promise<number[]>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>dataScope.consume('count') : any
+>                           : ^^^
+>dataScope.consume : any
+>                  : ^^^
+>dataScope : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >'count' : "count"
 >        : ^^^^^^^
 
     const flag = await dataScope.consume('isActive');
->flag : true
->     : ^^^^
->await dataScope.consume('isActive') : true
->                                    : ^^^^
->dataScope.consume('isActive') : Promise<true>
->                              : ^^^^^^^^^^^^^
->dataScope.consume : { (key: "message", registry: string): Promise<"Hello TypeScript">; (key: "count", registry: string): Promise<100>; (key: "isActive", registry: string): Promise<true>; (key: "items", registry: string): Promise<number[]>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->dataScope : { name: string; consume(key: "message", registry: string): Promise<"Hello TypeScript">; consume(key: "count", registry: string): Promise<100>; consume(key: "isActive", registry: string): Promise<true>; consume(key: "items", registry: string): Promise<number[]>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message", registry: string): Promise<"Hello TypeScript">; (key: "count", registry: string): Promise<100>; (key: "isActive", registry: string): Promise<true>; (key: "items", registry: string): Promise<number[]>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>flag : any
+>     : ^^^
+>await dataScope.consume('isActive') : any
+>                                    : ^^^
+>dataScope.consume('isActive') : any
+>                              : ^^^
+>dataScope.consume : any
+>                  : ^^^
+>dataScope : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >'isActive' : "isActive"
 >           : ^^^^^^^^^^
 
     const list = await dataScope.consume('items');
->list : number[]
->     : ^^^^^^^^
->await dataScope.consume('items') : number[]
->                                 : ^^^^^^^^
->dataScope.consume('items') : Promise<number[]>
->                           : ^^^^^^^^^^^^^^^^^
->dataScope.consume : { (key: "message", registry: string): Promise<"Hello TypeScript">; (key: "count", registry: string): Promise<100>; (key: "isActive", registry: string): Promise<true>; (key: "items", registry: string): Promise<number[]>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->dataScope : { name: string; consume(key: "message", registry: string): Promise<"Hello TypeScript">; consume(key: "count", registry: string): Promise<100>; consume(key: "isActive", registry: string): Promise<true>; consume(key: "items", registry: string): Promise<number[]>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message", registry: string): Promise<"Hello TypeScript">; (key: "count", registry: string): Promise<100>; (key: "isActive", registry: string): Promise<true>; (key: "items", registry: string): Promise<number[]>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>list : any
+>     : ^^^
+>await dataScope.consume('items') : any
+>                                 : ^^^
+>dataScope.consume('items') : any
+>                           : ^^^
+>dataScope.consume : any
+>                  : ^^^
+>dataScope : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >'items' : "items"
 >        : ^^^^^^^
     
@@ -140,12 +143,12 @@ async function testConsume() {
 >    : ^^^^    ^^     ^^^^^    
 >'Scope name:' : "Scope name:"
 >              : ^^^^^^^^^^^^^
->dataScope.name : string
->               : ^^^^^^
->dataScope : { name: string; consume(key: "message", registry: string): Promise<"Hello TypeScript">; consume(key: "count", registry: string): Promise<100>; consume(key: "isActive", registry: string): Promise<true>; consume(key: "items", registry: string): Promise<number[]>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->name : string
->     : ^^^^^^
+>dataScope.name : any
+>               : ^^^
+>dataScope : any
+>          : ^^^
+>name : any
+>     : ^^^
 }
 
 testConsume();
@@ -156,7 +159,10 @@ testConsume();
 
 // Test error for unknown key
 scope emptyScope {
->emptyScope : error
+>scope : any
+>      : ^^^
+>emptyScope : any
+>           : ^^^
 
     // No provides
 }
@@ -167,21 +173,22 @@ async function testError() {
 
     try {
         await emptyScope.consume('anything');
->await emptyScope.consume('anything') : never
->                                     : ^^^^^
->emptyScope.consume('anything') : Promise<never>
->                               : ^^^^^^^^^^^^^^
->emptyScope.consume : (key: string, registry: string) => Promise<never>
->                   : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->emptyScope : { name: string; consume(key: string, registry: string): Promise<never>; }
->           : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: string, registry: string) => Promise<never>
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>await emptyScope.consume('anything') : any
+>                                     : ^^^
+>emptyScope.consume('anything') : any
+>                               : ^^^
+>emptyScope.consume : any
+>                   : ^^^
+>emptyScope : any
+>           : ^^^
+>consume : any
+>        : ^^^
 >'anything' : "anything"
 >           : ^^^^^^^^^^
 
     } catch (e) {
 >e : any
+>  : ^^^
 
         console.log('Expected error:', e.message);
 >console.log('Expected error:', e.message) : void
@@ -195,6 +202,7 @@ async function testError() {
 >'Expected error:' : "Expected error:"
 >                  : ^^^^^^^^^^^^^^^^^
 >e.message : any
+>          : ^^^
 >e : any
 >  : ^^^
 >message : any

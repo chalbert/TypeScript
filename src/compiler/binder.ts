@@ -113,7 +113,7 @@ import {
     getStrictOptionValue,
     getSymbolNameForPrivateIdentifier,
     getTextOfIdentifierOrLiteral,
-    getThisContainer,
+    getThisInjector,
     HasContainerFlags,
     hasDynamicName,
     hasJSDocNodes,
@@ -278,7 +278,7 @@ import {
     QualifiedName,
     removeFileExtension,
     ReturnStatement,
-    ScopeDeclaration,
+    InjectorDeclaration,
     ScriptTarget,
     SetAccessorDeclaration,
     setParent,
@@ -956,7 +956,7 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
     // All container nodes are kept on a linked list in declaration order. This list is used by
     // the getLocalNameOfContainer function in the type checker to validate that the local name
     // used for a container is unique.
-    function bindContainer(node: Mutable<HasContainerFlags>, containerFlags: ContainerFlags) {
+    function bindInjector(node: Mutable<HasContainerFlags>, containerFlags: ContainerFlags) {
         // Before we recurse into a node's children, we first save the existing parent, container
         // and block-container.  Then after we pop out of processing the children, we restore
         // these saved values.
@@ -1195,8 +1195,8 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
             case SyntaxKind.VariableDeclaration:
                 bindVariableDeclarationFlow(node as VariableDeclaration);
                 break;
-            case SyntaxKind.ScopeDeclaration:
-                bindScopeDeclarationFlow(node as ScopeDeclaration);
+            case SyntaxKind.InjectorDeclaration:
+                bindInjectorDeclarationFlow(node as InjectorDeclaration);
                 break;
             case SyntaxKind.PropertyAccessExpression:
             case SyntaxKind.ElementAccessExpression:
@@ -2083,8 +2083,8 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         }
     }
 
-    function bindScopeDeclarationFlow(node: ScopeDeclaration) {
-        // Scope declarations are always considered initialized since they create runtime objects
+    function bindInjectorDeclarationFlow(node: InjectorDeclaration) {
+        // Container declarations are always considered initialized since they create runtime objects
         // No flow mutation needed - the checker will assume they are initialized
         bindEachChild(node);
     }
@@ -2334,9 +2334,9 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
                 if (container.locals) Debug.assertNode(container, canHaveLocals);
                 return declareSymbol(container.locals!, /*parent*/ undefined, node, symbolFlags, symbolExcludes);
 
-            case SyntaxKind.ScopeDeclaration:
-                // Handle scope declarations - they need module-like behavior for provide/consume
-                return declareScopeMember(node, symbolFlags, symbolExcludes);
+            case SyntaxKind.InjectorDeclaration:
+                // Handle container declarations - they need module-like behavior for provide/consume
+                return declareInjectorMember(node, symbolFlags, symbolExcludes);
         }
     }
 
@@ -2352,10 +2352,10 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
             : declareSymbol(file.locals!, /*parent*/ undefined, node, symbolFlags, symbolExcludes);
     }
 
-    function declareScopeMember(node: Declaration, symbolFlags: SymbolFlags, symbolExcludes: SymbolFlags): Symbol {
+    function declareInjectorMember(node: Declaration, symbolFlags: SymbolFlags, symbolExcludes: SymbolFlags): Symbol {
         // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
 
-        // Scopes work like modules for provide/consume statements
+        // Containers work like modules for provide/consume statements
         if (symbolFlags & SymbolFlags.Alias) {
             if (node.kind === SyntaxKind.ExportSpecifier || node.kind === SyntaxKind.ProvideSpecifier || (node.kind === SyntaxKind.ImportEqualsDeclaration)) {
                 // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
@@ -2440,10 +2440,10 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         return state;
     }
 
-    function bindScopeDeclaration(node: ScopeDeclaration) {
-        // Scope declarations create runtime variables with scope object values
+    function bindInjectorDeclaration(node: InjectorDeclaration) {
+        // Container declarations create runtime variables with container object values
         // and also need module-like capabilities for provide/consume statements
-        // Scope declarations always have a name (required by parser)
+        // Container declarations always have a name (required by parser)
         bindBlockScopedDeclaration(node, SymbolFlags.BlockScopedVariable | SymbolFlags.Module, SymbolFlags.BlockScopedVariableExcludes);
     }
 
@@ -2861,7 +2861,7 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
                 bindChildren(node);
             }
             else {
-                bindContainer(node as HasContainerFlags, containerFlags);
+                bindInjector(node as HasContainerFlags, containerFlags);
             }
             parent = saveParent;
         }
@@ -3109,8 +3109,8 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
                 return bindEnumDeclaration(node as EnumDeclaration);
             case SyntaxKind.ModuleDeclaration:
                 return bindModuleDeclaration(node as ModuleDeclaration);
-            case SyntaxKind.ScopeDeclaration:
-                return bindScopeDeclaration(node as ScopeDeclaration);
+            case SyntaxKind.InjectorDeclaration:
+                return bindInjectorDeclaration(node as InjectorDeclaration);
 
             // Consumers and provides
             case SyntaxKind.ConsumeDeclaration:
@@ -3393,14 +3393,14 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         if (hasPrivateIdentifier) {
             return;
         }
-        const thisContainer = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
-        switch (thisContainer.kind) {
+        const thisInjector = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+        switch (thisInjector.kind) {
             case SyntaxKind.FunctionDeclaration:
             case SyntaxKind.FunctionExpression:
-                let constructorSymbol: Symbol | undefined = thisContainer.symbol;
+                let constructorSymbol: Symbol | undefined = thisInjector.symbol;
                 // For `f.prototype.m = function() { this.x = 0; }`, `this.x = 0` should modify `f`'s members, not the function expression.
-                if (isBinaryExpression(thisContainer.parent) && thisContainer.parent.operatorToken.kind === SyntaxKind.EqualsToken) {
-                    const l = thisContainer.parent.left;
+                if (isBinaryExpression(thisInjector.parent) && thisInjector.parent.operatorToken.kind === SyntaxKind.EqualsToken) {
+                    const l = thisInjector.parent.left;
                     if (isBindableStaticAccessExpression(l) && isPrototypeAccess(l.expression)) {
                         constructorSymbol = lookupSymbolForPropertyAccess(l.expression.expression, thisParentContainer);
                     }
@@ -3428,8 +3428,8 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
             case SyntaxKind.ClassStaticBlockDeclaration:
                 // this.foo assignment in a JavaScript class
                 // Bind this property to the containing class
-                const containingClass = thisContainer.parent;
-                const symbolTable = isStatic(thisContainer) ? containingClass.symbol.exports! : containingClass.symbol.members!;
+                const containingClass = thisInjector.parent;
+                const symbolTable = isStatic(thisInjector) ? containingClass.symbol.exports! : containingClass.symbol.members!;
                 if (hasDynamicName(node)) {
                     bindDynamicallyNamedThisPropertyAssignment(node, containingClass.symbol, symbolTable);
                 }
@@ -3442,8 +3442,8 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
                 if (hasDynamicName(node)) {
                     break;
                 }
-                else if (thisContainer.commonJsModuleIndicator) {
-                    declareSymbol(thisContainer.symbol.exports!, thisContainer.symbol, node, SymbolFlags.Property | SymbolFlags.ExportValue, SymbolFlags.None);
+                else if (thisInjector.commonJsModuleIndicator) {
+                    declareSymbol(thisInjector.symbol.exports!, thisInjector.symbol, node, SymbolFlags.Property | SymbolFlags.ExportValue, SymbolFlags.None);
                 }
                 else {
                     declareSymbolAndAddToSymbolTable(node, SymbolFlags.FunctionScopedVariable, SymbolFlags.FunctionScopedVariableExcludes);
@@ -3453,7 +3453,7 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
             case SyntaxKind.ModuleDeclaration:
                 break;
             default:
-                Debug.failBadSyntaxKind(thisContainer);
+                Debug.failBadSyntaxKind(thisInjector);
         }
     }
 
@@ -3948,7 +3948,7 @@ export function getContainerFlags(node: Node): ContainerFlags {
             return ContainerFlags.IsContainer | ContainerFlags.IsInterface;
 
         case SyntaxKind.ModuleDeclaration:
-        case SyntaxKind.ScopeDeclaration:
+        case SyntaxKind.InjectorDeclaration:
         case SyntaxKind.TypeAliasDeclaration:
         case SyntaxKind.MappedType:
         case SyntaxKind.IndexSignature:

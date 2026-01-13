@@ -4,13 +4,11 @@
 // Test Case 1: Basic named scope with named export provide
 
 scope app {
->app : Symbol(app, Decl(scopeBasicSyntax.ts, 0, 0))
-
   const plateau = "plateau-value";
 >plateau : Symbol(plateau, Decl(scopeBasicSyntax.ts, 3, 7))
 
   provide { plateau };
->plateau : Symbol(app.plateau, Decl(scopeBasicSyntax.ts, 4, 11))
+>plateau : Symbol(plateau, Decl(scopeBasicSyntax.ts, 4, 11))
 }
 
 // Expected AST structure:

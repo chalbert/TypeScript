@@ -1,0 +1,32 @@
+mixedStatements.ts(3,1): error TS1434: Unexpected keyword or identifier.
+mixedStatements.ts(3,1): error TS2304: Cannot find name 'scope'.
+mixedStatements.ts(3,7): error TS1434: Unexpected keyword or identifier.
+mixedStatements.ts(3,7): error TS2304: Cannot find name 'mixed'.
+mixedStatements.ts(12,14): error TS2304: Cannot find name 'mixed'.
+
+
+==== mixedStatements.ts (5 errors) ====
+    // Test that both provide and regular statements work together in scope blocks
+    
+    scope mixed {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~
+!!! error TS2304: Cannot find name 'mixed'.
+        const apiEndpoint = "api-endpoint";
+        provide { apiEndpoint };
+        let config = "localhost:3000";
+        provide { config };
+        const port = 8080;
+    }
+    
+    // This should work fine - no parsing errors
+    const test = mixed;
+                 ~~~~~
+!!! error TS2304: Cannot find name 'mixed'.
+    
+    export {};

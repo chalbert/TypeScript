@@ -5,7 +5,10 @@
 
 // Named empty scope
 scope app {
->app : error
+>scope : any
+>      : ^^^
+>app : any
+>    : ^^^
 }
 
 // Expected AST structure for named empty scope:

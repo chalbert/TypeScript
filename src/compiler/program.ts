@@ -281,7 +281,7 @@ import {
     returnFalse,
     returnUndefined,
     SatisfiesExpression,
-    ScopeDeclaration,
+    InjectorDeclaration,
     ScriptKind,
     ScriptTarget,
     setParent,
@@ -3361,10 +3361,10 @@ export function createProgram(_rootNamesOrOptions: readonly string[] | CreatePro
         return;
 
         function collectModuleReferences(node: Statement, inAmbientModule: boolean): void {
-            if (node.kind === SyntaxKind.ScopeDeclaration) {
-                const scopeDecl = node as ScopeDeclaration;
-                if (scopeDecl.body) {
-                    for (const statement of scopeDecl.body.statements) {
+            if (node.kind === SyntaxKind.InjectorDeclaration) {
+                const injectorDecl = node as InjectorDeclaration;
+                if (injectorDecl.body) {
+                    for (const statement of injectorDecl.body.statements) {
                         collectModuleReferences(statement, inAmbientModule);
                     }
                 }

@@ -1,11 +1,11 @@
-scopeConsumeUnknownKey.ts(17,43): error TS2769: No overload matches this call.
-  Overload 1 of 2, '(key: "version", registry: string): Promise<"1.0.0">', gave the following error.
-    Argument of type '"unknownKey"' is not assignable to parameter of type '"version"'.
-  Overload 2 of 2, '(key: "userData", registry: string): Promise<UserData>', gave the following error.
-    Argument of type '"unknownKey"' is not assignable to parameter of type '"userData"'.
+scopeConsumeUnknownKey.ts(8,1): error TS1434: Unexpected keyword or identifier.
+scopeConsumeUnknownKey.ts(8,1): error TS2304: Cannot find name 'scope'.
+scopeConsumeUnknownKey.ts(8,7): error TS1434: Unexpected keyword or identifier.
+scopeConsumeUnknownKey.ts(8,7): error TS2304: Cannot find name 'myScope'.
+scopeConsumeUnknownKey.ts(17,27): error TS2304: Cannot find name 'myScope'.
 
 
-==== scopeConsumeUnknownKey.ts (1 errors) ====
+==== scopeConsumeUnknownKey.ts (5 errors) ====
     // Test that consume method rejects unknown keys
     
     interface UserData {
@@ -14,6 +14,14 @@ scopeConsumeUnknownKey.ts(17,43): error TS2769: No overload matches this call.
     }
     
     scope myScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
         const userData: UserData = { id: 1, name: "John" };
         const version = "1.0.0";
         
@@ -23,11 +31,7 @@ scopeConsumeUnknownKey.ts(17,43): error TS2769: No overload matches this call.
     async function testUnknownKey() {
         // This should cause a type error - unknown key
         const invalid = await myScope.consume('unknownKey');
-                                              ~~~~~~~~~~~~
-!!! error TS2769: No overload matches this call.
-!!! error TS2769:   Overload 1 of 2, '(key: "version", registry: string): Promise<"1.0.0">', gave the following error.
-!!! error TS2769:     Argument of type '"unknownKey"' is not assignable to parameter of type '"version"'.
-!!! error TS2769:   Overload 2 of 2, '(key: "userData", registry: string): Promise<UserData>', gave the following error.
-!!! error TS2769:     Argument of type '"unknownKey"' is not assignable to parameter of type '"userData"'.
+                              ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
     }
     

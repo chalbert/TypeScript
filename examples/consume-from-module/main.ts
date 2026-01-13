@@ -11,7 +11,7 @@ class Foo {
 // Define a value to provide
 // const version = "1.0.0";
 
-scope mainScope {
+injector mainScope {
     const a = 'a value from mainScope';
 
     class A extends HTMLElement {
@@ -24,7 +24,7 @@ scope mainScope {
     provide * from './otherModule';
 }
 
-scope secondaryScope {
+injector secondaryScope {
     // Consume from mainScope
     consume { a } from mainScope;
     consume { version } from mainScope;
@@ -41,7 +41,7 @@ scope secondaryScope {
     const msg: string = version;
 }
 
-scope tertiaryScope {
+injector tertiaryScope {
     // Consume from secondaryScope
     consume { a } from secondaryScope;
     consume { version } from mainScope;

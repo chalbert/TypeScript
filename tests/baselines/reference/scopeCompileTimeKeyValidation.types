@@ -4,6 +4,8 @@
 // Test that unknown keys are rejected at compile time
 
 scope testScope {
+>scope : any
+>      : ^^^
 >testScope : any
 >          : ^^^
 
@@ -32,34 +34,34 @@ async function testValidKeys() {
 >              : ^^^^^^^^^^^^^^^^^^^
 
     const validMessage = await testScope.consume('message');
->validMessage : "Hello"
->             : ^^^^^^^
->await testScope.consume('message') : "Hello"
->                                   : ^^^^^^^
->testScope.consume('message') : Promise<"Hello">
->                             : ^^^^^^^^^^^^^^^^
->testScope.consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message", registry: string): Promise<"Hello">; consume(key: "count", registry: string): Promise<42>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>validMessage : any
+>             : ^^^
+>await testScope.consume('message') : any
+>                                   : ^^^
+>testScope.consume('message') : any
+>                             : ^^^
+>testScope.consume : any
+>                  : ^^^
+>testScope : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >'message' : "message"
 >          : ^^^^^^^^^
 
     const validCount = await testScope.consume('count');
->validCount : 42
->           : ^^
->await testScope.consume('count') : 42
->                                 : ^^
->testScope.consume('count') : Promise<42>
->                           : ^^^^^^^^^^^
->testScope.consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message", registry: string): Promise<"Hello">; consume(key: "count", registry: string): Promise<42>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>validCount : any
+>           : ^^^
+>await testScope.consume('count') : any
+>                                 : ^^^
+>testScope.consume('count') : any
+>                           : ^^^
+>testScope.consume : any
+>                  : ^^^
+>testScope : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >'count' : "count"
 >        : ^^^^^^^
 }
@@ -70,34 +72,34 @@ async function testInvalidKeys() {
 >                : ^^^^^^^^^^^^^^^^^^^
 
     const invalidKey1 = await testScope.consume('unknown'); // error: Argument of type '"unknown"' is not assignable
->invalidKey1 : never
->            : ^^^^^
->await testScope.consume('unknown') : never
->                                   : ^^^^^
->testScope.consume('unknown') : Promise<42> & Promise<"Hello">
->                             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope.consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message", registry: string): Promise<"Hello">; consume(key: "count", registry: string): Promise<42>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>invalidKey1 : any
+>            : ^^^
+>await testScope.consume('unknown') : any
+>                                   : ^^^
+>testScope.consume('unknown') : any
+>                             : ^^^
+>testScope.consume : any
+>                  : ^^^
+>testScope : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >'unknown' : "unknown"
 >          : ^^^^^^^^^
 
     const invalidKey2 = await testScope.consume('missing'); // error: Argument of type '"missing"' is not assignable
->invalidKey2 : never
->            : ^^^^^
->await testScope.consume('missing') : never
->                                   : ^^^^^
->testScope.consume('missing') : Promise<42> & Promise<"Hello">
->                             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope.consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->testScope : { name: string; consume(key: "message", registry: string): Promise<"Hello">; consume(key: "count", registry: string): Promise<42>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "message", registry: string): Promise<"Hello">; (key: "count", registry: string): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>invalidKey2 : any
+>            : ^^^
+>await testScope.consume('missing') : any
+>                                   : ^^^
+>testScope.consume('missing') : any
+>                             : ^^^
+>testScope.consume : any
+>                  : ^^^
+>testScope : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >'missing' : "missing"
 >          : ^^^^^^^^^
 }

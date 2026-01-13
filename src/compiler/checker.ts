@@ -384,7 +384,7 @@ import {
     getTextOfJsxAttributeName,
     getTextOfNode,
     getTextOfPropertyName,
-    getThisContainer,
+    getThisInjector,
     getThisParameter,
     getTokenPosOfNode,
     getTrailingSemicolonDeferringWriter,
@@ -768,7 +768,7 @@ import {
     isSuperProperty,
     isTaggedTemplateExpression,
     isTemplateSpan,
-    isThisContainerOrFunctionBlock,
+    isThisInjectorOrFunctionBlock,
     isThisIdentifier,
     isThisInitializedDeclaration,
     isThisInitializedObjectBindingExpression,
@@ -1008,7 +1008,7 @@ import {
     SatisfiesExpression,
     Scanner,
     scanTokenAtPosition,
-    ScopeDeclaration,
+    InjectorDeclaration,
     ScriptKind,
     ScriptTarget,
     SetAccessorDeclaration,
@@ -3412,7 +3412,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return false;
         }
 
-        const container = getThisContainer(errorLocation, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+        const container = getThisInjector(errorLocation, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
         let location: Node = container;
         while (location) {
             if (isClassLike(location.parent)) {
@@ -4380,14 +4380,14 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 return undefined;
             }
 
-            // Get the declaration - should be a ScopeDeclaration
-            const scopeDeclaration = sourceScopeSymbol.declarations?.[0];
-            if (!scopeDeclaration || scopeDeclaration.kind !== SyntaxKind.ScopeDeclaration) {
+            // Get the declaration - should be a InjectorDeclaration
+            const injectorDeclaration = sourceScopeSymbol.declarations?.[0];
+            if (!injectorDeclaration || injectorDeclaration.kind !== SyntaxKind.InjectorDeclaration) {
                 return undefined;
             }
 
             // Look up the provided value in the source scope's locals
-            const sourceLocals = (scopeDeclaration as any).locals;
+            const sourceLocals = (injectorDeclaration as any).locals;
             if (!sourceLocals) {
                 return undefined;
             }
@@ -4399,10 +4399,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
 
             // If not found in locals, check if it's provided from an external module within the scope
-            const scopeDecl = scopeDeclaration as ScopeDeclaration;
-            if (scopeDecl.body) {
+            const injectorDecl = injectorDeclaration as InjectorDeclaration;
+            if (injectorDecl.body) {
                 // Look for provide declarations inside the scope's body
-                for (const stmt of scopeDecl.body.statements) {
+                for (const stmt of injectorDecl.body.statements) {
                     if (!isProvideDeclarationNode(stmt)) continue;
                     const provideDecl = stmt;
 
@@ -6425,7 +6425,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         if (symbol && symbol.flags & SymbolFlags.TypeParameter && meaning & SymbolFlags.Type) {
             return { accessibility: SymbolAccessibility.Accessible };
         }
-        if (!symbol && isThisIdentifier(firstIdentifier) && isSymbolAccessible(getSymbolOfDeclaration(getThisContainer(firstIdentifier, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false)), firstIdentifier, meaning, /*shouldComputeAliasesToMakeVisible*/ false).accessibility === SymbolAccessibility.Accessible) {
+        if (!symbol && isThisIdentifier(firstIdentifier) && isSymbolAccessible(getSymbolOfDeclaration(getThisInjector(firstIdentifier, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false)), firstIdentifier, meaning, /*shouldComputeAliasesToMakeVisible*/ false).accessibility === SymbolAccessibility.Accessible) {
             return { accessibility: SymbolAccessibility.Accessible };
         }
 
@@ -9472,7 +9472,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             let sym: Symbol | undefined;
             if (isThisIdentifier(leftmost)) {
                 // `this` isn't a bindable identifier - skip resolution, find a relevant `this` symbol directly and avoid exhaustive scope traversal
-                sym = getSymbolOfDeclaration(getThisContainer(leftmost, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false));
+                sym = getSymbolOfDeclaration(getThisInjector(leftmost, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false));
                 if (isSymbolAccessible(sym, leftmost, meaning, /*shouldComputeAliasesToMakeVisible*/ false).accessibility !== SymbolAccessibility.Accessible) {
                     introducesError = true;
                     context.tracker.reportInaccessibleThisError();
@@ -12218,9 +12218,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         // not a parameter of a contextually typed function
         if (hasOnlyExpressionInitializer(declaration) && !!declaration.initializer) {
             if (isInJSFile(declaration) && !isParameter(declaration)) {
-                const containerObjectType = getJSContainerObjectType(declaration, getSymbolOfDeclaration(declaration), getDeclaredExpandoInitializer(declaration));
-                if (containerObjectType) {
-                    return containerObjectType;
+                const injectorObjectType = getJSContainerObjectType(declaration, getSymbolOfDeclaration(declaration), getDeclaredExpandoInitializer(declaration));
+                if (injectorObjectType) {
+                    return injectorObjectType;
                 }
             }
             const type = widenTypeInferredFromInitializer(declaration, checkDeclarationInitializer(declaration, checkMode));
@@ -12294,7 +12294,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return;
         }
         for (const declaration of symbol.declarations) {
-            const container = getThisContainer(declaration, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+            const container = getThisInjector(declaration, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
             if (container && (container.kind === SyntaxKind.Constructor || isJSConstructor(container))) {
                 return container as ConstructorDeclaration;
             }
@@ -12371,8 +12371,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             if (tag && tag.typeExpression) {
                 return getTypeFromTypeNode(tag.typeExpression);
             }
-            const containerObjectType = symbol.valueDeclaration && getJSContainerObjectType(symbol.valueDeclaration, symbol, container);
-            return containerObjectType || getWidenedLiteralType(checkExpressionCached(container));
+            const injectorObjectType = symbol.valueDeclaration && getJSContainerObjectType(symbol.valueDeclaration, symbol, container);
+            return injectorObjectType || getWidenedLiteralType(checkExpressionCached(container));
         }
         let type;
         let definedInConstructor = false;
@@ -12611,12 +12611,12 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function isDeclarationInConstructor(expression: Expression) {
-        const thisContainer = getThisContainer(expression, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+        const thisInjector = getThisInjector(expression, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
         // Properties defined in a constructor (or base constructor, or javascript constructor function) don't get undefined added.
         // Function expressions that are assigned to the prototype count as methods.
-        return thisContainer.kind === SyntaxKind.Constructor ||
-            thisContainer.kind === SyntaxKind.FunctionDeclaration ||
-            (thisContainer.kind === SyntaxKind.FunctionExpression && !isPrototypePropertyAssignment(thisContainer.parent));
+        return thisInjector.kind === SyntaxKind.Constructor ||
+            thisInjector.kind === SyntaxKind.FunctionDeclaration ||
+            (thisInjector.kind === SyntaxKind.FunctionExpression && !isPrototypePropertyAssignment(thisInjector.parent));
     }
 
     function getConstructorDefinedThisAssignmentTypes(types: Type[], declarations: Declaration[]): Type[] | undefined {
@@ -12883,9 +12883,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         if (declaration.kind === SyntaxKind.ExportAssignment) {
             type = widenTypeForVariableLikeDeclaration(tryGetTypeFromEffectiveTypeNode(declaration) || checkExpressionCached((declaration as ExportAssignment).expression), declaration);
         }
-        else if (declaration.kind === SyntaxKind.ScopeDeclaration) {
-            // Handle scope declarations - return the scope object type
-            type = createScopeObjectType(declaration as ScopeDeclaration);
+        else if (declaration.kind === SyntaxKind.InjectorDeclaration) {
+            // Handle container declarations - return the container object type
+            type = createInjectorObjectType(declaration as InjectorDeclaration);
         }
         else if (
             isBinaryExpression(declaration) ||
@@ -13124,7 +13124,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
         }
         // Special handling for scope declarations
-        else if (declaration && declaration.kind === SyntaxKind.ScopeDeclaration) {
+        else if (declaration && declaration.kind === SyntaxKind.InjectorDeclaration) {
             return getScopeObjectType(symbol);
         }
         const type = createObjectType(ObjectFlags.Anonymous, symbol);
@@ -20733,7 +20733,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function getThisType(node: Node): Type {
-        const container = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+        const container = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
         const parent = container && container.parent;
         if (parent && (isClassLike(parent) || parent.kind === SyntaxKind.InterfaceDeclaration)) {
             if (
@@ -31451,9 +31451,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             // class name is double-bound, we must ensure we mark references to the class name so that we can
             // emit an alias to the class later.
             if (isClassLike(declaration) && declaration.name !== node) {
-                let container = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+                let container = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
                 while (container.kind !== SyntaxKind.SourceFile && container.parent !== declaration) {
-                    container = getThisContainer(container, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+                    container = getThisInjector(container, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
                 }
 
                 if (container.kind !== SyntaxKind.SourceFile) {
@@ -31590,7 +31590,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     isInTypeQuery(node) || isInAmbientOrTypeNode(node) || node.parent.kind === SyntaxKind.ExportSpecifier) ||
             node.parent.kind === SyntaxKind.NonNullExpression ||
             declaration.kind === SyntaxKind.VariableDeclaration && (declaration as VariableDeclaration).exclamationToken ||
-            declaration.kind === SyntaxKind.ScopeDeclaration || // Scope declarations are always initialized
+            declaration.kind === SyntaxKind.InjectorDeclaration || // Container declarations are always initialized
             declaration.flags & NodeFlags.Ambient;
         const initialType = isAutomaticTypeInNonNull ? undefinedType :
             assumeInitialized ? (isParameter ? removeOptionalityFromDeclaredType(type, declaration as VariableLikeDeclaration) : type) :
@@ -31809,7 +31809,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         const isNodeInTypeQuery = isInTypeQuery(node);
         // Stop at the first arrow function so that we can
         // tell whether 'this' needs to be captured.
-        let container = getThisContainer(node, /*includeArrowFunctions*/ true, /*includeClassComputedPropertyName*/ true);
+        let container = getThisInjector(node, /*includeArrowFunctions*/ true, /*includeClassComputedPropertyName*/ true);
         let capturedByArrowFunction = false;
         let thisInComputedPropertyName = false;
 
@@ -31820,12 +31820,12 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         while (true) {
             // Now skip arrow functions to get the "real" owner of 'this'.
             if (container.kind === SyntaxKind.ArrowFunction) {
-                container = getThisContainer(container, /*includeArrowFunctions*/ false, !thisInComputedPropertyName);
+                container = getThisInjector(container, /*includeArrowFunctions*/ false, !thisInComputedPropertyName);
                 capturedByArrowFunction = true;
             }
 
             if (container.kind === SyntaxKind.ComputedPropertyName) {
-                container = getThisContainer(container, !capturedByArrowFunction, /*includeClassComputedPropertyName*/ false);
+                container = getThisInjector(container, !capturedByArrowFunction, /*includeClassComputedPropertyName*/ false);
                 thisInComputedPropertyName = true;
                 continue;
             }
@@ -31875,7 +31875,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         return type || anyType;
     }
 
-    function tryGetThisTypeAt(node: Node, includeGlobalThis = true, container = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false)): Type | undefined {
+    function tryGetThisTypeAt(node: Node, includeGlobalThis = true, container = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false)): Type | undefined {
         const isInJS = isInJSFile(node);
         if (
             isFunctionLike(container) &&
@@ -31926,7 +31926,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function getExplicitThisType(node: Expression) {
-        const container = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+        const container = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
         if (isFunctionLike(container)) {
             const signature = getSignatureFromDeclaration(container);
             if (signature.thisParameter) {
@@ -32743,7 +32743,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
         }
         const thisAccess = cast(binaryExpression.left, isAccessExpression);
-        if (!isObjectLiteralMethod(getThisContainer(thisAccess.expression, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false))) {
+        if (!isObjectLiteralMethod(getThisInjector(thisAccess.expression, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false))) {
             return undefined;
         }
         const thisType = checkThisExpression(thisAccess.expression);
@@ -35006,9 +35006,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
         else {
             // 3. The 'this' parameter of a contextual type
-            const thisContainer = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
-            if (isFunctionLike(thisContainer)) {
-                thisType = getContextualThisParameterType(thisContainer);
+            const thisInjector = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+            if (isFunctionLike(thisInjector)) {
+                thisType = getContextualThisParameterType(thisInjector);
             }
         }
         if (thisType && getObjectFlags(thisType) & (ObjectFlags.ClassOrInterface | ObjectFlags.Reference)) {
@@ -35018,8 +35018,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function getThisParameterFromNodeContext(node: Node) {
-        const thisContainer = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
-        return thisContainer && isFunctionLike(thisContainer) ? getThisParameter(thisContainer) : undefined;
+        const thisInjector = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+        return thisInjector && isFunctionLike(thisInjector) ? getThisParameter(thisInjector) : undefined;
     }
 
     function symbolHasNonMethodDeclaration(symbol: Symbol) {
@@ -35269,7 +35269,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
     function isThisPropertyAccessInConstructor(node: ElementAccessExpression | PropertyAccessExpression | QualifiedName, prop: Symbol) {
         return (isConstructorDeclaredProperty(prop) || isThisProperty(node) && isAutoTypedProperty(prop))
-            && getThisContainer(node, /*includeArrowFunctions*/ true, /*includeClassComputedPropertyName*/ false) === getDeclaringConstructor(prop);
+            && getThisInjector(node, /*includeArrowFunctions*/ true, /*includeClassComputedPropertyName*/ false) === getDeclaringConstructor(prop);
     }
 
     function checkPropertyAccessExpressionOrQualifiedName(node: PropertyAccessExpression | QualifiedName, left: Expression | QualifiedName, leftType: Type, right: Identifier | PrivateIdentifier, checkMode: CheckMode | undefined, writeOnly?: boolean) {
@@ -38299,16 +38299,16 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return undefined;
         }
 
-        // Get the declaration of the scope variable - should be a ScopeDeclaration
-        const scopeDeclaration = scopeVarSymbol.declarations?.[0];
-        if (!scopeDeclaration || scopeDeclaration.kind !== SyntaxKind.ScopeDeclaration) {
+        // Get the declaration of the container variable - should be a InjectorDeclaration
+        const injectorDeclaration = scopeVarSymbol.declarations?.[0];
+        if (!injectorDeclaration || injectorDeclaration.kind !== SyntaxKind.InjectorDeclaration) {
             return undefined;
         }
 
         const providedKey = stringLiteral.text;
 
         // Look for the provided variable in the scope's locals
-        const locals = (scopeDeclaration as any).locals;
+        const locals = (injectorDeclaration as any).locals;
         if (!locals) {
             return undefined;
         }
@@ -43065,7 +43065,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return true;
         }
 
-        if (isThisContainerOrFunctionBlock(node)) {
+        if (isThisInjectorOrFunctionBlock(node)) {
             return false;
         }
 
@@ -48737,7 +48737,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
-    function checkScopeDeclaration(node: ScopeDeclaration): void {
+    function checkInjectorDeclaration(node: InjectorDeclaration): void {
         // Type check the scope body
         if (node.body) {
             forEach(node.body.statements, checkSourceElement);
@@ -48749,16 +48749,16 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         // Get the symbol for the scope declaration
         const symbol = getSymbolOfDeclaration(node);
         if (symbol) {
-            // Create the scope object type with consume method
-            const scopeObjectType = createScopeObjectType(node);
-            getSymbolLinks(symbol).type = scopeObjectType;
+            // Create the container object type with consume method
+            const injectorObjectType = createInjectorObjectType(node);
+            getSymbolLinks(symbol).type = injectorObjectType;
         }
     }
 
-    function createScopeObjectType(scopeDeclaration: ScopeDeclaration): Type {
+    function createInjectorObjectType(injectorDeclaration: InjectorDeclaration): Type {
         // Create an object type with name property, provided values, and consume method
         const members = createSymbolTable();
-        const providedTypesByRegistry = collectProvidedTypes(scopeDeclaration);
+        const providedTypesByRegistry = collectProvidedTypes(injectorDeclaration);
 
         // Add name property
         const nameSymbol = createSymbol(SymbolFlags.Property, "name" as __String);
@@ -48853,12 +48853,12 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         registryTypes.set(keyName, type);
     }
 
-    function collectProvidedTypes(scopeDeclaration: ScopeDeclaration): Map<string, Map<string, Type>> {
+    function collectProvidedTypes(injectorDeclaration: InjectorDeclaration): Map<string, Map<string, Type>> {
         const providedTypes = new Map<string, Map<string, Type>>();
         providedTypes.set(defaultRegistryName, providedTypes.get(defaultRegistryName) ?? new Map());
 
-        if (scopeDeclaration.body) {
-            for (const statement of scopeDeclaration.body.statements) {
+        if (injectorDeclaration.body) {
+            for (const statement of injectorDeclaration.body.statements) {
                 if (statement.kind === SyntaxKind.ProvideDeclaration) {
                     const provideStmt = statement as ProvideDeclaration;
                     const registryKey = getRegistryKey(provideStmt.registryName);
@@ -48878,18 +48878,18 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                                     const keyName = exportedName.escapedText as string;
 
                                     // Find the type of the variable being provided
-                                    // Look in the scope's locals for the symbol
-                                    const scopeSymbol = getSymbolOfDeclaration(scopeDeclaration);
-                                    if (scopeSymbol && scopeSymbol.exports) {
-                                        const localSymbol = scopeSymbol.exports.get(localName.escapedText);
+                                    // Look in the container's locals for the symbol
+                                    const injectorSymbol = getSymbolOfDeclaration(injectorDeclaration);
+                                    if (injectorSymbol && injectorSymbol.exports) {
+                                        const localSymbol = injectorSymbol.exports.get(localName.escapedText);
                                         if (localSymbol) {
                                             const varType = getTypeOfSymbol(localSymbol);
                                             addProvidedType(providedTypes, registryKey, keyName, varType);
                                         }
                                     }
                                     // If not in exports, check locals
-                                    if (!providedTypes.get(registryKey)?.has(keyName) && scopeDeclaration.locals) {
-                                        const localSymbol = scopeDeclaration.locals.get(localName.escapedText);
+                                    if (!providedTypes.get(registryKey)?.has(keyName) && injectorDeclaration.locals) {
+                                        const localSymbol = injectorDeclaration.locals.get(localName.escapedText);
                                         if (localSymbol) {
                                             const varType = getTypeOfSymbol(localSymbol);
                                             addProvidedType(providedTypes, registryKey, keyName, varType);
@@ -49442,8 +49442,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return false;
         }
         const inAmbientExternalModule = node.parent.kind === SyntaxKind.ModuleBlock && isAmbientModule(node.parent.parent);
-        const inScopeBlock = node.parent.kind === SyntaxKind.ScopeBlock;
-        if (node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule && !inScopeBlock) {
+        const inInjectorBlock = node.parent.kind === SyntaxKind.InjectorBlock;
+        if (node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule && !inInjectorBlock) {
             error(
                 moduleName,
                 node.kind === SyntaxKind.ProvideDeclaration ?
@@ -49871,7 +49871,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 }
             }
         }
-        else if (parent.kind === SyntaxKind.ScopeBlock) {
+        else if (parent.kind === SyntaxKind.InjectorBlock) {
             // At scope block level - must be before other statements, but can follow provide statements
             const scopeBlock = parent;
             const consumeIndex = scopeBlock.statements.indexOf(node);
@@ -49937,12 +49937,12 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return;
         }
 
-        const scopeDeclaration = node.parent && node.parent.parent && node.parent.parent.kind === SyntaxKind.ScopeDeclaration ? node.parent.parent as ScopeDeclaration : undefined;
+        const injectorDeclaration = node.parent && node.parent.parent && node.parent.parent.kind === SyntaxKind.InjectorDeclaration ? node.parent.parent as InjectorDeclaration : undefined;
 
-        // Determine provided types from either an explicit scope or the implicit file-level scoped module
+        // Determine provided types from either an explicit container or the implicit file-level injectable module
         let providedTypesByRegistry: Map<string, Map<string, Type>>;
-        if (scopeDeclaration) {
-            providedTypesByRegistry = collectProvidedTypes(scopeDeclaration);
+        if (injectorDeclaration) {
+            providedTypesByRegistry = collectProvidedTypes(injectorDeclaration);
         }
         else {
             const sourceFile = getSourceFileOfNode(node);
@@ -50021,14 +50021,14 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
 
         // Get the declaration - should be a ScopeDeclaration
-        const scopeDeclaration = sourceScopeSymbol.declarations?.[0];
+        const injectorDeclaration = sourceScopeSymbol.declarations?.[0];
 
-        if (!scopeDeclaration || scopeDeclaration.kind !== SyntaxKind.ScopeDeclaration) {
+        if (!injectorDeclaration || injectorDeclaration.kind !== SyntaxKind.InjectorDeclaration) {
             error(node.moduleSpecifier, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(scopeName));
             return;
         }
 
-        const providedTypesByRegistry = collectProvidedTypes(scopeDeclaration as ScopeDeclaration);
+        const providedTypesByRegistry = collectProvidedTypes(injectorDeclaration as InjectorDeclaration);
         const registryKey = getRegistryKey(node.registryName);
         const registryProvides = providedTypesByRegistry.get(registryKey);
         if (!registryProvides) {
@@ -50340,8 +50340,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function checkProvideDeclaration(node: ProvideDeclaration) {
-        const inScopeBlock = node.parent.kind === SyntaxKind.ScopeBlock;
-        if (!inScopeBlock && checkGrammarModuleElementContext(node, isInJSFile(node) ? Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_module : Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module)) {
+        const inInjectorBlock = node.parent.kind === SyntaxKind.InjectorBlock;
+        if (!inInjectorBlock && checkGrammarModuleElementContext(node, isInJSFile(node) ? Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_module : Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module)) {
             // If we hit an provide in an illegal context, just bail out to avoid cascading errors.
             return;
         }
@@ -50354,7 +50354,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 const inAmbientExternalModule = node.parent.kind === SyntaxKind.ModuleBlock && isAmbientModule(node.parent.parent);
                 const inAmbientNamespaceDeclaration = !inAmbientExternalModule && node.parent.kind === SyntaxKind.ModuleBlock &&
                     !node.moduleSpecifier && node.flags & NodeFlags.Ambient;
-                if (!inScopeBlock && node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule && !inAmbientNamespaceDeclaration) {
+                if (!inInjectorBlock && node.parent.kind !== SyntaxKind.SourceFile && !inAmbientExternalModule && !inAmbientNamespaceDeclaration) {
                     error(node, Diagnostics.Provide_declarations_are_not_permitted_in_a_namespace);
                 }
             }
@@ -50878,8 +50878,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 return checkEnumMember(node as EnumMember);
             case SyntaxKind.ModuleDeclaration:
                 return checkModuleDeclaration(node as ModuleDeclaration);
-            case SyntaxKind.ScopeDeclaration:
-                return checkScopeDeclaration(node as ScopeDeclaration);
+            case SyntaxKind.InjectorDeclaration:
+                return checkInjectorDeclaration(node as InjectorDeclaration);
             case SyntaxKind.ImportDeclaration:
                 return checkImportDeclaration(node as ImportDeclaration);
             case SyntaxKind.ImportEqualsDeclaration:
@@ -51604,7 +51604,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
     function isThisPropertyAndThisTyped(node: PropertyAccessExpression) {
         if (node.expression.kind === SyntaxKind.ThisKeyword) {
-            const container = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+            const container = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
             if (isFunctionLike(container)) {
                 const containingLiteral = getContainingObjectLiteral(container);
                 if (containingLiteral) {
@@ -51870,7 +51870,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 : parentSymbol;
         }
         // Special case for scope declarations - the name might not be recognized by isDeclarationName
-        else if (parent.kind === SyntaxKind.ScopeDeclaration && (parent as ScopeDeclaration).name === node) {
+        else if (parent.kind === SyntaxKind.InjectorDeclaration && (parent as InjectorDeclaration).name === node) {
             return getSymbolOfDeclaration(parent as Declaration);
         }
         else if (isLiteralComputedPropertyDeclarationName(node)) {
@@ -51934,7 +51934,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 // falls through
 
             case SyntaxKind.ThisKeyword:
-                const container = getThisContainer(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+                const container = getThisInjector(node, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
                 if (isFunctionLike(container)) {
                     const sig = getSignatureFromDeclaration(container);
                     if (sig.thisParameter) {

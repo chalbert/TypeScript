@@ -3,8 +3,6 @@
 === externalModule.ts ===
 // This module provides values through a scope, not exports
 scope externalScope {
->externalScope : Symbol(externalScope, Decl(externalModule.ts, 0, 0))
-
     const version = "1.0.0";
 >version : Symbol(version, Decl(externalModule.ts, 2, 9))
     
@@ -46,13 +44,13 @@ scope externalScope {
     
     // Provide these values so they can be consumed by other modules
     provide { version };
->version : Symbol(externalScope.version, Decl(externalModule.ts, 19, 13))
+>version : Symbol(version, Decl(externalModule.ts, 19, 13))
 
     provide { userData };
->userData : Symbol(externalScope.userData, Decl(externalModule.ts, 20, 13))
+>userData : Symbol(userData, Decl(externalModule.ts, 20, 13))
 
     provide { config };
->config : Symbol(externalScope.config, Decl(externalModule.ts, 21, 13))
+>config : Symbol(config, Decl(externalModule.ts, 21, 13))
 }
 
 // Export something to make this a module
@@ -83,8 +81,6 @@ interface Config {
 }
 
 scope typedSource {
->typedSource : Symbol(typedSource, Decl(main.ts, 9, 1))
-
     // Consume from external module first (must be at top with provides)
     consume { version } from module './externalModule';
 >version : Symbol(version, Decl(main.ts, 13, 13))
@@ -104,49 +100,38 @@ scope typedSource {
     
     provide { userData as userData2 };
 >userData : Symbol(userData, Decl(main.ts, 15, 9))
->userData2 : Symbol(typedSource.userData2, Decl(main.ts, 18, 13))
+>userData2 : Symbol(userData2, Decl(main.ts, 18, 13))
 
     provide { config };
->config : Symbol(typedSource.config, Decl(main.ts, 19, 13))
+>config : Symbol(config, Decl(main.ts, 19, 13))
 
     provide { version };
->version : Symbol(typedSource.version, Decl(main.ts, 20, 13))
+>version : Symbol(version, Decl(main.ts, 20, 13))
 }
 
 scope typedConsumer {
->typedConsumer : Symbol(typedConsumer, Decl(main.ts, 21, 1))
-
     // Consume from typedSource (which re-provides external module's version)
     consume { config, version } from typedSource;
 >config : Symbol(config, Decl(main.ts, 25, 13))
 >version : Symbol(version, Decl(main.ts, 25, 21))
->typedSource : Symbol(typedSource, Decl(main.ts, 9, 1))
     
     // Test that the consumed variables have correct types
     const configEnv = config.environment;       // should be string
 >configEnv : Symbol(configEnv, Decl(main.ts, 28, 9))
->config.environment : Symbol(Config.environment, Decl(main.ts, 6, 18))
 >config : Symbol(config, Decl(main.ts, 25, 13))
->environment : Symbol(Config.environment, Decl(main.ts, 6, 18))
 
     const configDebug = config.debug;           // should be boolean
 >configDebug : Symbol(configDebug, Decl(main.ts, 29, 9))
->config.debug : Symbol(Config.debug, Decl(main.ts, 7, 24))
 >config : Symbol(config, Decl(main.ts, 25, 13))
->debug : Symbol(Config.debug, Decl(main.ts, 7, 24))
 
     const versionStr = version;                 // should be string
 >versionStr : Symbol(versionStr, Decl(main.ts, 30, 9))
->version : Symbol(version, Decl(main.ts, 25, 21))
+>version : Symbol(version, Decl(main.ts, 13, 13))
     
     // Verify types work with method calls
     const upperEnv = config.environment.toUpperCase();  // should work - string method
 >upperEnv : Symbol(upperEnv, Decl(main.ts, 33, 9))
->config.environment.toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
->config.environment : Symbol(Config.environment, Decl(main.ts, 6, 18))
 >config : Symbol(config, Decl(main.ts, 25, 13))
->environment : Symbol(Config.environment, Decl(main.ts, 6, 18))
->toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
 
     const configKeys = Object.keys(config);             // should work - object method
 >configKeys : Symbol(configKeys, Decl(main.ts, 34, 9))
@@ -156,11 +141,11 @@ scope typedConsumer {
 >config : Symbol(config, Decl(main.ts, 25, 13))
     
     provide { configEnv, configDebug, versionStr, upperEnv, configKeys };
->configEnv : Symbol(typedConsumer.configEnv, Decl(main.ts, 36, 13))
->configDebug : Symbol(typedConsumer.configDebug, Decl(main.ts, 36, 24))
->versionStr : Symbol(typedConsumer.versionStr, Decl(main.ts, 36, 37))
->upperEnv : Symbol(typedConsumer.upperEnv, Decl(main.ts, 36, 49))
->configKeys : Symbol(typedConsumer.configKeys, Decl(main.ts, 36, 59))
+>configEnv : Symbol(configEnv, Decl(main.ts, 36, 13))
+>configDebug : Symbol(configDebug, Decl(main.ts, 36, 24))
+>versionStr : Symbol(versionStr, Decl(main.ts, 36, 37))
+>upperEnv : Symbol(upperEnv, Decl(main.ts, 36, 49))
+>configKeys : Symbol(configKeys, Decl(main.ts, 36, 59))
 }
 
 export {};

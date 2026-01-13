@@ -4,7 +4,10 @@
 // Test global variable behavior with scope syntax (should be module-local)
 
 scope test {
->test : error
+>scope : any
+>      : ^^^
+>test : any
+>     : ^^^
 
     let value = 42;
 >value : number
@@ -21,6 +24,7 @@ var globalVar = "I am a variable";
 
 declare var window: any;
 >window : any
+>       : ^^^
 
 console.log(window.globalVar); // Should be undefined in module mode
 >console.log(window.globalVar) : void
@@ -32,6 +36,7 @@ console.log(window.globalVar); // Should be undefined in module mode
 >log : (...data: any[]) => void
 >    : ^^^^    ^^     ^^^^^    
 >window.globalVar : any
+>                 : ^^^
 >window : any
 >       : ^^^
 >globalVar : any

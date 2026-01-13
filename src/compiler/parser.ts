@@ -339,8 +339,8 @@ import {
     RestTypeNode,
     ReturnStatement,
     SatisfiesExpression,
-    ScopeBlock,
-    ScopeDeclaration,
+    InjectorBlock,
+    InjectorDeclaration,
     ScriptKind,
     ScriptTarget,
     SetAccessorDeclaration,
@@ -1163,12 +1163,12 @@ const forEachChildTable: ForEachChildTable = {
     [SyntaxKind.JSDocOverrideTag]: forEachChildInJSDocTag,
     [SyntaxKind.JSDocImportTag]: forEachChildInJSDocImportTag,
     [SyntaxKind.PartiallyEmittedExpression]: forEachChildInPartiallyEmittedExpression,
-    [SyntaxKind.ScopeDeclaration]: function forEachChildInScopeDeclaration<T>(node: ScopeDeclaration, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+    [SyntaxKind.InjectorDeclaration]: function forEachChildInInjectorDeclaration<T>(node: InjectorDeclaration, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
         return visitNodes(cbNode, cbNodes, node.modifiers) ||
             visitNode(cbNode, node.name) ||
             visitNode(cbNode, node.body);
     },
-    [SyntaxKind.ScopeBlock]: function forEachChildInScopeBlock<T>(node: ScopeBlock, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
+    [SyntaxKind.InjectorBlock]: function forEachChildInInjectorBlock<T>(node: InjectorBlock, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
         return visitNodes(cbNode, cbNodes, node.statements);
     },
     [SyntaxKind.ProvideDeclaration]: function forEachChildInProvideDeclaration<T>(node: ProvideDeclaration, cbNode: (node: Node) => T | undefined, _cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined {
@@ -2993,7 +2993,7 @@ namespace Parser {
                 return true;
             case ParsingContext.JSDocComment:
                 return true;
-            case ParsingContext.ScopeBlockStatements:
+            case ParsingContext.InjectorBlockStatements:
                 return !(token() === SyntaxKind.SemicolonToken && inErrorRecovery) && isStartOfStatement();
             case ParsingContext.Count:
                 return Debug.fail("ParsingContext.Count used as a context"); // Not a real context, only a marker.
@@ -3074,7 +3074,7 @@ namespace Parser {
             case ParsingContext.ImportOrExportSpecifiers:
             case ParsingContext.ConsumeOrProvideSpecifiers:
             case ParsingContext.ImportAttributes:
-            case ParsingContext.ScopeBlockStatements:
+            case ParsingContext.InjectorBlockStatements:
                 return token() === SyntaxKind.CloseBraceToken;
             case ParsingContext.SwitchClauseStatements:
                 return token() === SyntaxKind.CloseBraceToken || token() === SyntaxKind.CaseKeyword || token() === SyntaxKind.DefaultKeyword;
@@ -3542,7 +3542,7 @@ namespace Parser {
                 return parseErrorAtCurrentToken(Diagnostics.Identifier_or_string_literal_expected);
             case ParsingContext.JSDocComment:
                 return parseErrorAtCurrentToken(Diagnostics.Identifier_expected);
-            case ParsingContext.ScopeBlockStatements:
+            case ParsingContext.InjectorBlockStatements:
                 return parseErrorAtCurrentToken(Diagnostics.Declaration_or_statement_expected);
             case ParsingContext.Count:
                 return Debug.fail("ParsingContext.Count used as a context"); // Not a real context, only a marker.
@@ -7270,7 +7270,7 @@ namespace Parser {
                 case SyntaxKind.TypeKeyword:
                 case SyntaxKind.DeferKeyword:
                     return nextTokenIsIdentifierOnSameLine();
-                case SyntaxKind.ScopeKeyword:
+                case SyntaxKind.InjectorKeyword:
                     return true;
                 case SyntaxKind.ProvideKeyword:
                     return true;
@@ -7385,7 +7385,7 @@ namespace Parser {
             case SyntaxKind.NamespaceKeyword:
             case SyntaxKind.TypeKeyword:
             case SyntaxKind.GlobalKeyword:
-            case SyntaxKind.ScopeKeyword:
+            case SyntaxKind.InjectorKeyword:
             case SyntaxKind.DeferKeyword:
                 // When these don't start a declaration, they're an identifier in an expression statement
                 return true;
@@ -7522,7 +7522,7 @@ namespace Parser {
             case SyntaxKind.EnumKeyword:
             case SyntaxKind.ExportKeyword:
             case SyntaxKind.ImportKeyword:
-            case SyntaxKind.ScopeKeyword:
+            case SyntaxKind.InjectorKeyword:
             case SyntaxKind.ConsumeKeyword:
             case SyntaxKind.PrivateKeyword:
             case SyntaxKind.ProtectedKeyword:
@@ -7601,8 +7601,8 @@ namespace Parser {
                 return parseTypeAliasDeclaration(pos, hasJSDoc, modifiersIn);
             case SyntaxKind.EnumKeyword:
                 return parseEnumDeclaration(pos, hasJSDoc, modifiersIn);
-            case SyntaxKind.ScopeKeyword:
-                return parseScopeDeclaration(pos, hasJSDoc, modifiersIn);
+            case SyntaxKind.InjectorKeyword:
+                return parseInjectorDeclaration(pos, hasJSDoc, modifiersIn);
             case SyntaxKind.ProvideKeyword:
                 return parseProvideDeclaration(pos);
             case SyntaxKind.ConsumeKeyword:
@@ -8373,21 +8373,21 @@ namespace Parser {
         return withJSDoc(finishNode(node, pos), hasJSDoc);
     }
 
-    function parseScopeDeclaration(pos: number, hasJSDoc: boolean, modifiers: NodeArray<ModifierLike> | undefined): ScopeDeclaration {
-        parseExpected(SyntaxKind.ScopeKeyword);
+    function parseInjectorDeclaration(pos: number, hasJSDoc: boolean, modifiers: NodeArray<ModifierLike> | undefined): InjectorDeclaration {
+        parseExpected(SyntaxKind.InjectorKeyword);
         const name = parseIdentifier();
-        const body = parseScopeBlock();
-        const node = factory.createScopeDeclaration(modifiers, name, body);
+        const body = parseInjectorBlock();
+        const node = factory.createInjectorDeclaration(modifiers, name, body);
         return withJSDoc(finishNode(node, pos), hasJSDoc);
     }
 
-    function parseScopeBlock(): ScopeBlock {
+    function parseInjectorBlock(): InjectorBlock {
         const pos = getNodePos();
         parseExpected(SyntaxKind.OpenBraceToken);
-        // const statements = parseList(ParsingContext.ScopeBlockStatements, parseScopeBlockStatement);
+        // const statements = parseList(ParsingContext.InjectorBlockStatements, parseInjectorBlockStatement);
         const statements = parseList(ParsingContext.BlockStatements, parseStatement);
         parseExpected(SyntaxKind.CloseBraceToken);
-        return finishNode(factory.createScopeBlock(statements), pos);
+        return finishNode(factory.createInjectorBlock(statements), pos);
     }
 
     function parseOptionalRegistryKeyword(keywordText: string): boolean {
@@ -9114,7 +9114,7 @@ namespace Parser {
         ImportOrExportSpecifiers,  // Named import clause's import specifier list,
         ConsumeOrProvideSpecifiers,// Named consume clause's consume specifier list,
         ImportAttributes,          // Import attributes
-        ScopeBlockStatements,      // Statements in scope block
+        InjectorBlockStatements,      // Statements in container block
         JSDocComment,              // Parsing via JSDocParser
         Count,                     // Number of parsing contexts
     }

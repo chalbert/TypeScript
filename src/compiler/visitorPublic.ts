@@ -81,7 +81,7 @@ import {
     isQuestionOrPlusOrMinusToken,
     isQuestionToken,
     isReadonlyKeywordOrPlusOrMinusToken,
-    isScopeBlock,
+    isInjectorBlock,
     isStatement,
     isStringLiteral,
     isStringLiteralOrJsxExpression,
@@ -1505,17 +1505,17 @@ const visitEachChildTable: VisitEachChildTable = {
         );
     },
 
-    [SyntaxKind.ScopeDeclaration]: function visitEachChildOfScopeDeclaration(node, visitor, context, nodesVisitor, nodeVisitor, _tokenVisitor) {
-        return context.factory.updateScopeDeclaration(
+    [SyntaxKind.InjectorDeclaration]: function visitEachChildOfInjectorDeclaration(node, visitor, context, nodesVisitor, nodeVisitor, _tokenVisitor) {
+        return context.factory.updateInjectorDeclaration(
             node,
             nodesVisitor(node.modifiers, visitor, isModifierLike),
             nodeVisitor(node.name, visitor, isIdentifier),
-            Debug.checkDefined(nodeVisitor(node.body, visitor, isScopeBlock)),
+            Debug.checkDefined(nodeVisitor(node.body, visitor, isInjectorBlock)),
         );
     },
 
-    [SyntaxKind.ScopeBlock]: function visitEachChildOfScopeBlock(node, visitor, context, nodesVisitor, _nodeVisitor, _tokenVisitor) {
-        return context.factory.updateScopeBlock(
+    [SyntaxKind.InjectorBlock]: function visitEachChildOfInjectorBlock(node, visitor, context, nodesVisitor, _nodeVisitor, _tokenVisitor) {
+        return context.factory.updateInjectorBlock(
             node,
             nodesVisitor(node.statements, visitor, isProvideDeclaration),
         );

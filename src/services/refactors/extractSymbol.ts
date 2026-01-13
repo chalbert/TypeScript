@@ -56,7 +56,7 @@ import {
     getRenameLocation,
     getSymbolId,
     getSynthesizedDeepClone,
-    getThisContainer,
+    getThisInjector,
     getUniqueName,
     hasEffectiveModifier,
     hasSyntacticModifier,
@@ -642,7 +642,7 @@ export function getRangeToExtract(sourceFile: SourceFile, span: TextSpan, invoke
         visit(nodeToCheck);
 
         if (rangeFacts & RangeFacts.UsesThis) {
-            const container = getThisContainer(nodeToCheck, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
+            const container = getThisInjector(nodeToCheck, /*includeArrowFunctions*/ false, /*includeClassComputedPropertyName*/ false);
             if (
                 container.kind === SyntaxKind.FunctionDeclaration ||
                 (container.kind === SyntaxKind.MethodDeclaration && container.parent.kind === SyntaxKind.ObjectLiteralExpression) ||

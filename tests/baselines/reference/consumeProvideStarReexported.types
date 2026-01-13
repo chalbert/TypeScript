@@ -2,6 +2,8 @@
 
 === otherModule.ts ===
 scope otherModule {
+>scope : any
+>      : ^^^
 >otherModule : any
 >            : ^^^
 
@@ -30,6 +32,8 @@ provide * from './otherModule';
 
 === consumer.ts ===
 scope consumerScope {
+>scope : any
+>      : ^^^
 >consumerScope : any
 >              : ^^^
 
@@ -48,13 +52,13 @@ scope consumerScope {
     const n: number = foo;
 >n : number
 >  : ^^^^^^
->foo : any
+>foo : 123
 >    : ^^^
 
     const C = A;
->C : any
->  : ^^^
->A : any
->  : ^^^
+>C : typeof A
+>  : ^^^^^^^^
+>A : typeof A
+>  : ^^^^^^^^
 }
 

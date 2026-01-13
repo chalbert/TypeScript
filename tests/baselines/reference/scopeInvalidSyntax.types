@@ -5,8 +5,8 @@
 
 // Case 1: Missing name (anonymous scope) - should error
 scope {
-> : any
-> : ^^^
+>scope : any
+>      : ^^^
 
     let x = 42;
 >x : number
@@ -17,6 +17,8 @@ scope {
 
 // Case 2: Malformed curly brackets - missing opening brace
 scope app
+>scope : any
+>      : ^^^
 >app : any
 >    : ^^^
 
@@ -29,6 +31,8 @@ scope app
 
 // Case 3: Malformed curly brackets - missing closing brace
 scope data {
+>scope : any
+>      : ^^^
 >data : any
 >     : ^^^
 
@@ -40,16 +44,16 @@ scope data {
 
 // Case 4: Empty scope name
 scope {
-> : any
-> : ^^^
+>scope : any
+>      : ^^^
 }
 
 export {};
 
 // Case 5: Invalid characters in scope name
 scope 123invalid {
-> : any
-> : ^^^
+>scope : any
+>      : ^^^
 >123 : 123
 >    : ^^^
 >invalid : any

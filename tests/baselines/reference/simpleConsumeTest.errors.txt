@@ -1,0 +1,57 @@
+simpleConsumeTest.ts(6,1): error TS1434: Unexpected keyword or identifier.
+simpleConsumeTest.ts(6,1): error TS2304: Cannot find name 'scope'.
+simpleConsumeTest.ts(6,7): error TS1434: Unexpected keyword or identifier.
+simpleConsumeTest.ts(6,7): error TS2304: Cannot find name 'source'.
+simpleConsumeTest.ts(8,15): error TS2300: Duplicate identifier 'userData'.
+simpleConsumeTest.ts(11,1): error TS1434: Unexpected keyword or identifier.
+simpleConsumeTest.ts(11,1): error TS2304: Cannot find name 'scope'.
+simpleConsumeTest.ts(11,7): error TS1435: Unknown keyword or identifier. Did you mean 'consume'?
+simpleConsumeTest.ts(11,7): error TS2304: Cannot find name 'consumer'.
+simpleConsumeTest.ts(12,5): error TS991473: A consume declaration can only be used at the top level of a module.
+simpleConsumeTest.ts(12,15): error TS2300: Duplicate identifier 'userData'.
+simpleConsumeTest.ts(12,31): error TS2304: Cannot find name 'source'.
+
+
+==== simpleConsumeTest.ts (12 errors) ====
+    interface UserData {
+        id: number;
+        name: string;
+    }
+    
+    scope source {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~
+!!! error TS2304: Cannot find name 'source'.
+        const userData: UserData = { id: 1, name: "John" };
+        provide { userData };
+                  ~~~~~~~~
+!!! error TS2300: Duplicate identifier 'userData'.
+    }
+    
+    scope consumer {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'consume'?
+          ~~~~~~~~
+!!! error TS2304: Cannot find name 'consumer'.
+        consume { userData } from source;
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                  ~~~~~~~~
+!!! error TS2300: Duplicate identifier 'userData'.
+                                  ~~~~~~
+!!! error TS2304: Cannot find name 'source'.
+        
+        // When we reference userData here, which symbol do we get?
+        // It should be the ConsumeSpecifier symbol, which aliases to the ProvideSpecifier symbol
+        const x = userData;
+    }
+    

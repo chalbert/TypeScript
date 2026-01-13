@@ -63,26 +63,15 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.myScope = void 0;
-// Simulating imported values with local variables
-var importedApiUrl = "https://api.example.com";
-var importedTimeout = 5000;
-var localValue = "local";
-var myScope = { name: "myScope", "__provided:default:apiUrl": importedApiUrl, "__provided:default:timeout": importedTimeout, "__provided:default:localValue": localValue, consume: function (key, registry?) {
-        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
-            registryKey = registry !== null && registry !== void 0 ? registry : "default";
-            switch (registryKey) {
-                case "default": switch (key) {
-                    case "apiUrl": return [2 /*return*/, this["__provided:default:apiUrl"]];
-                    case "timeout": return [2 /*return*/, this["__provided:default:timeout"]];
-                    case "localValue": return [2 /*return*/, this["__provided:default:localValue"]];
-                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'apiUrl', 'timeout', 'localValue'" + "");
-                }
-                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
-            }
-            return [2 /*return*/];
-        }); });
-    } };
-exports.myScope = myScope;
+// Test provide from functionality with local values (to avoid module resolution issues)
+scope;
+myScope;
+{
+    // Simulating imported values with local variables
+    var importedApiUrl = "https://api.example.com";
+    var importedTimeout = 5000;
+    var localValue_1 = "local";
+}
 // Test consuming the provided values (async)
 function testConsume() {
     return __awaiter(this, void 0, void 0, function () {

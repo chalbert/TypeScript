@@ -1,0 +1,59 @@
+scopeNameProperty.ts(3,1): error TS1434: Unexpected keyword or identifier.
+scopeNameProperty.ts(3,1): error TS2304: Cannot find name 'scope'.
+scopeNameProperty.ts(3,7): error TS1434: Unexpected keyword or identifier.
+scopeNameProperty.ts(3,7): error TS2304: Cannot find name 'myScope'.
+scopeNameProperty.ts(9,13): error TS2304: Cannot find name 'myScope'.
+scopeNameProperty.ts(10,20): error TS2304: Cannot find name 'myScope'.
+scopeNameProperty.ts(11,13): error TS2304: Cannot find name 'myScope'.
+scopeNameProperty.ts(14,1): error TS1434: Unexpected keyword or identifier.
+scopeNameProperty.ts(14,1): error TS2304: Cannot find name 'scope'.
+scopeNameProperty.ts(14,7): error TS1434: Unexpected keyword or identifier.
+scopeNameProperty.ts(14,7): error TS2304: Cannot find name 'anotherScope'.
+scopeNameProperty.ts(19,13): error TS2304: Cannot find name 'anotherScope'.
+
+
+==== scopeNameProperty.ts (12 errors) ====
+    // Test that scope declarations create objects with a name property
+    
+    scope myScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
+        const value = 42;
+        provide { value };
+    }
+    
+    // Verify scope has a name property
+    console.log(myScope.name); // Should output "myScope"
+                ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
+    console.log(typeof myScope.name); // Should output "string"
+                       ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
+    console.log(myScope.name === "myScope"); // Should output true
+                ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
+    
+    // Test with different scope names
+    scope anotherScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'anotherScope'.
+        const data = "hello";
+        provide { data };
+    }
+    
+    console.log(anotherScope.name === "anotherScope"); // Should output true
+                ~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'anotherScope'.
+    

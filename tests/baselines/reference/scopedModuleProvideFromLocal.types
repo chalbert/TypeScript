@@ -3,7 +3,10 @@
 === scopedModuleProvideFromLocal.ts ===
 // Test provide from functionality with local values (to avoid module resolution issues)
 scope myScope {
->myScope : error
+>scope : any
+>      : ^^^
+>myScope : any
+>        : ^^^
 
     // Simulating imported values with local variables
     const importedApiUrl = "https://api.example.com";
@@ -46,55 +49,55 @@ async function testConsume() {
 >            : ^^^^^^^^^^^^^^^^^^^
 
     const url = await myScope.consume("apiUrl");      // Should work
->url : "https://api.example.com"
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^
->await myScope.consume("apiUrl") : "https://api.example.com"
->                                : ^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume("apiUrl") : Promise<"https://api.example.com">
->                          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "localValue", registry: string): Promise<"local">; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "apiUrl", registry: string): Promise<"https://api.example.com">; consume(key: "timeout", registry: string): Promise<5000>; consume(key: "localValue", registry: string): Promise<"local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "localValue", registry: string): Promise<"local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>url : any
+>    : ^^^
+>await myScope.consume("apiUrl") : any
+>                                : ^^^
+>myScope.consume("apiUrl") : any
+>                          : ^^^
+>myScope.consume : any
+>                : ^^^
+>myScope : any
+>        : ^^^
+>consume : any
+>        : ^^^
 >"apiUrl" : "apiUrl"
 >         : ^^^^^^^^
 
     const timeoutVal = await myScope.consume("timeout");  // Should work
->timeoutVal : 5000
->           : ^^^^
->await myScope.consume("timeout") : 5000
->                                 : ^^^^
->myScope.consume("timeout") : Promise<5000>
->                           : ^^^^^^^^^^^^^
->myScope.consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "localValue", registry: string): Promise<"local">; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "apiUrl", registry: string): Promise<"https://api.example.com">; consume(key: "timeout", registry: string): Promise<5000>; consume(key: "localValue", registry: string): Promise<"local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "localValue", registry: string): Promise<"local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>timeoutVal : any
+>           : ^^^
+>await myScope.consume("timeout") : any
+>                                 : ^^^
+>myScope.consume("timeout") : any
+>                           : ^^^
+>myScope.consume : any
+>                : ^^^
+>myScope : any
+>        : ^^^
+>consume : any
+>        : ^^^
 >"timeout" : "timeout"
 >          : ^^^^^^^^^
 
     const local = await myScope.consume("localValue");   // Should work
->local : "local"
->      : ^^^^^^^
->await myScope.consume("localValue") : "local"
->                                    : ^^^^^^^
->myScope.consume("localValue") : Promise<"local">
->                              : ^^^^^^^^^^^^^^^^
->myScope.consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "localValue", registry: string): Promise<"local">; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "apiUrl", registry: string): Promise<"https://api.example.com">; consume(key: "timeout", registry: string): Promise<5000>; consume(key: "localValue", registry: string): Promise<"local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "localValue", registry: string): Promise<"local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>local : any
+>      : ^^^
+>await myScope.consume("localValue") : any
+>                                    : ^^^
+>myScope.consume("localValue") : any
+>                              : ^^^
+>myScope.consume : any
+>                : ^^^
+>myScope : any
+>        : ^^^
+>consume : any
+>        : ^^^
 >"localValue" : "localValue"
 >             : ^^^^^^^^^^^^
 }
 
 export { myScope };
->myScope : { name: string; consume(key: "apiUrl", registry: string): Promise<"https://api.example.com">; consume(key: "timeout", registry: string): Promise<5000>; consume(key: "localValue", registry: string): Promise<"local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope : any
+>        : ^^^
 

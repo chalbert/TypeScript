@@ -4,7 +4,10 @@
 // Test valid consume at top of scope
 
 scope myScope {
->myScope : error
+>scope : any
+>      : ^^^
+>myScope : any
+>        : ^^^
 
     // This should be valid - consume at top of scope
     consume { value };

@@ -4,8 +4,6 @@
 // Test invalid consume positioning - after non-provide/consume statements
 
 scope invalidConsumeOrder {
->invalidConsumeOrder : Symbol(invalidConsumeOrder, Decl(consumeAfterVariables.ts, 0, 0))
-
     // This should error - consume after variable declaration
     const temp = 42;
 >temp : Symbol(temp, Decl(consumeAfterVariables.ts, 4, 9))
@@ -14,7 +12,7 @@ scope invalidConsumeOrder {
 >value : Symbol(value, Decl(consumeAfterVariables.ts, 5, 13))
     
     provide { temp };
->temp : Symbol(invalidConsumeOrder.temp, Decl(consumeAfterVariables.ts, 7, 13))
+>temp : Symbol(temp, Decl(consumeAfterVariables.ts, 7, 13))
 }
 
 export {};

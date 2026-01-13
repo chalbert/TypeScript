@@ -57,13 +57,13 @@ export type AcceptedDeclaration = ParameterPropertyDeclaration | PropertyDeclara
 /** @internal */
 export type AcceptedNameType = Identifier | StringLiteral;
 /** @internal */
-export type ContainerDeclaration = ClassLikeDeclaration | ObjectLiteralExpression;
+export type InjectorDeclaration = ClassLikeDeclaration | ObjectLiteralExpression;
 
 /** @internal */
 export type AccessorOrRefactorErrorInfo = AccessorInfo | refactor.RefactorErrorInfo;
 /** @internal */
 export interface AccessorInfo {
-    readonly container: ContainerDeclaration;
+    readonly container: InjectorDeclaration;
     readonly isStatic: boolean;
     readonly isReadonly: boolean;
     readonly type: TypeNode | undefined;
@@ -139,7 +139,7 @@ function createPropertyName(name: string, originalName: AcceptedNameType) {
     return isIdentifier(originalName) ? factory.createIdentifier(name) : factory.createStringLiteral(name);
 }
 
-function createAccessorAccessExpression(fieldName: AcceptedNameType, isStatic: boolean, container: ContainerDeclaration) {
+function createAccessorAccessExpression(fieldName: AcceptedNameType, isStatic: boolean, container: InjectorDeclaration) {
     const leftHead = isStatic ? (container as ClassLikeDeclaration).name! : factory.createThis(); // TODO: GH#18217
     return isIdentifier(fieldName) ? factory.createPropertyAccessExpression(leftHead, fieldName) : factory.createElementAccessExpression(leftHead, factory.createStringLiteralFromNode(fieldName));
 }
@@ -205,7 +205,7 @@ export function getAccessorConvertiblePropertyAtPosition(file: SourceFile, progr
     };
 }
 
-function generateGetAccessor(fieldName: AcceptedNameType, accessorName: AcceptedNameType, type: TypeNode | undefined, modifiers: readonly ModifierLike[] | undefined, isStatic: boolean, container: ContainerDeclaration) {
+function generateGetAccessor(fieldName: AcceptedNameType, accessorName: AcceptedNameType, type: TypeNode | undefined, modifiers: readonly ModifierLike[] | undefined, isStatic: boolean, container: InjectorDeclaration) {
     return factory.createGetAccessorDeclaration(
         modifiers,
         accessorName,
@@ -219,7 +219,7 @@ function generateGetAccessor(fieldName: AcceptedNameType, accessorName: Accepted
     );
 }
 
-function generateSetAccessor(fieldName: AcceptedNameType, accessorName: AcceptedNameType, type: TypeNode | undefined, modifiers: readonly ModifierLike[] | undefined, isStatic: boolean, container: ContainerDeclaration) {
+function generateSetAccessor(fieldName: AcceptedNameType, accessorName: AcceptedNameType, type: TypeNode | undefined, modifiers: readonly ModifierLike[] | undefined, isStatic: boolean, container: InjectorDeclaration) {
     return factory.createSetAccessorDeclaration(
         modifiers,
         accessorName,
@@ -277,7 +277,7 @@ function updateFieldDeclaration(changeTracker: textChanges.ChangeTracker, file: 
     }
 }
 
-function insertAccessor(changeTracker: textChanges.ChangeTracker, file: SourceFile, accessor: AccessorDeclaration, declaration: AcceptedDeclaration, container: ContainerDeclaration) {
+function insertAccessor(changeTracker: textChanges.ChangeTracker, file: SourceFile, accessor: AccessorDeclaration, declaration: AcceptedDeclaration, container: InjectorDeclaration) {
     isParameterPropertyDeclaration(declaration, declaration.parent) ? changeTracker.insertMemberAtStart(file, container as ClassLikeDeclaration, accessor) :
         isPropertyAssignment(declaration) ? changeTracker.insertNodeAfterComma(file, declaration, accessor) :
         changeTracker.insertNodeAfter(file, declaration, accessor);

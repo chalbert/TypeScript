@@ -172,7 +172,7 @@ import {
     isProvideDeclaration,
     isProvideSpecifier,
     isRootedDiskPath,
-    isScopeDeclaration,
+    isInjectorDeclaration,
     isSourceFile,
     isStringLiteral,
     isTypeLiteralNode,
@@ -2162,7 +2162,7 @@ export function needsScopeMarker(result: Statement): boolean {
 /** @internal */
 export function isExternalModuleIndicator(result: Statement): boolean {
     // Exported top-level member indicates moduleness
-    return isAnyImportOrReExport(result) || isExportAssignment(result) || hasSyntacticModifier(result, ModifierFlags.Export) || isScopeDeclaration(result) || isAnyConsumeOrProvide(result);
+    return isAnyImportOrReExport(result) || isExportAssignment(result) || hasSyntacticModifier(result, ModifierFlags.Export) || isInjectorDeclaration(result) || isAnyConsumeOrProvide(result);
 }
 
 /** @internal */
@@ -2330,7 +2330,7 @@ export function canHaveLocals(node: Node): node is HasLocals {
         case SyntaxKind.MethodDeclaration:
         case SyntaxKind.MethodSignature:
         case SyntaxKind.ModuleDeclaration:
-        case SyntaxKind.ScopeDeclaration:
+        case SyntaxKind.InjectorDeclaration:
         case SyntaxKind.SetAccessor:
         case SyntaxKind.SourceFile:
         case SyntaxKind.TypeAliasDeclaration:
@@ -2400,7 +2400,7 @@ function isDeclarationStatementKind(kind: SyntaxKind) {
         || kind === SyntaxKind.ExportAssignment
         || kind === SyntaxKind.NamespaceExportDeclaration
         || kind === SyntaxKind.NamespaceProvideDeclaration
-        || kind === SyntaxKind.ScopeDeclaration;
+        || kind === SyntaxKind.InjectorDeclaration;
 }
 
 function isStatementKindButNotDeclarationKind(kind: SyntaxKind) {

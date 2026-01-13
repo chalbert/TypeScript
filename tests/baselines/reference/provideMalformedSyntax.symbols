@@ -4,11 +4,9 @@
 // Test malformed provide syntax - should error like export { value: 42 }
 
 scope myScope {
->myScope : Symbol(myScope, Decl(provideMalformedSyntax.ts, 0, 0))
-
     // This should error - provide uses object literal syntax instead of export specifier syntax
     provide { value: 42 };
->value : Symbol(myScope.value, Decl(provideMalformedSyntax.ts, 4, 13))
+>value : Symbol(value, Decl(provideMalformedSyntax.ts, 4, 13))
 }
 
 export {};

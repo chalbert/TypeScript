@@ -1,9 +1,35 @@
+externalModule.ts(2,1): error TS1434: Unexpected keyword or identifier.
+externalModule.ts(2,1): error TS2304: Cannot find name 'scope'.
+externalModule.ts(2,7): error TS1434: Unexpected keyword or identifier.
+externalModule.ts(2,7): error TS2304: Cannot find name 'externalScope'.
+main.ts(12,1): error TS1434: Unexpected keyword or identifier.
+main.ts(12,1): error TS2304: Cannot find name 'scope'.
+main.ts(12,7): error TS1435: Unknown keyword or identifier. Did you mean 'type dSource'?
+main.ts(12,7): error TS2304: Cannot find name 'typedSource'.
+main.ts(14,5): error TS991473: A consume declaration can only be used at the top level of a module.
 main.ts(14,15): error TS1557: Module './externalModule' has no provided member 'version'.
+main.ts(14,15): error TS2300: Duplicate identifier 'version'.
+main.ts(14,37): error TS1147: Import declarations in a namespace cannot reference a module.
+main.ts(24,1): error TS1434: Unexpected keyword or identifier.
+main.ts(24,1): error TS2304: Cannot find name 'scope'.
+main.ts(24,7): error TS1435: Unknown keyword or identifier. Did you mean 'type dConsumer'?
+main.ts(24,7): error TS2304: Cannot find name 'typedConsumer'.
+main.ts(26,5): error TS991473: A consume declaration can only be used at the top level of a module.
+main.ts(26,23): error TS2300: Duplicate identifier 'version'.
+main.ts(26,38): error TS2304: Cannot find name 'typedSource'.
 
 
-==== externalModule.ts (0 errors) ====
+==== externalModule.ts (4 errors) ====
     // This module provides values through a scope, not exports
     scope externalScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'externalScope'.
         const version = "1.0.0";
         
         interface UserData {
@@ -29,7 +55,7 @@ main.ts(14,15): error TS1557: Module './externalModule' has no provided member '
     // Export something to make this a module
     export {};
     
-==== main.ts (1 errors) ====
+==== main.ts (15 errors) ====
     interface UserData {
         id: number;
         name: string;
@@ -42,10 +68,24 @@ main.ts(14,15): error TS1557: Module './externalModule' has no provided member '
     }
     
     scope typedSource {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'type dSource'?
+          ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedSource'.
         // Consume from external module first (must be at top with provides)
         consume { version } from module './externalModule';
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
                   ~~~~~~~
 !!! error TS1557: Module './externalModule' has no provided member 'version'.
+                  ~~~~~~~
+!!! error TS2300: Duplicate identifier 'version'.
+                                        ~~~~~~~~~~~~~~~~~~
+!!! error TS1147: Import declarations in a namespace cannot reference a module.
         
         const userData: UserData = { id: 1, name: "John", role: "admin" };
         const config: Config = { environment: "production", debug: false };
@@ -56,8 +96,22 @@ main.ts(14,15): error TS1557: Module './externalModule' has no provided member '
     }
     
     scope typedConsumer {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'type dConsumer'?
+          ~~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedConsumer'.
         // Consume from typedSource (which re-provides external module's version)
         consume { config, version } from typedSource;
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                          ~~~~~~~
+!!! error TS2300: Duplicate identifier 'version'.
+                                         ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedSource'.
         
         // Test that the consumed variables have correct types
         const configEnv = config.environment;       // should be string

@@ -4,7 +4,10 @@
 // Test to demonstrate scope syntax making file a module
 
 scope test {
->test : error
+>scope : any
+>      : ^^^
+>test : any
+>     : ^^^
 
     let value = 42;
 >value : number

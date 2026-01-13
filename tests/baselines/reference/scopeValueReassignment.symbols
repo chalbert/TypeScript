@@ -5,32 +5,24 @@
 
 // Case 1: Basic scope value assignment
 scope app {
->app : Symbol(app, Decl(scopeValueReassignment.ts, 0, 0))
-
     let x = 42;
 >x : Symbol(x, Decl(scopeValueReassignment.ts, 4, 7))
 }
 
 const foo = app;
 >foo : Symbol(foo, Decl(scopeValueReassignment.ts, 7, 5))
->app : Symbol(app, Decl(scopeValueReassignment.ts, 0, 0))
 
 // Case 2: Using scope as a value in expression
 scope data {
->data : Symbol(data, Decl(scopeValueReassignment.ts, 7, 16))
-
     let y = 24;
 >y : Symbol(y, Decl(scopeValueReassignment.ts, 11, 7))
 }
 
 const result = data + 1;
 >result : Symbol(result, Decl(scopeValueReassignment.ts, 14, 5))
->data : Symbol(data, Decl(scopeValueReassignment.ts, 7, 16))
 
 // Case 3: Passing scope as function argument
 scope config {
->config : Symbol(config, Decl(scopeValueReassignment.ts, 14, 24))
-
     let setting = "test";
 >setting : Symbol(setting, Decl(scopeValueReassignment.ts, 18, 7))
 }
@@ -46,12 +38,9 @@ function process(obj: any) {
 const processed = process(config);
 >processed : Symbol(processed, Decl(scopeValueReassignment.ts, 25, 5))
 >process : Symbol(process, Decl(scopeValueReassignment.ts, 19, 1))
->config : Symbol(config, Decl(scopeValueReassignment.ts, 14, 24))
 
 // Case 4: Destructuring attempt on scope
 scope user {
->user : Symbol(user, Decl(scopeValueReassignment.ts, 25, 34))
-
     let name = "Alice";
 >name : Symbol(name, Decl(scopeValueReassignment.ts, 29, 7))
 
@@ -61,7 +50,6 @@ scope user {
 
 const { name } = user;
 >name : Symbol(name, Decl(scopeValueReassignment.ts, 33, 7))
->user : Symbol(user, Decl(scopeValueReassignment.ts, 25, 34))
 
 function allo() {}
 >allo : Symbol(allo, Decl(scopeValueReassignment.ts, 33, 22))

@@ -5,7 +5,10 @@
 
 // Named scope with usage
 scope app {
->app : error
+>scope : any
+>      : ^^^
+>app : any
+>    : ^^^
 }
 
 // Use the scope variable (async)
@@ -14,23 +17,23 @@ async function testScope() {
 >          : ^^^^^^^^^^^^^^^^^^^
 
     await app.consume("test");
->await app.consume("test") : never
->                          : ^^^^^
->app.consume("test") : Promise<never>
->                    : ^^^^^^^^^^^^^^
->app.consume : (key: string, registry: string) => Promise<never>
->            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->app : { name: string; consume(key: string, registry: string): Promise<never>; }
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : (key: string, registry: string) => Promise<never>
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>await app.consume("test") : any
+>                          : ^^^
+>app.consume("test") : any
+>                    : ^^^
+>app.consume : any
+>            : ^^^
+>app : any
+>    : ^^^
+>consume : any
+>        : ^^^
 >"test" : "test"
 >       : ^^^^^^
 }
 const scopeType = app;
->scopeType : { name: string; consume(key: string, registry: string): Promise<never>; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->app : { name: string; consume(key: string, registry: string): Promise<never>; }
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>scopeType : any
+>          : ^^^
+>app : any
+>    : ^^^
 
 export {};

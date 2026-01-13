@@ -2,6 +2,8 @@
 
 === otherModule.ts ===
 scope otherScope {
+>scope : any
+>      : ^^^
 >otherScope : any
 >           : ^^^
 
@@ -30,6 +32,8 @@ scope otherScope {
 provide * from './otherModule';
 
 scope consumer {
+>scope : any
+>      : ^^^
 >consumer : any
 >         : ^^^
 

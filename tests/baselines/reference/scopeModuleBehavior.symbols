@@ -4,8 +4,6 @@
 // Test to demonstrate scope syntax making file a module
 
 scope test {
->test : Symbol(test, Decl(scopeModuleBehavior.ts, 0, 0))
-
     let value = 42;
 >value : Symbol(value, Decl(scopeModuleBehavior.ts, 3, 7))
 }

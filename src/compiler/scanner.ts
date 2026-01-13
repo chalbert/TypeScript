@@ -217,7 +217,7 @@ export const textToKeywordObj: MapLike<KeywordSyntaxKind> = {
     async: SyntaxKind.AsyncKeyword,
     await: SyntaxKind.AwaitKeyword,
     of: SyntaxKind.OfKeyword,
-    scope: SyntaxKind.ScopeKeyword,
+    injector: SyntaxKind.InjectorKeyword,
     provide: SyntaxKind.ProvideKeyword,
     consume: SyntaxKind.ConsumeKeyword,
 };

@@ -4,8 +4,6 @@
 // Test comprehensive provide and consume functionality
 
 scope dataScope {
->dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
-
     const message = "Hello TypeScript";
 >message : Symbol(message, Decl(scopeProvideConsume.ts, 3, 9))
 
@@ -19,10 +17,10 @@ scope dataScope {
 >items : Symbol(items, Decl(scopeProvideConsume.ts, 6, 9))
     
     provide { message, count, isActive, items };
->message : Symbol(dataScope.message, Decl(scopeProvideConsume.ts, 8, 13))
->count : Symbol(dataScope.count, Decl(scopeProvideConsume.ts, 8, 22))
->isActive : Symbol(dataScope.isActive, Decl(scopeProvideConsume.ts, 8, 29))
->items : Symbol(dataScope.items, Decl(scopeProvideConsume.ts, 8, 39))
+>message : Symbol(message, Decl(scopeProvideConsume.ts, 8, 13))
+>count : Symbol(count, Decl(scopeProvideConsume.ts, 8, 22))
+>isActive : Symbol(isActive, Decl(scopeProvideConsume.ts, 8, 29))
+>items : Symbol(items, Decl(scopeProvideConsume.ts, 8, 39))
 }
 
 // Test consuming different types (async)
@@ -31,31 +29,15 @@ async function testConsume() {
 
     const text = await dataScope.consume('message');
 >text : Symbol(text, Decl(scopeProvideConsume.ts, 13, 9))
->dataScope.consume : Symbol(consume)
->dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
->consume : Symbol(consume)
->'message' : Symbol(message, Decl(scopeProvideConsume.ts, 3, 9))
 
     const num = await dataScope.consume('count');  
 >num : Symbol(num, Decl(scopeProvideConsume.ts, 14, 9))
->dataScope.consume : Symbol(consume)
->dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
->consume : Symbol(consume)
->'count' : Symbol(count, Decl(scopeProvideConsume.ts, 4, 9))
 
     const flag = await dataScope.consume('isActive');
 >flag : Symbol(flag, Decl(scopeProvideConsume.ts, 15, 9))
->dataScope.consume : Symbol(consume)
->dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
->consume : Symbol(consume)
->'isActive' : Symbol(isActive, Decl(scopeProvideConsume.ts, 5, 9))
 
     const list = await dataScope.consume('items');
 >list : Symbol(list, Decl(scopeProvideConsume.ts, 16, 9))
->dataScope.consume : Symbol(consume)
->dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
->consume : Symbol(consume)
->'items' : Symbol(items, Decl(scopeProvideConsume.ts, 6, 9))
     
     console.log('All values consumed successfully');
 >console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
@@ -67,9 +49,6 @@ async function testConsume() {
 >console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
 >console : Symbol(console, Decl(lib.dom.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
->dataScope.name : Symbol(name)
->dataScope : Symbol(dataScope, Decl(scopeProvideConsume.ts, 0, 0))
->name : Symbol(name)
 }
 
 testConsume();
@@ -77,8 +56,6 @@ testConsume();
 
 // Test error for unknown key
 scope emptyScope {
->emptyScope : Symbol(emptyScope, Decl(scopeProvideConsume.ts, 24, 14))
-
     // No provides
 }
 
@@ -87,10 +64,6 @@ async function testError() {
 
     try {
         await emptyScope.consume('anything');
->emptyScope.consume : Symbol(consume)
->emptyScope : Symbol(emptyScope, Decl(scopeProvideConsume.ts, 24, 14))
->consume : Symbol(consume)
-
     } catch (e) {
 >e : Symbol(e, Decl(scopeProvideConsume.ts, 34, 13))
 

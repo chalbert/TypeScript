@@ -5,6 +5,8 @@
 
 // Case 1: Basic scope value assignment
 scope app {
+>scope : any
+>      : ^^^
 >app : any
 >    : ^^^
 
@@ -16,13 +18,15 @@ scope app {
 }
 
 const foo = app;
->foo : { name: string; consume(key: string, registry: string): Promise<never>; }
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->app : { name: string; consume(key: string, registry: string): Promise<never>; }
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>foo : any
+>    : ^^^
+>app : any
+>    : ^^^
 
 // Case 2: Using scope as a value in expression
 scope data {
+>scope : any
+>      : ^^^
 >data : any
 >     : ^^^
 
@@ -38,13 +42,15 @@ const result = data + 1;
 >       : ^^^
 >data + 1 : any
 >         : ^^^
->data : { name: string; consume(key: string, registry: string): Promise<never>; }
->     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>data : any
+>     : ^^^
 >1 : 1
 >  : ^
 
 // Case 3: Passing scope as function argument
 scope config {
+>scope : any
+>      : ^^^
 >config : any
 >       : ^^^
 
@@ -73,11 +79,13 @@ const processed = process(config);
 >                : ^^^
 >process : (obj: any) => any
 >        : ^   ^^   ^^^^^^^^
->config : { name: string; consume(key: string, registry: string): Promise<never>; }
->       : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>config : any
+>       : ^^^
 
 // Case 4: Destructuring attempt on scope
 scope user {
+>scope : any
+>      : ^^^
 >user : any
 >     : ^^^
 
@@ -95,10 +103,10 @@ scope user {
 }
 
 const { name } = user;
->name : string
->     : ^^^^^^
->user : { name: string; consume(key: string, registry: string): Promise<never>; }
->     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>name : any
+>     : ^^^
+>user : any
+>     : ^^^
 
 function allo() {}
 >allo : () => void

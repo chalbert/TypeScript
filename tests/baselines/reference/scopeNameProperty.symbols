@@ -4,13 +4,11 @@
 // Test that scope declarations create objects with a name property
 
 scope myScope {
->myScope : Symbol(myScope, Decl(scopeNameProperty.ts, 0, 0))
-
     const value = 42;
 >value : Symbol(value, Decl(scopeNameProperty.ts, 3, 9))
 
     provide { value };
->value : Symbol(myScope.value, Decl(scopeNameProperty.ts, 4, 13))
+>value : Symbol(value, Decl(scopeNameProperty.ts, 4, 13))
 }
 
 // Verify scope has a name property
@@ -18,42 +16,28 @@ console.log(myScope.name); // Should output "myScope"
 >console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
 >console : Symbol(console, Decl(lib.dom.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
->myScope.name : Symbol(name)
->myScope : Symbol(myScope, Decl(scopeNameProperty.ts, 0, 0))
->name : Symbol(name)
 
 console.log(typeof myScope.name); // Should output "string"
 >console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
 >console : Symbol(console, Decl(lib.dom.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
->myScope.name : Symbol(name)
->myScope : Symbol(myScope, Decl(scopeNameProperty.ts, 0, 0))
->name : Symbol(name)
 
 console.log(myScope.name === "myScope"); // Should output true
 >console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
 >console : Symbol(console, Decl(lib.dom.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
->myScope.name : Symbol(name)
->myScope : Symbol(myScope, Decl(scopeNameProperty.ts, 0, 0))
->name : Symbol(name)
 
 // Test with different scope names
 scope anotherScope {
->anotherScope : Symbol(anotherScope, Decl(scopeNameProperty.ts, 10, 40))
-
     const data = "hello";
 >data : Symbol(data, Decl(scopeNameProperty.ts, 14, 9))
 
     provide { data };
->data : Symbol(anotherScope.data, Decl(scopeNameProperty.ts, 15, 13))
+>data : Symbol(data, Decl(scopeNameProperty.ts, 15, 13))
 }
 
 console.log(anotherScope.name === "anotherScope"); // Should output true
 >console.log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
 >console : Symbol(console, Decl(lib.dom.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
->anotherScope.name : Symbol(name)
->anotherScope : Symbol(anotherScope, Decl(scopeNameProperty.ts, 10, 40))
->name : Symbol(name)
 

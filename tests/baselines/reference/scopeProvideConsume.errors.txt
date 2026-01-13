@@ -1,0 +1,87 @@
+scopeProvideConsume.ts(3,1): error TS1434: Unexpected keyword or identifier.
+scopeProvideConsume.ts(3,1): error TS2304: Cannot find name 'scope'.
+scopeProvideConsume.ts(3,7): error TS1434: Unexpected keyword or identifier.
+scopeProvideConsume.ts(3,7): error TS2304: Cannot find name 'dataScope'.
+scopeProvideConsume.ts(14,24): error TS2304: Cannot find name 'dataScope'.
+scopeProvideConsume.ts(15,23): error TS2304: Cannot find name 'dataScope'.
+scopeProvideConsume.ts(16,24): error TS2304: Cannot find name 'dataScope'.
+scopeProvideConsume.ts(17,24): error TS2304: Cannot find name 'dataScope'.
+scopeProvideConsume.ts(22,32): error TS2304: Cannot find name 'dataScope'.
+scopeProvideConsume.ts(28,1): error TS1434: Unexpected keyword or identifier.
+scopeProvideConsume.ts(28,1): error TS2304: Cannot find name 'scope'.
+scopeProvideConsume.ts(28,7): error TS1434: Unexpected keyword or identifier.
+scopeProvideConsume.ts(28,7): error TS2304: Cannot find name 'emptyScope'.
+scopeProvideConsume.ts(34,15): error TS2304: Cannot find name 'emptyScope'.
+
+
+==== scopeProvideConsume.ts (14 errors) ====
+    // Test comprehensive provide and consume functionality
+    
+    scope dataScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~
+!!! error TS2304: Cannot find name 'dataScope'.
+        const message = "Hello TypeScript";
+        const count = 100;
+        const isActive = true;
+        const items = [1, 2, 3];
+        
+        provide { message, count, isActive, items };
+    }
+    
+    // Test consuming different types (async)
+    async function testConsume() {
+        const text = await dataScope.consume('message');
+                           ~~~~~~~~~
+!!! error TS2304: Cannot find name 'dataScope'.
+        const num = await dataScope.consume('count');  
+                          ~~~~~~~~~
+!!! error TS2304: Cannot find name 'dataScope'.
+        const flag = await dataScope.consume('isActive');
+                           ~~~~~~~~~
+!!! error TS2304: Cannot find name 'dataScope'.
+        const list = await dataScope.consume('items');
+                           ~~~~~~~~~
+!!! error TS2304: Cannot find name 'dataScope'.
+        
+        console.log('All values consumed successfully');
+        
+        // Test that scope name still works
+        console.log('Scope name:', dataScope.name);
+                                   ~~~~~~~~~
+!!! error TS2304: Cannot find name 'dataScope'.
+    }
+    
+    testConsume();
+    
+    // Test error for unknown key
+    scope emptyScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~
+!!! error TS2304: Cannot find name 'emptyScope'.
+        // No provides
+    }
+    
+    async function testError() {
+        try {
+            await emptyScope.consume('anything');
+                  ~~~~~~~~~~
+!!! error TS2304: Cannot find name 'emptyScope'.
+        } catch (e) {
+            console.log('Expected error:', e.message);
+        }
+    }
+    
+    testError();
+    
+    export {};

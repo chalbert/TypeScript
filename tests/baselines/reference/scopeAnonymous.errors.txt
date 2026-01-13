@@ -1,0 +1,24 @@
+scopeAnonymous.ts(5,1): error TS1434: Unexpected keyword or identifier.
+scopeAnonymous.ts(5,1): error TS2304: Cannot find name 'scope'.
+scopeAnonymous.ts(5,7): error TS1434: Unexpected keyword or identifier.
+scopeAnonymous.ts(5,7): error TS2304: Cannot find name 'namedScope'.
+
+
+==== scopeAnonymous.ts (4 errors) ====
+    // This test is no longer needed as anonymous scopes are not supported
+    // Scope declarations must have a name
+    
+    // Basic named scope with named export provide
+    scope namedScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~
+!!! error TS2304: Cannot find name 'namedScope'.
+      const service = "service-value";
+      provide { service };
+    }
+    

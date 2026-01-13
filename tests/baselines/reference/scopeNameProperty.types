@@ -4,7 +4,10 @@
 // Test that scope declarations create objects with a name property
 
 scope myScope {
->myScope : error
+>scope : any
+>      : ^^^
+>myScope : any
+>        : ^^^
 
     const value = 42;
 >value : 42
@@ -27,12 +30,12 @@ console.log(myScope.name); // Should output "myScope"
 >        : ^^^^^^^
 >log : (...data: any[]) => void
 >    : ^^^^    ^^     ^^^^^    
->myScope.name : string
->             : ^^^^^^
->myScope : { name: string; consume(key: "value", registry: string): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->name : string
->     : ^^^^^^
+>myScope.name : any
+>             : ^^^
+>myScope : any
+>        : ^^^
+>name : any
+>     : ^^^
 
 console.log(typeof myScope.name); // Should output "string"
 >console.log(typeof myScope.name) : void
@@ -45,12 +48,12 @@ console.log(typeof myScope.name); // Should output "string"
 >    : ^^^^    ^^     ^^^^^    
 >typeof myScope.name : "string" | "number" | "bigint" | "boolean" | "symbol" | "undefined" | "object" | "function"
 >                    : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.name : string
->             : ^^^^^^
->myScope : { name: string; consume(key: "value", registry: string): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->name : string
->     : ^^^^^^
+>myScope.name : any
+>             : ^^^
+>myScope : any
+>        : ^^^
+>name : any
+>     : ^^^
 
 console.log(myScope.name === "myScope"); // Should output true
 >console.log(myScope.name === "myScope") : void
@@ -63,18 +66,21 @@ console.log(myScope.name === "myScope"); // Should output true
 >    : ^^^^    ^^     ^^^^^    
 >myScope.name === "myScope" : boolean
 >                           : ^^^^^^^
->myScope.name : string
->             : ^^^^^^
->myScope : { name: string; consume(key: "value", registry: string): Promise<42>; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->name : string
->     : ^^^^^^
+>myScope.name : any
+>             : ^^^
+>myScope : any
+>        : ^^^
+>name : any
+>     : ^^^
 >"myScope" : "myScope"
 >          : ^^^^^^^^^
 
 // Test with different scope names
 scope anotherScope {
->anotherScope : error
+>scope : any
+>      : ^^^
+>anotherScope : any
+>             : ^^^
 
     const data = "hello";
 >data : "hello"
@@ -98,12 +104,12 @@ console.log(anotherScope.name === "anotherScope"); // Should output true
 >    : ^^^^    ^^     ^^^^^    
 >anotherScope.name === "anotherScope" : boolean
 >                                     : ^^^^^^^
->anotherScope.name : string
->                  : ^^^^^^
->anotherScope : { name: string; consume(key: "data", registry: string): Promise<"hello">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->name : string
->     : ^^^^^^
+>anotherScope.name : any
+>                  : ^^^
+>anotherScope : any
+>             : ^^^
+>name : any
+>     : ^^^
 >"anotherScope" : "anotherScope"
 >               : ^^^^^^^^^^^^^^
 

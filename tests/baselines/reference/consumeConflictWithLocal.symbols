@@ -19,8 +19,6 @@ consume { validValue };
 
 // Provide values from a scope after consuming to test runtime behavior
 scope valueProvider {
->valueProvider : Symbol(valueProvider, Decl(consumeConflictWithLocal.ts, 8, 23))
-
     const externalConfig = "external";  
 >externalConfig : Symbol(externalConfig, Decl(consumeConflictWithLocal.ts, 12, 9))
 
@@ -35,12 +33,12 @@ scope valueProvider {
 
     provide { externalConfig as config, externalHelper as helper, externalValue as value, validValue };
 >externalConfig : Symbol(externalConfig, Decl(consumeConflictWithLocal.ts, 12, 9))
->config : Symbol(valueProvider.config, Decl(consumeConflictWithLocal.ts, 17, 13))
+>config : Symbol(config, Decl(consumeConflictWithLocal.ts, 17, 13))
 >externalHelper : Symbol(externalHelper, Decl(consumeConflictWithLocal.ts, 13, 9))
->helper : Symbol(valueProvider.helper, Decl(consumeConflictWithLocal.ts, 17, 39))
+>helper : Symbol(helper, Decl(consumeConflictWithLocal.ts, 17, 39))
 >externalValue : Symbol(externalValue, Decl(consumeConflictWithLocal.ts, 14, 9))
->value : Symbol(valueProvider.value, Decl(consumeConflictWithLocal.ts, 17, 65))
->validValue : Symbol(valueProvider.validValue, Decl(consumeConflictWithLocal.ts, 17, 89))
+>value : Symbol(value, Decl(consumeConflictWithLocal.ts, 17, 65))
+>validValue : Symbol(validValue, Decl(consumeConflictWithLocal.ts, 17, 89))
 }
 
 // Local declarations that create conflicts

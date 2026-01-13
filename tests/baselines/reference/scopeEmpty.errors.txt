@@ -1,0 +1,32 @@
+scopeEmpty.ts(4,1): error TS1434: Unexpected keyword or identifier.
+scopeEmpty.ts(4,1): error TS2304: Cannot find name 'scope'.
+scopeEmpty.ts(4,7): error TS1434: Unexpected keyword or identifier.
+scopeEmpty.ts(4,7): error TS2304: Cannot find name 'app'.
+
+
+==== scopeEmpty.ts (4 errors) ====
+    // Test Case 4: Empty scope declarations
+    
+    // Named empty scope
+    scope app {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~
+!!! error TS2304: Cannot find name 'app'.
+    }
+    
+    // Expected AST structure for named empty scope:
+    // ScopeDeclaration {
+    //   name: Identifier("app"),
+    //   body: ScopeBlock {
+    //     statements: [] // Empty array
+    //   }
+    // }
+    
+    export {};
+    
+    

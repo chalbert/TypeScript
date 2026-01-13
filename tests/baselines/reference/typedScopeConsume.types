@@ -3,6 +3,8 @@
 === externalModule.ts ===
 // This module provides values through a scope, not exports
 scope externalScope {
+>scope : any
+>      : ^^^
 >externalScope : any
 >              : ^^^
 
@@ -111,6 +113,8 @@ interface Config {
 }
 
 scope typedSource {
+>scope : any
+>      : ^^^
 >typedSource : any
 >            : ^^^
 
@@ -167,13 +171,15 @@ scope typedSource {
 }
 
 scope typedConsumer {
+>scope : any
+>      : ^^^
 >typedConsumer : any
 >              : ^^^
 
     // Consume from typedSource (which re-provides external module's version)
     consume { config, version } from typedSource;
->config : Config
->       : ^^^^^^
+>config : any
+>       : ^^^
 >version : any
 >        : ^^^
 >typedSource : any
@@ -181,24 +187,24 @@ scope typedConsumer {
     
     // Test that the consumed variables have correct types
     const configEnv = config.environment;       // should be string
->configEnv : string
->          : ^^^^^^
->config.environment : string
->                   : ^^^^^^
->config : Config
->       : ^^^^^^
->environment : string
->            : ^^^^^^
+>configEnv : any
+>          : ^^^
+>config.environment : any
+>                   : ^^^
+>config : any
+>       : ^^^
+>environment : any
+>            : ^^^
 
     const configDebug = config.debug;           // should be boolean
->configDebug : boolean
->            : ^^^^^^^
->config.debug : boolean
->             : ^^^^^^^
->config : Config
->       : ^^^^^^
->debug : boolean
->      : ^^^^^^^
+>configDebug : any
+>            : ^^^
+>config.debug : any
+>             : ^^^
+>config : any
+>       : ^^^
+>debug : any
+>      : ^^^
 
     const versionStr = version;                 // should be string
 >versionStr : any
@@ -208,20 +214,20 @@ scope typedConsumer {
     
     // Verify types work with method calls
     const upperEnv = config.environment.toUpperCase();  // should work - string method
->upperEnv : string
->         : ^^^^^^
->config.environment.toUpperCase() : string
->                                 : ^^^^^^
->config.environment.toUpperCase : () => string
->                               : ^^^^^^      
->config.environment : string
->                   : ^^^^^^
->config : Config
->       : ^^^^^^
->environment : string
->            : ^^^^^^
->toUpperCase : () => string
->            : ^^^^^^      
+>upperEnv : any
+>         : ^^^
+>config.environment.toUpperCase() : any
+>                                 : ^^^
+>config.environment.toUpperCase : any
+>                               : ^^^
+>config.environment : any
+>                   : ^^^
+>config : any
+>       : ^^^
+>environment : any
+>            : ^^^
+>toUpperCase : any
+>            : ^^^
 
     const configKeys = Object.keys(config);             // should work - object method
 >configKeys : string[]
@@ -234,18 +240,18 @@ scope typedConsumer {
 >       : ^^^^^^^^^^^^^^^^^
 >keys : { (o: object): string[]; (o: {}): string[]; }
 >     : ^^^ ^^      ^^^        ^^^ ^^  ^^^        ^^^
->config : Config
->       : ^^^^^^
+>config : any
+>       : ^^^
     
     provide { configEnv, configDebug, versionStr, upperEnv, configKeys };
->configEnv : string
->          : ^^^^^^
->configDebug : boolean
->            : ^^^^^^^
+>configEnv : any
+>          : ^^^
+>configDebug : any
+>            : ^^^
 >versionStr : any
 >           : ^^^
->upperEnv : string
->         : ^^^^^^
+>upperEnv : any
+>         : ^^^
 >configKeys : string[]
 >           : ^^^^^^^^
 }

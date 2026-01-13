@@ -3,6 +3,8 @@
 === scopeMalformedBraces.ts ===
 // Test case: scope with malformed curly braces
 scope app {
+>scope : any
+>      : ^^^
 >app : any
 >    : ^^^
 

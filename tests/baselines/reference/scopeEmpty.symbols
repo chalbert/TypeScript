@@ -1,11 +1,11 @@
 //// [tests/cases/compiler/scope/passing/scopeEmpty.ts] ////
 
 === scopeEmpty.ts ===
+
 // Test Case 4: Empty scope declarations
 
 // Named empty scope
 scope app {
->app : Symbol(app, Decl(scopeEmpty.ts, 0, 0))
 }
 
 // Expected AST structure for named empty scope:

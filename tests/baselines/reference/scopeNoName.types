@@ -3,8 +3,8 @@
 === scopeNoName.ts ===
 // Test case: scope without name (anonymous scope)
 scope {
-> : any
-> : ^^^
+>scope : any
+>      : ^^^
 
     let x = 42;
 >x : number

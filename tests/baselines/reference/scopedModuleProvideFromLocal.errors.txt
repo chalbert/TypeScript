@@ -1,0 +1,48 @@
+scopedModuleProvideFromLocal.ts(2,1): error TS1434: Unexpected keyword or identifier.
+scopedModuleProvideFromLocal.ts(2,1): error TS2304: Cannot find name 'scope'.
+scopedModuleProvideFromLocal.ts(2,7): error TS1434: Unexpected keyword or identifier.
+scopedModuleProvideFromLocal.ts(2,7): error TS2304: Cannot find name 'myScope'.
+scopedModuleProvideFromLocal.ts(16,23): error TS2304: Cannot find name 'myScope'.
+scopedModuleProvideFromLocal.ts(17,30): error TS2304: Cannot find name 'myScope'.
+scopedModuleProvideFromLocal.ts(18,25): error TS2304: Cannot find name 'myScope'.
+scopedModuleProvideFromLocal.ts(21,10): error TS2304: Cannot find name 'myScope'.
+
+
+==== scopedModuleProvideFromLocal.ts (8 errors) ====
+    // Test provide from functionality with local values (to avoid module resolution issues)
+    scope myScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
+        // Simulating imported values with local variables
+        const importedApiUrl = "https://api.example.com";
+        const importedTimeout = 5000;
+        
+        // Local provides
+        provide { importedApiUrl as apiUrl, importedTimeout as timeout };
+        
+        const localValue = "local";
+        provide { localValue };
+    }
+    
+    // Test consuming the provided values (async)
+    async function testConsume() {
+        const url = await myScope.consume("apiUrl");      // Should work
+                          ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
+        const timeoutVal = await myScope.consume("timeout");  // Should work
+                                 ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
+        const local = await myScope.consume("localValue");   // Should work
+                            ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
+    }
+    
+    export { myScope };
+             ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.

@@ -15,7 +15,7 @@ import {
     Pattern,
     ProgramDiagnostics,
     SymlinkCache,
-    ThisContainer,
+    ThisInjector,
 } from "./_namespaces/ts.js";
 
 // branded string type used to store absolute, normalized and canonicalized paths
@@ -223,7 +223,7 @@ export const enum SyntaxKind {
     BigIntKeyword,
     OverrideKeyword,
     OfKeyword,
-    ScopeKeyword,
+    InjectorKeyword,
     ProvideKeyword,
     ConsumeKeyword,
     DeferKeyword, // LastKeyword and LastToken and LastContextualKeyword
@@ -334,8 +334,8 @@ export const enum SyntaxKind {
     ThrowStatement,
     TryStatement,
     DebuggerStatement,
-    ScopeDeclaration,
-    ScopeBlock,
+    InjectorDeclaration,
+    InjectorBlock,
     ProvideDeclaration,
     ConsumeDeclaration,
     ConsumeSpecifier,
@@ -661,7 +661,7 @@ export type KeywordSyntaxKind =
     | SyntaxKind.RequireKeyword
     | SyntaxKind.ReturnKeyword
     | SyntaxKind.SatisfiesKeyword
-    | SyntaxKind.ScopeKeyword
+    | SyntaxKind.InjectorKeyword
     | SyntaxKind.SetKeyword
     | SyntaxKind.StaticKeyword
     | SyntaxKind.StringKeyword
@@ -1220,8 +1220,8 @@ export type HasChildren =
     | ShorthandPropertyAssignment
     | SpreadAssignment
     | EnumMember
-    | ScopeDeclaration
-    | ScopeBlock
+    | InjectorDeclaration
+    | InjectorBlock
     | SourceFile
     | PartiallyEmittedExpression
     | CommaListExpression;
@@ -1279,7 +1279,7 @@ export type HasJSDoc =
     | PropertyDeclaration
     | PropertySignature
     | ReturnStatement
-    | ScopeDeclaration
+    | InjectorDeclaration
     | SemicolonClassElement
     | ShorthandPropertyAssignment
     | SpreadAssignment
@@ -1469,7 +1469,7 @@ export type IsContainer =
     | ClassStaticBlockDeclaration
     | FunctionExpression
     | ArrowFunction
-    | ScopeDeclaration;
+    | InjectorDeclaration;
 
 /**
  * Nodes that introduce a new block scope. Corresponds with `ContainerFlags.IsBlockScopedContainer` in binder.ts.
@@ -3386,21 +3386,21 @@ export interface DebuggerStatement extends Statement, FlowContainer {
     readonly kind: SyntaxKind.DebuggerStatement;
 }
 
-export interface ScopeDeclaration extends DeclarationStatement, JSDocContainer, LocalsContainer {
-    readonly kind: SyntaxKind.ScopeDeclaration;
+export interface InjectorDeclaration extends DeclarationStatement, JSDocContainer, LocalsContainer {
+    readonly kind: SyntaxKind.InjectorDeclaration;
     readonly modifiers?: NodeArray<ModifierLike>;
     readonly name: Identifier;
-    readonly body: ScopeBlock;
+    readonly body: InjectorBlock;
 }
 
-export interface ScopeBlock extends Node {
-    readonly kind: SyntaxKind.ScopeBlock;
+export interface InjectorBlock extends Node {
+    readonly kind: SyntaxKind.InjectorBlock;
     readonly statements: NodeArray<Statement>;
 }
 
 export interface ProvideDeclaration extends DeclarationStatement {
     readonly kind: SyntaxKind.ProvideDeclaration;
-    readonly parent: SourceFile | ModuleBlock | ScopeBlock;
+    readonly parent: SourceFile | ModuleBlock | InjectorBlock;
     readonly provideClause?: NamedProvideBindings;
     readonly moduleSpecifier?: Expression;
     readonly registryName?: StringLiteral;
@@ -3408,7 +3408,7 @@ export interface ProvideDeclaration extends DeclarationStatement {
 
 export interface ConsumeDeclaration extends Statement {
     readonly kind: SyntaxKind.ConsumeDeclaration;
-    readonly parent: SourceFile | ModuleBlock | ScopeBlock;
+    readonly parent: SourceFile | ModuleBlock | InjectorBlock;
     readonly consumeClause?: ConsumeClause;
     /** If this is not a StringLiteral it will be a grammar error. */
     readonly moduleSpecifier?: Expression;
@@ -5580,7 +5580,7 @@ export interface TypeChecker {
      *
      * @internal
      */
-    tryGetThisTypeAt(node: Node, includeGlobalThis?: boolean, container?: ThisContainer): Type | undefined;
+    tryGetThisTypeAt(node: Node, includeGlobalThis?: boolean, container?: ThisInjector): Type | undefined;
     /** @internal */ getTypeArgumentConstraint(node: TypeNode): Type | undefined;
 
     /**
@@ -9195,10 +9195,10 @@ export interface NodeFactory {
     updateTypeAliasDeclaration(node: TypeAliasDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier, typeParameters: readonly TypeParameterDeclaration[] | undefined, type: TypeNode): TypeAliasDeclaration;
     createEnumDeclaration(modifiers: readonly ModifierLike[] | undefined, name: string | Identifier, members: readonly EnumMember[]): EnumDeclaration;
     updateEnumDeclaration(node: EnumDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier, members: readonly EnumMember[]): EnumDeclaration;
-    createScopeDeclaration(modifiers: readonly ModifierLike[] | undefined, name: string | Identifier | undefined, body: ScopeBlock): ScopeDeclaration;
-    updateScopeDeclaration(node: ScopeDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier | undefined, body: ScopeBlock): ScopeDeclaration;
-    createScopeBlock(statements: readonly Statement[]): ScopeBlock;
-    updateScopeBlock(node: ScopeBlock, statements: readonly ProvideDeclaration[]): ScopeBlock;
+    createInjectorDeclaration(modifiers: readonly ModifierLike[] | undefined, name: string | Identifier | undefined, body: InjectorBlock): InjectorDeclaration;
+    updateInjectorDeclaration(node: InjectorDeclaration, modifiers: readonly ModifierLike[] | undefined, name: Identifier | undefined, body: InjectorBlock): InjectorDeclaration;
+    createInjectorBlock(statements: readonly Statement[]): InjectorBlock;
+    updateInjectorBlock(node: InjectorBlock, statements: readonly ProvideDeclaration[]): InjectorBlock;
     createProvideDeclaration(exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined, registryName?: StringLiteral): ProvideDeclaration;
     updateProvideDeclaration(node: ProvideDeclaration, exportClause: NamedProvideBindings | undefined, moduleSpecifier: Expression | undefined, registryName?: StringLiteral): ProvideDeclaration;
     createConsumeDeclaration(consumeClause: ConsumeClause | undefined, moduleSpecifier: Expression | undefined, registryName?: StringLiteral): ConsumeDeclaration;

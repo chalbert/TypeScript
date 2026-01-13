@@ -14,8 +14,6 @@ interface UserData {
 }
 
 scope myScope {
->myScope : Symbol(myScope, Decl(scopeConsumeUnknownKey.ts, 5, 1))
-
     const userData: UserData = { id: 1, name: "John" };
 >userData : Symbol(userData, Decl(scopeConsumeUnknownKey.ts, 8, 9))
 >UserData : Symbol(UserData, Decl(scopeConsumeUnknownKey.ts, 0, 0))
@@ -26,8 +24,8 @@ scope myScope {
 >version : Symbol(version, Decl(scopeConsumeUnknownKey.ts, 9, 9))
     
     provide { userData, version };
->userData : Symbol(myScope.userData, Decl(scopeConsumeUnknownKey.ts, 11, 13))
->version : Symbol(myScope.version, Decl(scopeConsumeUnknownKey.ts, 11, 23))
+>userData : Symbol(userData, Decl(scopeConsumeUnknownKey.ts, 11, 13))
+>version : Symbol(version, Decl(scopeConsumeUnknownKey.ts, 11, 23))
 }
 
 async function testUnknownKey() {
@@ -36,8 +34,5 @@ async function testUnknownKey() {
     // This should cause a type error - unknown key
     const invalid = await myScope.consume('unknownKey');
 >invalid : Symbol(invalid, Decl(scopeConsumeUnknownKey.ts, 16, 9))
->myScope.consume : Symbol(consume)
->myScope : Symbol(myScope, Decl(scopeConsumeUnknownKey.ts, 5, 1))
->consume : Symbol(consume)
 }
 

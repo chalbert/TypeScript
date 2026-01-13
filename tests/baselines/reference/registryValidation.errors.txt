@@ -1,22 +1,73 @@
-registryValidation.ts(10,41): error TS18062: Registry 'beta' is unknown on scope 'sourceScope'.
-registryValidation.ts(11,15): error TS18063: Name 'bar' is not provided in registry 'alpha'.
+registryValidation.ts(1,1): error TS1434: Unexpected keyword or identifier.
+registryValidation.ts(1,1): error TS2304: Cannot find name 'scope'.
+registryValidation.ts(1,7): error TS1434: Unexpected keyword or identifier.
+registryValidation.ts(1,7): error TS2304: Cannot find name 'sourceScope'.
+registryValidation.ts(2,5): error TS991473: A consume declaration can only be used at the top level of a module.
+registryValidation.ts(2,15): error TS2300: Duplicate identifier 'foo'.
+registryValidation.ts(2,15): error TS2304: Cannot find name 'foo'.
+registryValidation.ts(5,15): error TS2300: Duplicate identifier 'foo'.
+registryValidation.ts(6,15): error TS2300: Duplicate identifier 'bar'.
+registryValidation.ts(9,1): error TS1434: Unexpected keyword or identifier.
+registryValidation.ts(9,1): error TS2304: Cannot find name 'scope'.
+registryValidation.ts(9,7): error TS1435: Unknown keyword or identifier. Did you mean 'consume rScope'?
+registryValidation.ts(9,7): error TS2304: Cannot find name 'consumerScope'.
+registryValidation.ts(10,5): error TS991473: A consume declaration can only be used at the top level of a module.
+registryValidation.ts(10,15): error TS2300: Duplicate identifier 'foo'.
+registryValidation.ts(10,26): error TS2304: Cannot find name 'sourceScope'.
+registryValidation.ts(11,5): error TS991473: A consume declaration can only be used at the top level of a module.
+registryValidation.ts(11,15): error TS2300: Duplicate identifier 'bar'.
+registryValidation.ts(11,26): error TS2304: Cannot find name 'sourceScope'.
 
 
-==== registryValidation.ts (2 errors) ====
+==== registryValidation.ts (19 errors) ====
     scope sourceScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'sourceScope'.
         consume { foo }; // error: foo is only provided in registry "alpha"
+        ~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                  ~~~
+!!! error TS2300: Duplicate identifier 'foo'.
+                  ~~~
+!!! error TS2304: Cannot find name 'foo'.
         const foo = 1;
         const bar = 2;
         provide { foo } to 'alpha';
+                  ~~~
+!!! error TS2300: Duplicate identifier 'foo'.
         provide { bar };
+                  ~~~
+!!! error TS2300: Duplicate identifier 'bar'.
     }
     
     scope consumerScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'consume rScope'?
+          ~~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'consumerScope'.
         consume { foo } from sourceScope of 'beta'; // error: registry "beta" is unknown on sourceScope
-                                            ~~~~~~
-!!! error TS18062: Registry 'beta' is unknown on scope 'sourceScope'.
-        consume { bar } from sourceScope of 'alpha'; // error: bar is not provided in registry "alpha"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
                   ~~~
-!!! error TS18063: Name 'bar' is not provided in registry 'alpha'.
+!!! error TS2300: Duplicate identifier 'foo'.
+                             ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'sourceScope'.
+        consume { bar } from sourceScope of 'alpha'; // error: bar is not provided in registry "alpha"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                  ~~~
+!!! error TS2300: Duplicate identifier 'bar'.
+                             ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'sourceScope'.
     }
     

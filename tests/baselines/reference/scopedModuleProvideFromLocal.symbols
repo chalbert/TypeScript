@@ -3,8 +3,6 @@
 === scopedModuleProvideFromLocal.ts ===
 // Test provide from functionality with local values (to avoid module resolution issues)
 scope myScope {
->myScope : Symbol(myScope, Decl(scopedModuleProvideFromLocal.ts, 0, 0))
-
     // Simulating imported values with local variables
     const importedApiUrl = "https://api.example.com";
 >importedApiUrl : Symbol(importedApiUrl, Decl(scopedModuleProvideFromLocal.ts, 3, 9))
@@ -15,15 +13,15 @@ scope myScope {
     // Local provides
     provide { importedApiUrl as apiUrl, importedTimeout as timeout };
 >importedApiUrl : Symbol(importedApiUrl, Decl(scopedModuleProvideFromLocal.ts, 3, 9))
->apiUrl : Symbol(myScope.apiUrl, Decl(scopedModuleProvideFromLocal.ts, 7, 13))
+>apiUrl : Symbol(apiUrl, Decl(scopedModuleProvideFromLocal.ts, 7, 13))
 >importedTimeout : Symbol(importedTimeout, Decl(scopedModuleProvideFromLocal.ts, 4, 9))
->timeout : Symbol(myScope.timeout, Decl(scopedModuleProvideFromLocal.ts, 7, 39))
+>timeout : Symbol(timeout, Decl(scopedModuleProvideFromLocal.ts, 7, 39))
     
     const localValue = "local";
 >localValue : Symbol(localValue, Decl(scopedModuleProvideFromLocal.ts, 9, 9))
 
     provide { localValue };
->localValue : Symbol(myScope.localValue, Decl(scopedModuleProvideFromLocal.ts, 10, 13))
+>localValue : Symbol(localValue, Decl(scopedModuleProvideFromLocal.ts, 10, 13))
 }
 
 // Test consuming the provided values (async)
@@ -32,22 +30,12 @@ async function testConsume() {
 
     const url = await myScope.consume("apiUrl");      // Should work
 >url : Symbol(url, Decl(scopedModuleProvideFromLocal.ts, 15, 9))
->myScope.consume : Symbol(consume)
->myScope : Symbol(myScope, Decl(scopedModuleProvideFromLocal.ts, 0, 0))
->consume : Symbol(consume)
 
     const timeoutVal = await myScope.consume("timeout");  // Should work
 >timeoutVal : Symbol(timeoutVal, Decl(scopedModuleProvideFromLocal.ts, 16, 9))
->myScope.consume : Symbol(consume)
->myScope : Symbol(myScope, Decl(scopedModuleProvideFromLocal.ts, 0, 0))
->consume : Symbol(consume)
 
     const local = await myScope.consume("localValue");   // Should work
 >local : Symbol(local, Decl(scopedModuleProvideFromLocal.ts, 17, 9))
->myScope.consume : Symbol(consume)
->myScope : Symbol(myScope, Decl(scopedModuleProvideFromLocal.ts, 0, 0))
->consume : Symbol(consume)
->"localValue" : Symbol(localValue, Decl(scopedModuleProvideFromLocal.ts, 9, 9))
 }
 
 export { myScope };

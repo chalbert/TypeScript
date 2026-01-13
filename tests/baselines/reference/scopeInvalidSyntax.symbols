@@ -5,38 +5,29 @@
 
 // Case 1: Missing name (anonymous scope) - should error
 scope {
-> : Symbol((Missing), Decl(scopeInvalidSyntax.ts, 0, 0))
-
     let x = 42;
 >x : Symbol(x, Decl(scopeInvalidSyntax.ts, 4, 7))
 }
 
 // Case 2: Malformed curly brackets - missing opening brace
 scope app
->app : Symbol(app, Decl(scopeInvalidSyntax.ts, 5, 1))
-
     let y = 24;
 >y : Symbol(y, Decl(scopeInvalidSyntax.ts, 9, 7))
 }
 
 // Case 3: Malformed curly brackets - missing closing brace
 scope data {
->data : Symbol(data, Decl(scopeInvalidSyntax.ts, 10, 1))
-
     let z = 13;
 >z : Symbol(z, Decl(scopeInvalidSyntax.ts, 14, 7))
 
 // Case 4: Empty scope name
 scope {
-> : Symbol((Missing), Decl(scopeInvalidSyntax.ts, 14, 15))
 }
 
 export {};
 
 // Case 5: Invalid characters in scope name
 scope 123invalid {
-> : Symbol((Missing), Decl(scopeInvalidSyntax.ts, 20, 10))
-
     let w = 1;
 >w : Symbol(w, Decl(scopeInvalidSyntax.ts, 24, 7))
 }

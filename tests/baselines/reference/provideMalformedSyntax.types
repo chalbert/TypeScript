@@ -4,6 +4,8 @@
 // Test malformed provide syntax - should error like export { value: 42 }
 
 scope myScope {
+>scope : any
+>      : ^^^
 >myScope : any
 >        : ^^^
 

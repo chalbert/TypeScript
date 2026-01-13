@@ -4,6 +4,8 @@
 // Test invalid consume positioning - after non-provide/consume statements
 
 scope invalidConsumeOrder {
+>scope : any
+>      : ^^^
 >invalidConsumeOrder : any
 >                    : ^^^
 

@@ -2,8 +2,6 @@
 
 === otherModule.ts ===
 scope otherModule {
->otherModule : Symbol(otherModule, Decl(otherModule.ts, 0, 0))
-
     export const foo = 123;
 >foo : Symbol(foo, Decl(otherModule.ts, 1, 16))
 
@@ -11,10 +9,10 @@ scope otherModule {
 >A : Symbol(A, Decl(otherModule.ts, 1, 27))
 
     provide { foo };
->foo : Symbol(otherModule.foo, Decl(otherModule.ts, 3, 13))
+>foo : Symbol(foo, Decl(otherModule.ts, 3, 13))
 
     provide { A } to 'customElements';
->A : Symbol(otherModule.A, Decl(otherModule.ts, 4, 13))
+>A : Symbol(A, Decl(otherModule.ts, 4, 13))
 }
 
 === main.ts ===
@@ -23,8 +21,6 @@ provide * from './otherModule';
 
 === consumer.ts ===
 scope consumerScope {
->consumerScope : Symbol(consumerScope, Decl(consumer.ts, 0, 0))
-
     consume { foo } from main;
 >foo : Symbol(foo, Decl(consumer.ts, 1, 13))
 
@@ -33,10 +29,10 @@ scope consumerScope {
 
     const n: number = foo;
 >n : Symbol(n, Decl(consumer.ts, 4, 9))
->foo : Symbol(foo, Decl(consumer.ts, 1, 13))
+>foo : Symbol(foo, Decl(otherModule.ts, 3, 13))
 
     const C = A;
 >C : Symbol(C, Decl(consumer.ts, 5, 9))
->A : Symbol(A, Decl(consumer.ts, 2, 13))
+>A : Symbol(A, Decl(otherModule.ts, 4, 13))
 }
 

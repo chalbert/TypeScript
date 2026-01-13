@@ -1,0 +1,25 @@
+moduleThis.ts(3,1): error TS1434: Unexpected keyword or identifier.
+moduleThis.ts(3,1): error TS2304: Cannot find name 'scope'.
+moduleThis.ts(3,7): error TS1434: Unexpected keyword or identifier.
+moduleThis.ts(3,7): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+
+
+==== moduleThis.ts (4 errors) ====
+    // Test top-level 'this' with scope syntax (should be undefined in module mode)
+    
+    scope test {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~
+!!! error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.
+        let value = 42;
+    }
+    
+    console.log(this); // In module mode: should be undefined
+    console.log(typeof this); // Should be "undefined" in module mode
+    
+    export {};

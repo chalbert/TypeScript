@@ -1,7 +1,16 @@
-provideThenConsume.ts(12,5): error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
+provideThenConsume.ts(8,1): error TS1434: Unexpected keyword or identifier.
+provideThenConsume.ts(8,1): error TS2304: Cannot find name 'scope'.
+provideThenConsume.ts(8,7): error TS1435: Unknown keyword or identifier. Did you mean 'provide ThenConsume'?
+provideThenConsume.ts(8,7): error TS2304: Cannot find name 'provideThenConsume'.
+provideThenConsume.ts(12,5): error TS991473: A consume declaration can only be used at the top level of a module.
+provideThenConsume.ts(20,1): error TS1434: Unexpected keyword or identifier.
+provideThenConsume.ts(20,1): error TS2304: Cannot find name 'scope'.
+provideThenConsume.ts(20,7): error TS1435: Unknown keyword or identifier. Did you mean 'consume Only'?
+provideThenConsume.ts(20,7): error TS2304: Cannot find name 'consumeOnly'.
+provideThenConsume.ts(22,5): error TS991473: A consume declaration can only be used at the top level of a module.
 
 
-==== provideThenConsume.ts (1 errors) ====
+==== provideThenConsume.ts (10 errors) ====
     // Test valid provide before consume at scope top
     
     // First provide some values at module level
@@ -10,12 +19,20 @@ provideThenConsume.ts(12,5): error TS1551: A 'consume' declaration can only be u
     provide { externalValue, value };
     
     scope provideThenConsume {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'provide ThenConsume'?
+          ~~~~~~~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'provideThenConsume'.
         // This should be valid - provide first, then consume
         const exportedValue = 42;
         provide { exportedValue };
         consume { externalValue };
         ~~~~~~~~~~~~~~~~~~~~~~~~~~
-!!! error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
         
         // Use the consumed value
         const processed = externalValue * 2;
@@ -24,8 +41,18 @@ provideThenConsume.ts(12,5): error TS1551: A 'consume' declaration can only be u
     }
     
     scope consumeOnly {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'consume Only'?
+          ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'consumeOnly'.
         // This should still be valid - consume at top when no provides
         consume { value };
+        ~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
         
         const result = value + 1;
         provide { result };

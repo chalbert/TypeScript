@@ -4,6 +4,8 @@
 // Test consume statements not at top of scope declaration
 
 scope myScope {
+>scope : any
+>      : ^^^
 >myScope : any
 >        : ^^^
 

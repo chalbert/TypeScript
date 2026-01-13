@@ -1,23 +1,53 @@
+main.ts(3,1): error TS1434: Unexpected keyword or identifier.
+main.ts(3,1): error TS2304: Cannot find name 'scope'.
+main.ts(3,7): error TS1435: Unknown keyword or identifier. Did you mean 'consume'?
+main.ts(3,7): error TS2304: Cannot find name 'consumer'.
+main.ts(4,5): error TS991473: A consume declaration can only be used at the top level of a module.
 main.ts(4,26): error TS2304: Cannot find name 'main'.
+main.ts(5,5): error TS991473: A consume declaration can only be used at the top level of a module.
 main.ts(5,31): error TS2304: Cannot find name 'main'.
+otherModule.ts(1,1): error TS1434: Unexpected keyword or identifier.
+otherModule.ts(1,1): error TS2304: Cannot find name 'scope'.
+otherModule.ts(1,7): error TS1434: Unexpected keyword or identifier.
+otherModule.ts(1,7): error TS2304: Cannot find name 'otherScope'.
 
 
-==== otherModule.ts (0 errors) ====
+==== otherModule.ts (4 errors) ====
     scope otherScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~
+!!! error TS2304: Cannot find name 'otherScope'.
         class CustomEl extends HTMLElement {}
         const foo = 123;
         provide { foo };
         provide { CustomEl } to 'customElements';
     }
     
-==== main.ts (2 errors) ====
+==== main.ts (8 errors) ====
     provide * from './otherModule';
     
     scope consumer {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'consume'?
+          ~~~~~~~~
+!!! error TS2304: Cannot find name 'consumer'.
         consume { foo } from main;
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
                              ~~~~
 !!! error TS2304: Cannot find name 'main'.
         consume { CustomEl } from main of 'customElements';
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
                                   ~~~~
 !!! error TS2304: Cannot find name 'main'.
     

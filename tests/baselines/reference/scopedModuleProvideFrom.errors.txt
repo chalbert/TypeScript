@@ -1,8 +1,21 @@
-consumer.ts(34,47): error TS2769: No overload matches this call.
-  Overload 1 of 2, '(key: "environment", registry: string): Promise<"development">', gave the following error.
-    Argument of type '"serverModule"' is not assignable to parameter of type '"environment"'.
-  Overload 2 of 2, '(key: "maxRetries", registry: string): Promise<3>', gave the following error.
-    Argument of type '"serverModule"' is not assignable to parameter of type '"maxRetries"'.
+consumer.ts(2,1): error TS1434: Unexpected keyword or identifier.
+consumer.ts(2,1): error TS2304: Cannot find name 'scope'.
+consumer.ts(2,7): error TS1434: Unexpected keyword or identifier.
+consumer.ts(2,7): error TS2304: Cannot find name 'appConfig'.
+consumer.ts(12,1): error TS1434: Unexpected keyword or identifier.
+consumer.ts(12,1): error TS2304: Cannot find name 'scope'.
+consumer.ts(12,7): error TS1434: Unexpected keyword or identifier.
+consumer.ts(12,7): error TS2304: Cannot find name 'serverConfig'.
+consumer.ts(14,36): error TS2307: Cannot find module './serverModule' or its corresponding type declarations.
+consumer.ts(26,23): error TS2304: Cannot find name 'appConfig'.
+consumer.ts(27,30): error TS2304: Cannot find name 'appConfig'.
+consumer.ts(28,25): error TS2304: Cannot find name 'appConfig'.
+consumer.ts(29,28): error TS2304: Cannot find name 'appConfig'.
+consumer.ts(34,26): error TS2304: Cannot find name 'serverConfig'.
+consumer.ts(35,27): error TS2304: Cannot find name 'serverConfig'.
+consumer.ts(36,23): error TS2304: Cannot find name 'serverConfig'.
+consumer.ts(39,10): error TS2304: Cannot find name 'appConfig'.
+consumer.ts(39,21): error TS2304: Cannot find name 'serverConfig'.
 
 
 ==== providerModule.ts (0 errors) ====
@@ -16,9 +29,17 @@ consumer.ts(34,47): error TS2769: No overload matches this call.
     export const enableMetrics = true;
     export const serverPort = 8080;
     
-==== consumer.ts (1 errors) ====
+==== consumer.ts (18 errors) ====
     // First scope: Test specific named imports from different modules
     scope appConfig {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~
+!!! error TS2304: Cannot find name 'appConfig'.
         // Import specific values from provider module
         provide { apiUrl, timeout, debugMode } from "./providerModule";
         
@@ -29,8 +50,18 @@ consumer.ts(34,47): error TS2769: No overload matches this call.
     
     // Second scope: Test namespace import from different module
     scope serverConfig {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'serverConfig'.
         // Import entire module as namespace
         provide * as serverModule from "./serverModule";
+                                       ~~~~~~~~~~~~~~~~
+!!! error TS2307: Cannot find module './serverModule' or its corresponding type declarations.
         
         // Import specific values from different module (different from first scope)
         provide { maxRetries } from "./providerModule";
@@ -43,22 +74,34 @@ consumer.ts(34,47): error TS2769: No overload matches this call.
     // Test consuming the provided values from first scope (async)
     async function testFirstScope() {
         const url = await appConfig.consume("apiUrl");         // Should be string
+                          ~~~~~~~~~
+!!! error TS2304: Cannot find name 'appConfig'.
         const timeoutVal = await appConfig.consume("timeout"); // Should be number  
+                                 ~~~~~~~~~
+!!! error TS2304: Cannot find name 'appConfig'.
         const debug = await appConfig.consume("debugMode");    // Should be boolean
+                            ~~~~~~~~~
+!!! error TS2304: Cannot find name 'appConfig'.
         const appLocal = await appConfig.consume("localValue"); // Should be string
+                               ~~~~~~~~~
+!!! error TS2304: Cannot find name 'appConfig'.
     }
     
     // Test consuming the provided values from second scope (async)
     async function testSecondScope() {
         const server = await serverConfig.consume("serverModule"); // Should be the module namespace
-                                                  ~~~~~~~~~~~~~~
-!!! error TS2769: No overload matches this call.
-!!! error TS2769:   Overload 1 of 2, '(key: "environment", registry: string): Promise<"development">', gave the following error.
-!!! error TS2769:     Argument of type '"serverModule"' is not assignable to parameter of type '"environment"'.
-!!! error TS2769:   Overload 2 of 2, '(key: "maxRetries", registry: string): Promise<3>', gave the following error.
-!!! error TS2769:     Argument of type '"serverModule"' is not assignable to parameter of type '"maxRetries"'.
+                             ~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'serverConfig'.
         const retries = await serverConfig.consume("maxRetries");  // Should be number
+                              ~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'serverConfig'.
         const env = await serverConfig.consume("environment");     // Should be string
+                          ~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'serverConfig'.
     }
     
     export { appConfig, serverConfig };
+             ~~~~~~~~~
+!!! error TS2304: Cannot find name 'appConfig'.
+                        ~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'serverConfig'.

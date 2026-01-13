@@ -2,6 +2,8 @@
 
 === registrySupport.ts ===
 scope testScope {
+>scope : any
+>      : ^^^
 >testScope : any
 >          : ^^^
 
@@ -40,6 +42,8 @@ scope testScope {
 
 // Test consuming with registry (should work if registry exists in scope)
 scope testScope2 {
+>scope : any
+>      : ^^^
 >testScope2 : any
 >           : ^^^
 

@@ -4,7 +4,10 @@
 // Test Case 3: Re-export syntax with multiple provides
 
 scope services {
->services : error
+>scope : any
+>      : ^^^
+>services : any
+>         : ^^^
 
     provide * from './moduleA';
     provide * from './moduleB';

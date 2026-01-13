@@ -100,7 +100,7 @@ import {
     ProvideSpecifier,
     ResolvedModuleWithFailedLookupLocations,
     resolvePath,
-    ScopeDeclaration,
+    InjectorDeclaration,
     ScriptElementKind,
     SignatureDeclaration,
     skipAlias,
@@ -686,9 +686,9 @@ function tryResolveConsumeSpecifierTarget(typeChecker: TypeChecker, program: Pro
     const propertyText = propertyName.text;
 
     if (isIdentifier(moduleSpec)) {
-        const scopeSymbol = typeChecker.getSymbolAtLocation(moduleSpec);
-        const scopeDecl = scopeSymbol?.declarations?.find(d => d.kind === SyntaxKind.ScopeDeclaration) as ScopeDeclaration | undefined;
-        if (!scopeDecl) {
+        const injectorSymbol = typeChecker.getSymbolAtLocation(moduleSpec);
+        const injectorDecl = injectorSymbol?.declarations?.find((d: Declaration) => d.kind === SyntaxKind.InjectorDeclaration) as InjectorDeclaration | undefined;
+        if (!injectorDecl) {
             return undefined;
         }
 
@@ -750,14 +750,14 @@ function tryResolveConsumeSpecifierTarget(typeChecker: TypeChecker, program: Pro
             return undefined;
         };
 
-        const locals: SymbolTable | undefined = (scopeDecl as any).locals;
+        const locals: SymbolTable | undefined = (injectorDecl as any).locals;
         if (locals) {
             const localSymbol = locals.get(propertyText as __String);
             if (localSymbol) return localSymbol;
         }
 
-        if (scopeDecl.body) {
-            for (const stmt of scopeDecl.body.statements) {
+        if (injectorDecl.body) {
+            for (const stmt of injectorDecl.body.statements) {
                 if (!isProvideDeclarationNode(stmt)) continue;
                 const provideDecl = stmt;
                 const provideClause = provideDecl.provideClause;

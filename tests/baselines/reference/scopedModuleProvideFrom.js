@@ -69,39 +69,6 @@ exports.enableMetrics = true;
 exports.serverPort = 8080;
 //// [consumer.js]
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -140,46 +107,20 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.serverConfig = exports.appConfig = void 0;
-var __import0 = __importStar(require("./providerModule"));
-// Local provide for comparison  
-var localValue = "app-local";
-var appConfig = { name: "appConfig", "__provided:default:apiUrl": __import0.apiUrl, "__provided:default:timeout": __import0.timeout, "__provided:default:debugMode": __import0.debugMode, "__provided:default:localValue": localValue, consume: function (key, registry?) {
-        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
-            registryKey = registry !== null && registry !== void 0 ? registry : "default";
-            switch (registryKey) {
-                case "default": switch (key) {
-                    case "apiUrl": return [2 /*return*/, this["__provided:default:apiUrl"]];
-                    case "timeout": return [2 /*return*/, this["__provided:default:timeout"]];
-                    case "debugMode": return [2 /*return*/, this["__provided:default:debugMode"]];
-                    case "localValue": return [2 /*return*/, this["__provided:default:localValue"]];
-                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'apiUrl', 'timeout', 'debugMode', 'localValue'" + "");
-                }
-                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
-            }
-            return [2 /*return*/];
-        }); });
-    } };
-exports.appConfig = appConfig;
-var __import0 = __importStar(require("./serverModule"));
-var __import1 = __importStar(require("./providerModule"));
-// Local provide
-var environment = "development";
-var serverConfig = { name: "serverConfig", "__provided:default:serverModule": __import0, "__provided:default:maxRetries": __import1.maxRetries, "__provided:default:environment": environment, consume: function (key, registry?) {
-        return __awaiter(this, void 0, void 0, function () { var registryKey; return __generator(this, function (_a) {
-            registryKey = registry !== null && registry !== void 0 ? registry : "default";
-            switch (registryKey) {
-                case "default": switch (key) {
-                    case "serverModule": return [2 /*return*/, this["__provided:default:serverModule"]];
-                    case "maxRetries": return [2 /*return*/, this["__provided:default:maxRetries"]];
-                    case "environment": return [2 /*return*/, this["__provided:default:environment"]];
-                    default: throw new Error("Unknown key '" + key + "' in registry 'default'. Available keys: 'serverModule', 'maxRetries', 'environment'" + "");
-                }
-                default: throw new Error("Unknown registry '" + registryKey + "'. Available registries: 'default'");
-            }
-            return [2 /*return*/];
-        }); });
-    } };
-exports.serverConfig = serverConfig;
+// First scope: Test specific named imports from different modules
+scope;
+appConfig;
+{
+    // Local provide for comparison  
+    var localValue_1 = "app-local";
+}
+// Second scope: Test namespace import from different module
+scope;
+serverConfig;
+{
+    // Local provide
+    var environment_1 = "development";
+}
 // Test consuming the provided values from first scope (async)
 function testFirstScope() {
     return __awaiter(this, void 0, void 0, function () {

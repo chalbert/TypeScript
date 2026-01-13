@@ -1,17 +1,29 @@
-provideMalformedSyntax.ts(5,15): error TS2304: Cannot find name 'value'.
+provideMalformedSyntax.ts(3,1): error TS1434: Unexpected keyword or identifier.
+provideMalformedSyntax.ts(3,1): error TS2304: Cannot find name 'scope'.
+provideMalformedSyntax.ts(3,7): error TS1434: Unexpected keyword or identifier.
+provideMalformedSyntax.ts(3,7): error TS2304: Cannot find name 'myScope'.
+provideMalformedSyntax.ts(5,15): error TS2303: Circular definition of import alias 'value'.
 provideMalformedSyntax.ts(5,20): error TS1005: ',' expected.
 provideMalformedSyntax.ts(5,22): error TS1003: Identifier expected.
 provideMalformedSyntax.ts(6,1): error TS1128: Declaration or statement expected.
 
 
-==== provideMalformedSyntax.ts (4 errors) ====
+==== provideMalformedSyntax.ts (8 errors) ====
     // Test malformed provide syntax - should error like export { value: 42 }
     
     scope myScope {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~
+!!! error TS2304: Cannot find name 'myScope'.
         // This should error - provide uses object literal syntax instead of export specifier syntax
         provide { value: 42 };
                   ~~~~~
-!!! error TS2304: Cannot find name 'value'.
+!!! error TS2303: Circular definition of import alias 'value'.
                        ~
 !!! error TS1005: ',' expected.
                          ~~

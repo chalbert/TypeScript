@@ -1,29 +1,74 @@
-scopeValueReassignment.ts(15,16): error TS2365: Operator '+' cannot be applied to types '{ name: string; consume(key: string, registry: string): Promise<never>; }' and 'number'.
+scopeValueReassignment.ts(4,1): error TS1434: Unexpected keyword or identifier.
+scopeValueReassignment.ts(4,1): error TS2304: Cannot find name 'scope'.
+scopeValueReassignment.ts(4,7): error TS1434: Unexpected keyword or identifier.
+scopeValueReassignment.ts(4,7): error TS2304: Cannot find name 'app'.
+scopeValueReassignment.ts(8,13): error TS2304: Cannot find name 'app'.
+scopeValueReassignment.ts(11,1): error TS1434: Unexpected keyword or identifier.
+scopeValueReassignment.ts(11,1): error TS2304: Cannot find name 'scope'.
+scopeValueReassignment.ts(11,7): error TS1434: Unexpected keyword or identifier.
+scopeValueReassignment.ts(11,7): error TS2304: Cannot find name 'data'.
+scopeValueReassignment.ts(15,16): error TS2304: Cannot find name 'data'.
+scopeValueReassignment.ts(18,1): error TS1434: Unexpected keyword or identifier.
+scopeValueReassignment.ts(18,1): error TS2304: Cannot find name 'scope'.
+scopeValueReassignment.ts(18,7): error TS1434: Unexpected keyword or identifier.
+scopeValueReassignment.ts(18,7): error TS2304: Cannot find name 'config'.
+scopeValueReassignment.ts(26,27): error TS2304: Cannot find name 'config'.
+scopeValueReassignment.ts(29,1): error TS1434: Unexpected keyword or identifier.
+scopeValueReassignment.ts(29,1): error TS2304: Cannot find name 'scope'.
+scopeValueReassignment.ts(29,7): error TS1434: Unexpected keyword or identifier.
+scopeValueReassignment.ts(29,7): error TS2304: Cannot find name 'user'.
 scopeValueReassignment.ts(34,9): error TS2451: Cannot redeclare block-scoped variable 'name'.
+scopeValueReassignment.ts(34,18): error TS2304: Cannot find name 'user'.
 scopeValueReassignment.ts(37,9): error TS2451: Cannot redeclare block-scoped variable 'name'.
 
 
-==== scopeValueReassignment.ts (3 errors) ====
+==== scopeValueReassignment.ts (22 errors) ====
     // Test scope value reassignment - should error since scopes are compile-time constructs
     
     // Case 1: Basic scope value assignment
     scope app {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~
+!!! error TS2304: Cannot find name 'app'.
         let x = 42;
     }
     
     const foo = app;
+                ~~~
+!!! error TS2304: Cannot find name 'app'.
     
     // Case 2: Using scope as a value in expression
     scope data {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~
+!!! error TS2304: Cannot find name 'data'.
         let y = 24;
     }
     
     const result = data + 1;
-                   ~~~~~~~~
-!!! error TS2365: Operator '+' cannot be applied to types '{ name: string; consume(key: string, registry: string): Promise<never>; }' and 'number'.
+                   ~~~~
+!!! error TS2304: Cannot find name 'data'.
     
     // Case 3: Passing scope as function argument
     scope config {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~
+!!! error TS2304: Cannot find name 'config'.
         let setting = "test";
     }
     
@@ -32,9 +77,19 @@ scopeValueReassignment.ts(37,9): error TS2451: Cannot redeclare block-scoped var
     }
     
     const processed = process(config);
+                              ~~~~~~
+!!! error TS2304: Cannot find name 'config'.
     
     // Case 4: Destructuring attempt on scope
     scope user {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~
+!!! error TS2304: Cannot find name 'user'.
         let name = "Alice";
         let age = 25;
     }
@@ -42,6 +97,8 @@ scopeValueReassignment.ts(37,9): error TS2451: Cannot redeclare block-scoped var
     const { name } = user;
             ~~~~
 !!! error TS2451: Cannot redeclare block-scoped variable 'name'.
+                     ~~~~
+!!! error TS2304: Cannot find name 'user'.
     
     function allo() {}
     const { name } = allo;

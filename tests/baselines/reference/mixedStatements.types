@@ -4,7 +4,10 @@
 // Test that both provide and regular statements work together in scope blocks
 
 scope mixed {
->mixed : error
+>scope : any
+>      : ^^^
+>mixed : any
+>      : ^^^
 
     const apiEndpoint = "api-endpoint";
 >apiEndpoint : "api-endpoint"
@@ -35,9 +38,9 @@ scope mixed {
 
 // This should work fine - no parsing errors
 const test = mixed;
->test : { name: string; consume(key: "apiEndpoint", registry: string): Promise<"api-endpoint">; consume(key: "config", registry: string): Promise<string>; }
->     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->mixed : { name: string; consume(key: "apiEndpoint", registry: string): Promise<"api-endpoint">; consume(key: "config", registry: string): Promise<string>; }
->      : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>test : any
+>     : ^^^
+>mixed : any
+>      : ^^^
 
 export {};

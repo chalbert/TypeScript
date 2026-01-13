@@ -2,9 +2,13 @@ consumeConflictWithLocal.ts(4,11): error TS2304: Cannot find name 'config'.
 consumeConflictWithLocal.ts(5,11): error TS2304: Cannot find name 'helper'.
 consumeConflictWithLocal.ts(6,11): error TS2304: Cannot find name 'value'.
 consumeConflictWithLocal.ts(9,11): error TS2304: Cannot find name 'validValue'.
+consumeConflictWithLocal.ts(12,1): error TS1434: Unexpected keyword or identifier.
+consumeConflictWithLocal.ts(12,1): error TS2304: Cannot find name 'scope'.
+consumeConflictWithLocal.ts(12,7): error TS1434: Unexpected keyword or identifier.
+consumeConflictWithLocal.ts(12,7): error TS2304: Cannot find name 'valueProvider'.
 
 
-==== consumeConflictWithLocal.ts (4 errors) ====
+==== consumeConflictWithLocal.ts (8 errors) ====
     // Test consume declaration conflicts with local declarations
     
     // These should error - consume conflicts with local declaration  
@@ -25,6 +29,14 @@ consumeConflictWithLocal.ts(9,11): error TS2304: Cannot find name 'validValue'.
     
     // Provide values from a scope after consuming to test runtime behavior
     scope valueProvider {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'valueProvider'.
         const externalConfig = "external";  
         const externalHelper = () => 99;
         const externalValue = 42;

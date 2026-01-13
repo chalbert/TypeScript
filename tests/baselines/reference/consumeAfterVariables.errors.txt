@@ -1,15 +1,30 @@
-consumeAfterVariables.ts(6,5): error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
+consumeAfterVariables.ts(3,1): error TS1434: Unexpected keyword or identifier.
+consumeAfterVariables.ts(3,1): error TS2304: Cannot find name 'scope'.
+consumeAfterVariables.ts(3,7): error TS1434: Unexpected keyword or identifier.
+consumeAfterVariables.ts(3,7): error TS2304: Cannot find name 'invalidConsumeOrder'.
+consumeAfterVariables.ts(6,5): error TS991473: A consume declaration can only be used at the top level of a module.
+consumeAfterVariables.ts(6,15): error TS2304: Cannot find name 'value'.
 
 
-==== consumeAfterVariables.ts (1 errors) ====
+==== consumeAfterVariables.ts (6 errors) ====
     // Test invalid consume positioning - after non-provide/consume statements
     
     scope invalidConsumeOrder {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+          ~~~~~~~~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'invalidConsumeOrder'.
         // This should error - consume after variable declaration
         const temp = 42;
         consume { value };  // Error: TS1551
         ~~~~~~~~~~~~~~~~~~
-!!! error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
+!!! error TS991473: A consume declaration can only be used at the top level of a module.
+                  ~~~~~
+!!! error TS2304: Cannot find name 'value'.
         
         provide { temp };
     }

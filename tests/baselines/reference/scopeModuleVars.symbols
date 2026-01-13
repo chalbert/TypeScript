@@ -4,8 +4,6 @@
 // Test global variable behavior with scope syntax (should be module-local)
 
 scope test {
->test : Symbol(test, Decl(scopeModuleVars.ts, 0, 0))
-
     let value = 42;
 >value : Symbol(value, Decl(scopeModuleVars.ts, 3, 7))
 }

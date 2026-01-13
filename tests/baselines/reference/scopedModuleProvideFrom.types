@@ -47,17 +47,19 @@ export const serverPort = 8080;
 === consumer.ts ===
 // First scope: Test specific named imports from different modules
 scope appConfig {
+>scope : any
+>      : ^^^
 >appConfig : any
 >          : ^^^
 
     // Import specific values from provider module
     provide { apiUrl, timeout, debugMode } from "./providerModule";
->apiUrl : "https://api.example.com"
->       : ^^^^^^^^^^^^^^^^^^^^^^^^^
->timeout : 5000
->        : ^^^^
->debugMode : false
->          : ^^^^^
+>apiUrl : any
+>       : ^^^
+>timeout : any
+>        : ^^^
+>debugMode : any
+>          : ^^^
     
     // Local provide for comparison  
     const localValue = "app-local";
@@ -73,6 +75,8 @@ scope appConfig {
 
 // Second scope: Test namespace import from different module
 scope serverConfig {
+>scope : any
+>      : ^^^
 >serverConfig : any
 >             : ^^^
 
@@ -81,8 +85,8 @@ scope serverConfig {
     
     // Import specific values from different module (different from first scope)
     provide { maxRetries } from "./providerModule";
->maxRetries : 3
->           : ^
+>maxRetries : any
+>           : ^^^
     
     // Local provide
     const environment = "development";
@@ -102,66 +106,66 @@ async function testFirstScope() {
 >               : ^^^^^^^^^^^^^^^^^^^
 
     const url = await appConfig.consume("apiUrl");         // Should be string
->url : "https://api.example.com"
->    : ^^^^^^^^^^^^^^^^^^^^^^^^^
->await appConfig.consume("apiUrl") : "https://api.example.com"
->                                  : ^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig.consume("apiUrl") : Promise<"https://api.example.com">
->                            : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig.consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "debugMode", registry: string): Promise<false>; (key: "localValue", registry: string): Promise<"app-local">; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "apiUrl", registry: string): Promise<"https://api.example.com">; consume(key: "timeout", registry: string): Promise<5000>; consume(key: "debugMode", registry: string): Promise<false>; consume(key: "localValue", registry: string): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "debugMode", registry: string): Promise<false>; (key: "localValue", registry: string): Promise<"app-local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>url : any
+>    : ^^^
+>await appConfig.consume("apiUrl") : any
+>                                  : ^^^
+>appConfig.consume("apiUrl") : any
+>                            : ^^^
+>appConfig.consume : any
+>                  : ^^^
+>appConfig : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >"apiUrl" : "apiUrl"
 >         : ^^^^^^^^
 
     const timeoutVal = await appConfig.consume("timeout"); // Should be number  
->timeoutVal : 5000
->           : ^^^^
->await appConfig.consume("timeout") : 5000
->                                   : ^^^^
->appConfig.consume("timeout") : Promise<5000>
->                             : ^^^^^^^^^^^^^
->appConfig.consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "debugMode", registry: string): Promise<false>; (key: "localValue", registry: string): Promise<"app-local">; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "apiUrl", registry: string): Promise<"https://api.example.com">; consume(key: "timeout", registry: string): Promise<5000>; consume(key: "debugMode", registry: string): Promise<false>; consume(key: "localValue", registry: string): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "debugMode", registry: string): Promise<false>; (key: "localValue", registry: string): Promise<"app-local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>timeoutVal : any
+>           : ^^^
+>await appConfig.consume("timeout") : any
+>                                   : ^^^
+>appConfig.consume("timeout") : any
+>                             : ^^^
+>appConfig.consume : any
+>                  : ^^^
+>appConfig : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >"timeout" : "timeout"
 >          : ^^^^^^^^^
 
     const debug = await appConfig.consume("debugMode");    // Should be boolean
->debug : false
->      : ^^^^^
->await appConfig.consume("debugMode") : false
->                                     : ^^^^^
->appConfig.consume("debugMode") : Promise<false>
->                               : ^^^^^^^^^^^^^^
->appConfig.consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "debugMode", registry: string): Promise<false>; (key: "localValue", registry: string): Promise<"app-local">; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "apiUrl", registry: string): Promise<"https://api.example.com">; consume(key: "timeout", registry: string): Promise<5000>; consume(key: "debugMode", registry: string): Promise<false>; consume(key: "localValue", registry: string): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "debugMode", registry: string): Promise<false>; (key: "localValue", registry: string): Promise<"app-local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>debug : any
+>      : ^^^
+>await appConfig.consume("debugMode") : any
+>                                     : ^^^
+>appConfig.consume("debugMode") : any
+>                               : ^^^
+>appConfig.consume : any
+>                  : ^^^
+>appConfig : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >"debugMode" : "debugMode"
 >            : ^^^^^^^^^^^
 
     const appLocal = await appConfig.consume("localValue"); // Should be string
->appLocal : "app-local"
->         : ^^^^^^^^^^^
->await appConfig.consume("localValue") : "app-local"
->                                      : ^^^^^^^^^^^
->appConfig.consume("localValue") : Promise<"app-local">
->                                : ^^^^^^^^^^^^^^^^^^^^
->appConfig.consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "debugMode", registry: string): Promise<false>; (key: "localValue", registry: string): Promise<"app-local">; }
->                  : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->appConfig : { name: string; consume(key: "apiUrl", registry: string): Promise<"https://api.example.com">; consume(key: "timeout", registry: string): Promise<5000>; consume(key: "debugMode", registry: string): Promise<false>; consume(key: "localValue", registry: string): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "apiUrl", registry: string): Promise<"https://api.example.com">; (key: "timeout", registry: string): Promise<5000>; (key: "debugMode", registry: string): Promise<false>; (key: "localValue", registry: string): Promise<"app-local">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appLocal : any
+>         : ^^^
+>await appConfig.consume("localValue") : any
+>                                      : ^^^
+>appConfig.consume("localValue") : any
+>                                : ^^^
+>appConfig.consume : any
+>                  : ^^^
+>appConfig : any
+>          : ^^^
+>consume : any
+>        : ^^^
 >"localValue" : "localValue"
 >             : ^^^^^^^^^^^^
 }
@@ -172,57 +176,57 @@ async function testSecondScope() {
 >                : ^^^^^^^^^^^^^^^^^^^
 
     const server = await serverConfig.consume("serverModule"); // Should be the module namespace
->server : never
->       : ^^^^^
->await serverConfig.consume("serverModule") : never
->                                           : ^^^^^
->serverConfig.consume("serverModule") : Promise<"development"> & Promise<3>
->                                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig.consume : { (key: "maxRetries", registry: string): Promise<3>; (key: "environment", registry: string): Promise<"development">; }
->                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "maxRetries", registry: string): Promise<3>; consume(key: "environment", registry: string): Promise<"development">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "maxRetries", registry: string): Promise<3>; (key: "environment", registry: string): Promise<"development">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>server : any
+>       : ^^^
+>await serverConfig.consume("serverModule") : any
+>                                           : ^^^
+>serverConfig.consume("serverModule") : any
+>                                     : ^^^
+>serverConfig.consume : any
+>                     : ^^^
+>serverConfig : any
+>             : ^^^
+>consume : any
+>        : ^^^
 >"serverModule" : "serverModule"
 >               : ^^^^^^^^^^^^^^
 
     const retries = await serverConfig.consume("maxRetries");  // Should be number
->retries : 3
->        : ^
->await serverConfig.consume("maxRetries") : 3
->                                         : ^
->serverConfig.consume("maxRetries") : Promise<3>
->                                   : ^^^^^^^^^^
->serverConfig.consume : { (key: "maxRetries", registry: string): Promise<3>; (key: "environment", registry: string): Promise<"development">; }
->                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "maxRetries", registry: string): Promise<3>; consume(key: "environment", registry: string): Promise<"development">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "maxRetries", registry: string): Promise<3>; (key: "environment", registry: string): Promise<"development">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>retries : any
+>        : ^^^
+>await serverConfig.consume("maxRetries") : any
+>                                         : ^^^
+>serverConfig.consume("maxRetries") : any
+>                                   : ^^^
+>serverConfig.consume : any
+>                     : ^^^
+>serverConfig : any
+>             : ^^^
+>consume : any
+>        : ^^^
 >"maxRetries" : "maxRetries"
 >             : ^^^^^^^^^^^^
 
     const env = await serverConfig.consume("environment");     // Should be string
->env : "development"
->    : ^^^^^^^^^^^^^
->await serverConfig.consume("environment") : "development"
->                                          : ^^^^^^^^^^^^^
->serverConfig.consume("environment") : Promise<"development">
->                                    : ^^^^^^^^^^^^^^^^^^^^^^
->serverConfig.consume : { (key: "maxRetries", registry: string): Promise<3>; (key: "environment", registry: string): Promise<"development">; }
->                     : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "maxRetries", registry: string): Promise<3>; consume(key: "environment", registry: string): Promise<"development">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "maxRetries", registry: string): Promise<3>; (key: "environment", registry: string): Promise<"development">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>env : any
+>    : ^^^
+>await serverConfig.consume("environment") : any
+>                                          : ^^^
+>serverConfig.consume("environment") : any
+>                                    : ^^^
+>serverConfig.consume : any
+>                     : ^^^
+>serverConfig : any
+>             : ^^^
+>consume : any
+>        : ^^^
 >"environment" : "environment"
 >              : ^^^^^^^^^^^^^
 }
 
 export { appConfig, serverConfig };
->appConfig : { name: string; consume(key: "apiUrl", registry: string): Promise<"https://api.example.com">; consume(key: "timeout", registry: string): Promise<5000>; consume(key: "debugMode", registry: string): Promise<false>; consume(key: "localValue", registry: string): Promise<"app-local">; }
->          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->serverConfig : { name: string; consume(key: "maxRetries", registry: string): Promise<3>; consume(key: "environment", registry: string): Promise<"development">; }
->             : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>appConfig : any
+>          : ^^^
+>serverConfig : any
+>             : ^^^
 

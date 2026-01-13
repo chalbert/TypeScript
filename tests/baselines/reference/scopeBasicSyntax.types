@@ -4,7 +4,10 @@
 // Test Case 1: Basic named scope with named export provide
 
 scope app {
->app : error
+>scope : any
+>      : ^^^
+>app : any
+>    : ^^^
 
   const plateau = "plateau-value";
 >plateau : "plateau-value"

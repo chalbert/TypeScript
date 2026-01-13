@@ -1,12 +1,13 @@
-scopeConsumeTyping.ts(28,35): error TS2339: Property 'name' does not exist on type 'Promise<UserData>'.
-scopeConsumeTyping.ts(29,33): error TS2339: Property 'id' does not exist on type 'Promise<UserData>'.
-scopeConsumeTyping.ts(30,28): error TS2339: Property 'environment' does not exist on type 'Promise<Config>'.
-scopeConsumeTyping.ts(31,33): error TS2339: Property 'debug' does not exist on type 'Promise<Config>'.
-scopeConsumeTyping.ts(32,7): error TS2322: Type 'Promise<"1.0.0">' is not assignable to type 'string'.
-scopeConsumeTyping.ts(35,28): error TS2339: Property 'name' does not exist on type 'Promise<UserData>'.
+scopeConsumeTyping.ts(14,1): error TS1434: Unexpected keyword or identifier.
+scopeConsumeTyping.ts(14,1): error TS2304: Cannot find name 'scope'.
+scopeConsumeTyping.ts(14,7): error TS1435: Unknown keyword or identifier. Did you mean 'type dSource'?
+scopeConsumeTyping.ts(14,7): error TS2304: Cannot find name 'typedSource'.
+scopeConsumeTyping.ts(23,18): error TS2304: Cannot find name 'typedSource'.
+scopeConsumeTyping.ts(24,16): error TS2304: Cannot find name 'typedSource'.
+scopeConsumeTyping.ts(25,17): error TS2304: Cannot find name 'typedSource'.
 
 
-==== scopeConsumeTyping.ts (6 errors) ====
+==== scopeConsumeTyping.ts (7 errors) ====
     // Test that consume method has proper type checking
     
     interface UserData {
@@ -21,6 +22,14 @@ scopeConsumeTyping.ts(35,28): error TS2339: Property 'name' does not exist on ty
     }
     
     scope typedSource {
+    ~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+    ~~~~~
+!!! error TS2304: Cannot find name 'scope'.
+          ~~~~~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'type dSource'?
+          ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedSource'.
         const userData: UserData = { id: 1, name: "John", role: "admin" };
         const config: Config = { environment: "production", debug: false };
         const version = "1.0.0";
@@ -30,34 +39,23 @@ scopeConsumeTyping.ts(35,28): error TS2339: Property 'name' does not exist on ty
     
     // Valid consume calls with correct types
     const userData = typedSource.consume('userData');
+                     ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedSource'.
     const config = typedSource.consume('config');
+                   ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedSource'.
     const version = typedSource.consume('version');
+                    ~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'typedSource'.
     
     // Verify types are inferred correctly
     const userName: string = userData.name;       // OK
-                                      ~~~~
-!!! error TS2339: Property 'name' does not exist on type 'Promise<UserData>'.
-!!! related TS2773 scopeConsumeTyping.ts:28:35: Did you forget to use 'await'?
     const userId: number = userData.id;           // OK
-                                    ~~
-!!! error TS2339: Property 'id' does not exist on type 'Promise<UserData>'.
-!!! related TS2773 scopeConsumeTyping.ts:29:33: Did you forget to use 'await'?
     const env: string = config.environment;       // OK
-                               ~~~~~~~~~~~
-!!! error TS2339: Property 'environment' does not exist on type 'Promise<Config>'.
-!!! related TS2773 scopeConsumeTyping.ts:30:28: Did you forget to use 'await'?
     const isDebug: boolean = config.debug;        // OK
-                                    ~~~~~
-!!! error TS2339: Property 'debug' does not exist on type 'Promise<Config>'.
-!!! related TS2773 scopeConsumeTyping.ts:31:33: Did you forget to use 'await'?
     const ver: string = version;                  // OK
-          ~~~
-!!! error TS2322: Type 'Promise<"1.0.0">' is not assignable to type 'string'.
     
     // Test method calls work with proper typing
     const upperName = userData.name.toUpperCase(); // OK - string method
-                               ~~~~
-!!! error TS2339: Property 'name' does not exist on type 'Promise<UserData>'.
-!!! related TS2773 scopeConsumeTyping.ts:35:28: Did you forget to use 'await'?
     const configKeys = Object.keys(config);        // OK - object method
     

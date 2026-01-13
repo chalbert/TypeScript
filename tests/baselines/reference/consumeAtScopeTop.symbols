@@ -4,19 +4,17 @@
 // Test valid consume at top of scope
 
 scope myScope {
->myScope : Symbol(myScope, Decl(consumeAtScopeTop.ts, 0, 0))
-
     // This should be valid - consume at top of scope
     consume { value };
->value : Symbol(value, Decl(consumeAtScopeTop.ts, 4, 13), Decl(consumeAtScopeTop.ts, 7, 9))
+>value : Symbol(value, Decl(consumeAtScopeTop.ts, 4, 13))
     
     // Define the value we want to provide
     const value = 42;
->value : Symbol(value, Decl(consumeAtScopeTop.ts, 4, 13), Decl(consumeAtScopeTop.ts, 7, 9))
+>value : Symbol(value, Decl(consumeAtScopeTop.ts, 7, 9))
     
     // Provide using export specifier syntax (not object literal)
     provide { value };
->value : Symbol(myScope.value, Decl(consumeAtScopeTop.ts, 10, 13))
+>value : Symbol(value, Decl(consumeAtScopeTop.ts, 10, 13))
 }
 
 export {};

@@ -14,6 +14,8 @@ interface UserData {
 }
 
 scope myScope {
+>scope : any
+>      : ^^^
 >myScope : any
 >        : ^^^
 
@@ -46,44 +48,44 @@ scope myScope {
 
 // These should error - invalid keys
 const invalid1 = myScope.consume('notProvided');
->invalid1 : Promise<"1.0.0"> & Promise<UserData>
->         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume('notProvided') : Promise<"1.0.0"> & Promise<UserData>
->                               : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "userData", registry: string): Promise<UserData>; consume(key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>invalid1 : any
+>         : ^^^
+>myScope.consume('notProvided') : any
+>                               : ^^^
+>myScope.consume : any
+>                : ^^^
+>myScope : any
+>        : ^^^
+>consume : any
+>        : ^^^
 >'notProvided' : "notProvided"
 >              : ^^^^^^^^^^^^^
 
 const invalid2 = myScope.consume('config');
->invalid2 : Promise<"1.0.0"> & Promise<UserData>
->         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume('config') : Promise<"1.0.0"> & Promise<UserData>
->                          : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "userData", registry: string): Promise<UserData>; consume(key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>invalid2 : any
+>         : ^^^
+>myScope.consume('config') : any
+>                          : ^^^
+>myScope.consume : any
+>                : ^^^
+>myScope : any
+>        : ^^^
+>consume : any
+>        : ^^^
 >'config' : "config"
 >         : ^^^^^^^^
 
 const invalid3 = myScope.consume('data');
->invalid3 : Promise<"1.0.0"> & Promise<UserData>
->         : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume('data') : Promise<"1.0.0"> & Promise<UserData>
->                        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope.consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "userData", registry: string): Promise<UserData>; consume(key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>invalid3 : any
+>         : ^^^
+>myScope.consume('data') : any
+>                        : ^^^
+>myScope.consume : any
+>                : ^^^
+>myScope : any
+>        : ^^^
+>consume : any
+>        : ^^^
 >'data' : "data"
 >       : ^^^^^^
 
@@ -91,14 +93,14 @@ const invalid3 = myScope.consume('data');
 const wrongType: number = myScope.consume('version');
 >wrongType : number
 >          : ^^^^^^
->myScope.consume('version') : Promise<"1.0.0">
->                           : ^^^^^^^^^^^^^^^^
->myScope.consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->                : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->myScope : { name: string; consume(key: "userData", registry: string): Promise<UserData>; consume(key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->consume : { (key: "userData", registry: string): Promise<UserData>; (key: "version", registry: string): Promise<"1.0.0">; }
->        : ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>myScope.consume('version') : any
+>                           : ^^^
+>myScope.consume : any
+>                : ^^^
+>myScope : any
+>        : ^^^
+>consume : any
+>        : ^^^
 >'version' : "version"
 >          : ^^^^^^^^^
 

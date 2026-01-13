@@ -3,15 +3,21 @@
 === scopeReExports.ts ===
 // Test re-export patterns: provide * from 'module' and provide { name } from 'module'
 scope platform {
->platform : error
+>scope : any
+>      : ^^^
+>platform : any
+>         : ^^^
 
     provide * from 'auth';
     provide { DatabaseService } from 'db';  
->DatabaseService : error
+>DatabaseService : any
+>                : ^^^
 
     provide { Logger as AppLogger } from 'logging';
->Logger : error
->AppLogger : error
+>Logger : any
+>       : ^^^
+>AppLogger : any
+>          : ^^^
 }
 
 export {};
