@@ -7,15 +7,15 @@ registryValidation.ts(11,15): error TS18063: Name 'bar' is not provided in regis
         consume { foo }; // error: foo is only provided in registry "alpha"
         const foo = 1;
         const bar = 2;
-        provide { foo } in 'alpha';
+        provide { foo } to 'alpha';
         provide { bar };
     }
     
     scope consumerScope {
-        consume { foo } from sourceScope in 'beta'; // error: registry "beta" is unknown on sourceScope
+        consume { foo } from sourceScope of 'beta'; // error: registry "beta" is unknown on sourceScope
                                             ~~~~~~
 !!! error TS18062: Registry 'beta' is unknown on scope 'sourceScope'.
-        consume { bar } from sourceScope in 'alpha'; // error: bar is not provided in registry "alpha"
+        consume { bar } from sourceScope of 'alpha'; // error: bar is not provided in registry "alpha"
                   ~~~
 !!! error TS18063: Name 'bar' is not provided in registry 'alpha'.
     }

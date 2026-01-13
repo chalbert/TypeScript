@@ -15,7 +15,7 @@ scope testScope {
     const appName = "MyApp";
 >appName : Symbol(appName, Decl(registrySupport.ts, 6, 9), Decl(registrySupport.ts, 13, 13))
 
-    provide { appName } in 'appRegistry';
+    provide { appName } to 'appRegistry';
 >appName : Symbol(testScope.appName, Decl(registrySupport.ts, 7, 13))
     
     // Consume from default registry
@@ -23,7 +23,7 @@ scope testScope {
 >version : Symbol(version, Decl(registrySupport.ts, 2, 9), Decl(registrySupport.ts, 10, 13))
     
     // Consume from named registry
-    consume { appName } in 'appRegistry';
+    consume { appName } of 'appRegistry';
 >appName : Symbol(appName, Decl(registrySupport.ts, 6, 9), Decl(registrySupport.ts, 13, 13))
 }
 
@@ -35,7 +35,7 @@ scope testScope2 {
 >config : Symbol(config, Decl(registrySupport.ts, 18, 9))
 >debug : Symbol(debug, Decl(registrySupport.ts, 18, 20))
 
-    provide { config } in 'debugRegistry';
+    provide { config } to 'debugRegistry';
 >config : Symbol(testScope2.config, Decl(registrySupport.ts, 19, 13))
 }
 

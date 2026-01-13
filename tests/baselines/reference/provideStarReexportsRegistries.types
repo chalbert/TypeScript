@@ -21,7 +21,7 @@ scope otherScope {
 >foo : 123
 >    : ^^^
 
-    provide { CustomEl } in 'customElements';
+    provide { CustomEl } to 'customElements';
 >CustomEl : typeof CustomEl
 >         : ^^^^^^^^^^^^^^^
 }
@@ -39,7 +39,7 @@ scope consumer {
 >main : any
 >     : ^^^
 
-    consume { CustomEl } from main in 'customElements';
+    consume { CustomEl } from main of 'customElements';
 >CustomEl : any
 >         : ^^^
 >main : any

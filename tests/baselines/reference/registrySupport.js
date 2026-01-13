@@ -8,19 +8,19 @@ scope testScope {
     
     // Named registry
     const appName = "MyApp";
-    provide { appName } in 'appRegistry';
+    provide { appName } to 'appRegistry';
     
     // Consume from default registry
     consume { version };
     
     // Consume from named registry
-    consume { appName } in 'appRegistry';
+    consume { appName } of 'appRegistry';
 }
 
 // Test consuming with registry (should work if registry exists in scope)
 scope testScope2 {
     const config = { debug: true };
-    provide { config } in 'debugRegistry';
+    provide { config } to 'debugRegistry';
 }
 
 

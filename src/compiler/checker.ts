@@ -4055,15 +4055,23 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
     }
 
+    function isProvideDeclarationNode(node: Node): node is ProvideDeclaration {
+        return node.kind === SyntaxKind.ProvideDeclaration;
+    }
+
+    function isProvideSpecifierNode(node: Node): node is ProvideSpecifier {
+        return node.kind === SyntaxKind.ProvideSpecifier;
+    }
+
     function getProvidedSymbolFromSourceFile(sf: SourceFile, nameText: __String): Symbol | undefined {
         for (const stmt of sf.statements) {
-            if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
-            const provide = stmt as ProvideDeclaration;
+            if (!isProvideDeclarationNode(stmt)) continue;
+            const provide = stmt;
             if (!provide.provideClause || provide.provideClause.kind !== SyntaxKind.NamedProvides) continue;
 
             for (const el of provide.provideClause.elements) {
-                if (el.kind !== SyntaxKind.ProvideSpecifier) continue;
-                const spec = el as ProvideSpecifier;
+                if (!isProvideSpecifierNode(el)) continue;
+                const spec = el;
                 const exported = spec.name;
                 const local = spec.propertyName || spec.name;
                 if (!isIdentifier(exported) || !isIdentifier(local)) continue;
@@ -4099,13 +4107,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         if (!sf) return undefined;
 
         for (const stmt of sf.statements) {
-            if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
-            const provide = stmt as ProvideDeclaration;
+            if (!isProvideDeclarationNode(stmt)) continue;
+            const provide = stmt;
             if (!provide.provideClause || provide.provideClause.kind !== SyntaxKind.NamedProvides) continue;
 
             for (const el of provide.provideClause.elements) {
-                if (el.kind !== SyntaxKind.ProvideSpecifier) continue;
-                const spec = el as ProvideSpecifier;
+                if (!isProvideSpecifierNode(el)) continue;
+                const spec = el;
                 const exported = spec.name;
                 const local = spec.propertyName || spec.name;
                 if (!isIdentifier(exported) || !isIdentifier(local)) continue;
@@ -4385,7 +4393,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
 
             // First try direct locals lookup
-            let result = sourceLocals.get(propertyName.escapedText);
+            const result = sourceLocals.get(propertyName.escapedText);
             if (result) {
                 return result;
             }
@@ -4395,16 +4403,16 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             if (scopeDecl.body) {
                 // Look for provide declarations inside the scope's body
                 for (const stmt of scopeDecl.body.statements) {
-                    if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
-                    const provideDecl = stmt as ProvideDeclaration;
+                    if (!isProvideDeclarationNode(stmt)) continue;
+                    const provideDecl = stmt;
 
                     // Check if this is a provide-from-module
                     if (provideDecl.provideClause && provideDecl.moduleSpecifier && provideDecl.provideClause.kind === SyntaxKind.NamedProvides) {
                         // NamedProvides has elements property
                         const namedProvides = provideDecl.provideClause as (Node & { elements: NodeArray<ProvideSpecifier>; });
                         for (const spec of namedProvides.elements) {
-                            if (spec.kind !== SyntaxKind.ProvideSpecifier) continue;
-                            const provideSpec = spec as ProvideSpecifier;
+                            if (!isProvideSpecifierNode(spec)) continue;
+                            const provideSpec = spec;
                             const exportedName = provideSpec.name;
                             if (isIdentifier(exportedName) && exportedName.escapedText === propertyName.escapedText) {
                                 // Found a matching provide specifier from module - resolve it
@@ -48942,8 +48950,8 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         if (!moduleSymbol && provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
             const namedExports = provideStmt.provideClause;
             for (const exportSpecifier of namedExports.elements) {
-                if (exportSpecifier.kind === SyntaxKind.ProvideSpecifier) {
-                    const exportSpec = exportSpecifier as ProvideSpecifier;
+                if (isProvideSpecifierNode(exportSpecifier)) {
+                    const exportSpec = exportSpecifier;
                     const exportedName = exportSpec.name;
 
                     if (isIdentifier(exportedName)) {
@@ -51845,10 +51853,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         // Special case for provide specifier from module - must check BEFORE isDeclarationNameOrImportPropertyName
         if (isProvideSpecifier(parent) && isIdentifier(node)) {
             // parent = ProvideSpecifier, grandParent = ProvideClause, grandParent.parent = ProvideDeclaration
-            const provide = grandParent.parent as ProvideDeclaration;
-            if (provide.moduleSpecifier) {
+            const provideParent = grandParent.parent;
+            if (provideParent.kind === SyntaxKind.ProvideDeclaration && (provideParent as ProvideDeclaration).moduleSpecifier) {
                 // This is a provide specifier from a module - resolve to the provided symbol
-                const target = getTargetOfProvideSpecifier(parent as ProvideSpecifier, SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace);
+                const target = getTargetOfProvideSpecifier(parent, SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace);
                 if (target) return target;
             }
         }

@@ -8390,6 +8390,20 @@ namespace Parser {
         return finishNode(factory.createScopeBlock(statements), pos);
     }
 
+    function parseOptionalRegistryKeyword(keywordText: string): boolean {
+        const currentToken = token();
+        // Check if token is an identifier or if it's the 'of' keyword token
+        if (
+            (currentToken === SyntaxKind.Identifier && scanner.getTokenValue() === keywordText) ||
+            (keywordText === "of" && currentToken === SyntaxKind.OfKeyword) ||
+            (keywordText === "to" && currentToken === SyntaxKind.Identifier && scanner.getTokenValue() === "to")
+        ) {
+            nextToken();
+            return true;
+        }
+        return false;
+    }
+
     function parseProvideDeclaration(pos: number = getNodePos()): ProvideDeclaration {
         parseExpected(SyntaxKind.ProvideKeyword);
         let provideClause: NamedProvideBindings | undefined;
@@ -8425,23 +8439,12 @@ namespace Parser {
                 setDisallowInContext(savedDisallowIn);
 
                 // Only parse registry for non-module provides (scope/current provides)
-                if (!isModuleProvide) {
-                    if (
-                        moduleSpecifier
-                        && moduleSpecifier.kind === SyntaxKind.BinaryExpression
-                        && (moduleSpecifier as BinaryExpression).operatorToken.kind === SyntaxKind.InKeyword
-                        && (moduleSpecifier as BinaryExpression).right.kind === SyntaxKind.StringLiteral
-                    ) {
-                        registryName = (moduleSpecifier as BinaryExpression).right as StringLiteral;
-                        moduleSpecifier = (moduleSpecifier as BinaryExpression).left;
-                    }
-                    else if (parseOptional(SyntaxKind.InKeyword)) {
-                        registryName = parseLiteralNode() as StringLiteral;
-                    }
+                if (!isModuleProvide && parseOptionalRegistryKeyword("to")) {
+                    registryName = parseLiteralNode() as StringLiteral;
                 }
             }
-            else if (parseOptional(SyntaxKind.InKeyword)) {
-                // Handle provide { ... } in 'registry' syntax (without 'from')
+            else if (parseOptionalRegistryKeyword("to")) {
+                // Handle provide { ... } to 'registry' syntax (without 'from')
                 registryName = parseLiteralNode() as StringLiteral;
             }
         }
@@ -8470,27 +8473,23 @@ namespace Parser {
                 nextToken();
                 isModuleConsume = true;
             }
-            const savedDisallowIn = inDisallowInContext();
-            setDisallowInContext(true);
-            moduleSpecifier = parseModuleSpecifier();
-            setDisallowInContext(savedDisallowIn);
+            // For scope identifiers, parse just the identifier, not a full expression
+            // to avoid consuming the 'of' keyword as part of the expression
+            if (token() === SyntaxKind.Identifier && !isModuleConsume) {
+                moduleSpecifier = parseIdentifier();
+            }
+            else {
+                const savedDisallowIn = inDisallowInContext();
+                setDisallowInContext(true);
+                moduleSpecifier = parseModuleSpecifier();
+                setDisallowInContext(savedDisallowIn);
+            }
         }
 
         let registryName: StringLiteral | undefined;
         // Only parse registry for scope consumption (not module consumption)
-        if (!isModuleConsume) {
-            if (
-                moduleSpecifier
-                && moduleSpecifier.kind === SyntaxKind.BinaryExpression
-                && (moduleSpecifier as BinaryExpression).operatorToken.kind === SyntaxKind.InKeyword
-                && (moduleSpecifier as BinaryExpression).right.kind === SyntaxKind.StringLiteral
-            ) {
-                registryName = (moduleSpecifier as BinaryExpression).right as StringLiteral;
-                moduleSpecifier = (moduleSpecifier as BinaryExpression).left;
-            }
-            else if (parseOptional(SyntaxKind.InKeyword)) {
-                registryName = parseLiteralNode() as StringLiteral;
-            }
+        if (!isModuleConsume && parseOptionalRegistryKeyword("of")) {
+            registryName = parseLiteralNode() as StringLiteral;
         }
         parseSemicolon();
         const node = factory.createConsumeDeclaration(consumeClause, moduleSpecifier, registryName);

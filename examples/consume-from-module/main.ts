@@ -19,7 +19,7 @@ scope mainScope {
     // Provide from a scoped module - this directly provides values from externalModule
     // without needing to consume them first
     provide { version } from module './externalModule';
-    provide { A } in 'customElements';
+    provide { A } to 'customElements';
     provide { a };
     provide * from './otherModule';
 }
@@ -29,13 +29,13 @@ scope secondaryScope {
     consume { a } from mainScope;
     consume { version } from mainScope;
 
-    consume { A } from mainScope in 'customElements';
+    consume { A } from mainScope of 'customElements';
+    
+    consume { foo } from mainScope;
+    consume { bar } from mainScope of 'numbers';
+    consume { B } from mainScope of 'customElements';
 
     provide { a };
-
-    consume { foo } from mainScope;
-    consume { bar } from mainScope in 'numbers';
-    consume { B } from mainScope in 'customElements';
     
     // version should have the correct type (string)
     const msg: string = version;

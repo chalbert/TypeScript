@@ -1,9 +1,8 @@
-consumer.ts(14,36): error TS2307: Cannot find module './serverModule' or its corresponding type declarations.
-consumer.ts(26,41): error TS2345: Argument of type '"apiUrl"' is not assignable to parameter of type '"localValue"'.
-consumer.ts(27,48): error TS2345: Argument of type '"timeout"' is not assignable to parameter of type '"localValue"'.
-consumer.ts(28,43): error TS2345: Argument of type '"debugMode"' is not assignable to parameter of type '"localValue"'.
-consumer.ts(34,47): error TS2345: Argument of type '"serverModule"' is not assignable to parameter of type '"environment"'.
-consumer.ts(35,48): error TS2345: Argument of type '"maxRetries"' is not assignable to parameter of type '"environment"'.
+consumer.ts(34,47): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(key: "environment", registry: string): Promise<"development">', gave the following error.
+    Argument of type '"serverModule"' is not assignable to parameter of type '"environment"'.
+  Overload 2 of 2, '(key: "maxRetries", registry: string): Promise<3>', gave the following error.
+    Argument of type '"serverModule"' is not assignable to parameter of type '"maxRetries"'.
 
 
 ==== providerModule.ts (0 errors) ====
@@ -17,7 +16,7 @@ consumer.ts(35,48): error TS2345: Argument of type '"maxRetries"' is not assigna
     export const enableMetrics = true;
     export const serverPort = 8080;
     
-==== consumer.ts (6 errors) ====
+==== consumer.ts (1 errors) ====
     // First scope: Test specific named imports from different modules
     scope appConfig {
         // Import specific values from provider module
@@ -32,8 +31,6 @@ consumer.ts(35,48): error TS2345: Argument of type '"maxRetries"' is not assigna
     scope serverConfig {
         // Import entire module as namespace
         provide * as serverModule from "./serverModule";
-                                       ~~~~~~~~~~~~~~~~
-!!! error TS2307: Cannot find module './serverModule' or its corresponding type declarations.
         
         // Import specific values from different module (different from first scope)
         provide { maxRetries } from "./providerModule";
@@ -46,14 +43,8 @@ consumer.ts(35,48): error TS2345: Argument of type '"maxRetries"' is not assigna
     // Test consuming the provided values from first scope (async)
     async function testFirstScope() {
         const url = await appConfig.consume("apiUrl");         // Should be string
-                                            ~~~~~~~~
-!!! error TS2345: Argument of type '"apiUrl"' is not assignable to parameter of type '"localValue"'.
         const timeoutVal = await appConfig.consume("timeout"); // Should be number  
-                                                   ~~~~~~~~~
-!!! error TS2345: Argument of type '"timeout"' is not assignable to parameter of type '"localValue"'.
         const debug = await appConfig.consume("debugMode");    // Should be boolean
-                                              ~~~~~~~~~~~
-!!! error TS2345: Argument of type '"debugMode"' is not assignable to parameter of type '"localValue"'.
         const appLocal = await appConfig.consume("localValue"); // Should be string
     }
     
@@ -61,10 +52,12 @@ consumer.ts(35,48): error TS2345: Argument of type '"maxRetries"' is not assigna
     async function testSecondScope() {
         const server = await serverConfig.consume("serverModule"); // Should be the module namespace
                                                   ~~~~~~~~~~~~~~
-!!! error TS2345: Argument of type '"serverModule"' is not assignable to parameter of type '"environment"'.
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   Overload 1 of 2, '(key: "environment", registry: string): Promise<"development">', gave the following error.
+!!! error TS2769:     Argument of type '"serverModule"' is not assignable to parameter of type '"environment"'.
+!!! error TS2769:   Overload 2 of 2, '(key: "maxRetries", registry: string): Promise<3>', gave the following error.
+!!! error TS2769:     Argument of type '"serverModule"' is not assignable to parameter of type '"maxRetries"'.
         const retries = await serverConfig.consume("maxRetries");  // Should be number
-                                                   ~~~~~~~~~~~~
-!!! error TS2345: Argument of type '"maxRetries"' is not assignable to parameter of type '"environment"'.
         const env = await serverConfig.consume("environment");     // Should be string
     }
     

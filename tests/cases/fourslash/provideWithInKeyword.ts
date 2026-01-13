@@ -2,8 +2,8 @@
 
 ////scope testScope {
 ////    class Element {}
-////    provide { Element } in 'customElements';/**/
+////    provide { Element } to 'customElements';/**/
 ////}
 
 goTo.marker();
-verify.currentLineContentIs("    provide { Element } in 'customElements';");
+verify.currentLineContentIs("    provide { Element } to 'customElements';");

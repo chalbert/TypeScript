@@ -13,7 +13,7 @@ scope otherModule {
     provide { foo };
 >foo : Symbol(otherModule.foo, Decl(otherModule.ts, 3, 13))
 
-    provide { A } in 'customElements';
+    provide { A } to 'customElements';
 >A : Symbol(otherModule.A, Decl(otherModule.ts, 4, 13))
 }
 
@@ -28,7 +28,7 @@ scope consumerScope {
     consume { foo } from main;
 >foo : Symbol(foo, Decl(consumer.ts, 1, 13))
 
-    consume { A } from main in 'customElements';
+    consume { A } from main of 'customElements';
 >A : Symbol(A, Decl(consumer.ts, 2, 13))
 
     const n: number = foo;

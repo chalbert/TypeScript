@@ -5,11 +5,11 @@
 
 scope testScope {
     class CustomElement {}
-    provide { CustomElement } in 'customElements';
+    provide { CustomElement } to 'customElements';
 }
 
 scope anotherScope {
-    provide { item } from './module' in 'registry';
+    provide { item } from './module' to 'registry';
 }
 
 

@@ -10,7 +10,7 @@ otherModule.ts(2,5): error TS1184: Modifiers cannot appear here.
 !!! error TS1184: Modifiers cannot appear here.
         class A {}
         provide { foo };
-        provide { A } in 'customElements';
+        provide { A } to 'customElements';
     }
     
 ==== main.ts (0 errors) ====
@@ -21,7 +21,7 @@ otherModule.ts(2,5): error TS1184: Modifiers cannot appear here.
         consume { foo } from main;
                              ~~~~
 !!! error TS2304: Cannot find name 'main'.
-        consume { A } from main in 'customElements';
+        consume { A } from main of 'customElements';
                            ~~~~
 !!! error TS2304: Cannot find name 'main'.
     

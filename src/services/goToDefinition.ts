@@ -95,9 +95,9 @@ import {
     Node,
     NodeFlags,
     ObjectFlags,
+    Program,
     ProvideDeclaration,
     ProvideSpecifier,
-    Program,
     ResolvedModuleWithFailedLookupLocations,
     resolvePath,
     ScopeDeclaration,
@@ -358,6 +358,13 @@ export function getDefinitionAtPosition(program: Program, sourceFile: SourceFile
     return concatenate(fileReferenceDefinition, objectLiteralElementDefinition.length ? objectLiteralElementDefinition : getDefinitionFromSymbol(typeChecker, symbol, node, failedAliasResolution));
 }
 
+function isProvideDeclarationNode(node: Node): node is ProvideDeclaration {
+    return node.kind === SyntaxKind.ProvideDeclaration;
+}
+
+function isProvideSpecifierNode(node: Node): node is ProvideSpecifier {
+    return node.kind === SyntaxKind.ProvideSpecifier;
+}
 /**
  * True if we should not add definitions for both the signature symbol and the definition symbol.
  * True for `const |f = |() => 0`, false for `function |f() {} const |g = f;`.
@@ -704,14 +711,14 @@ function tryResolveConsumeSpecifierTarget(typeChecker: TypeChecker, program: Pro
             }
 
             for (const stmt of target.statements) {
-                if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
-                const provideDecl = stmt as ProvideDeclaration;
+                if (!isProvideDeclarationNode(stmt)) continue;
+                const provideDecl = stmt;
                 const provideClause = provideDecl.provideClause;
 
                 if (provideClause && provideClause.kind === SyntaxKind.NamedProvides) {
                     for (const spec of provideClause.elements) {
-                        if (spec.kind !== SyntaxKind.ProvideSpecifier) continue;
-                        const provideSpec = spec as ProvideSpecifier;
+                        if (!isProvideSpecifierNode(spec)) continue;
+                        const provideSpec = spec;
                         const exportedName = provideSpec.name;
                         const importName = provideSpec.propertyName || provideSpec.name;
 
@@ -751,14 +758,14 @@ function tryResolveConsumeSpecifierTarget(typeChecker: TypeChecker, program: Pro
 
         if (scopeDecl.body) {
             for (const stmt of scopeDecl.body.statements) {
-                if (stmt.kind !== SyntaxKind.ProvideDeclaration) continue;
-                const provideDecl = stmt as ProvideDeclaration;
+                if (!isProvideDeclarationNode(stmt)) continue;
+                const provideDecl = stmt;
                 const provideClause = provideDecl.provideClause;
 
                 if (provideClause && provideClause.kind === SyntaxKind.NamedProvides) {
                     for (const spec of provideClause.elements) {
-                        if (spec.kind !== SyntaxKind.ProvideSpecifier) continue;
-                        const provideSpec = spec as ProvideSpecifier;
+                        if (!isProvideSpecifierNode(spec)) continue;
+                        const provideSpec = spec;
                         const exportedName = provideSpec.name;
                         const importName = provideSpec.propertyName || provideSpec.name;
 

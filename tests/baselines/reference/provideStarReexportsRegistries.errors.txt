@@ -7,7 +7,7 @@ main.ts(5,31): error TS2304: Cannot find name 'main'.
         class CustomEl extends HTMLElement {}
         const foo = 123;
         provide { foo };
-        provide { CustomEl } in 'customElements';
+        provide { CustomEl } to 'customElements';
     }
     
 ==== main.ts (2 errors) ====
@@ -17,7 +17,7 @@ main.ts(5,31): error TS2304: Cannot find name 'main'.
         consume { foo } from main;
                              ~~~~
 !!! error TS2304: Cannot find name 'main'.
-        consume { CustomEl } from main in 'customElements';
+        consume { CustomEl } from main of 'customElements';
                                   ~~~~
 !!! error TS2304: Cannot find name 'main'.
     

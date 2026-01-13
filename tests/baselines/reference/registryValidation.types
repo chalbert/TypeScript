@@ -21,7 +21,7 @@ scope sourceScope {
 >2 : 2
 >  : ^
 
-    provide { foo } in 'alpha';
+    provide { foo } to 'alpha';
 >foo : 1
 >    : ^
 
@@ -34,13 +34,13 @@ scope consumerScope {
 >consumerScope : any
 >              : ^^^
 
-    consume { foo } from sourceScope in 'beta'; // error: registry "beta" is unknown on sourceScope
+    consume { foo } from sourceScope of 'beta'; // error: registry "beta" is unknown on sourceScope
 >foo : 1
 >    : ^
 >sourceScope : any
 >            : ^^^
 
-    consume { bar } from sourceScope in 'alpha'; // error: bar is not provided in registry "alpha"
+    consume { bar } from sourceScope of 'alpha'; // error: bar is not provided in registry "alpha"
 >bar : 2
 >    : ^
 >sourceScope : any

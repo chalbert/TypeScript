@@ -23,7 +23,7 @@ scope testScope {
 >"MyApp" : "MyApp"
 >        : ^^^^^^^
 
-    provide { appName } in 'appRegistry';
+    provide { appName } to 'appRegistry';
 >appName : "MyApp"
 >        : ^^^^^^^
     
@@ -33,7 +33,7 @@ scope testScope {
 >        : ^^^^^^^
     
     // Consume from named registry
-    consume { appName } in 'appRegistry';
+    consume { appName } of 'appRegistry';
 >appName : "MyApp"
 >        : ^^^^^^^
 }
@@ -53,7 +53,7 @@ scope testScope2 {
 >true : true
 >     : ^^^^
 
-    provide { config } in 'debugRegistry';
+    provide { config } to 'debugRegistry';
 >config : { debug: boolean; }
 >       : ^^^^^^^^^^^^^^^^^^^
 }

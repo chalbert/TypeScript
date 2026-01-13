@@ -10,7 +10,7 @@ registrySupport.ts(14,5): error TS1551: A 'consume' declaration can only be used
         
         // Named registry
         const appName = "MyApp";
-        provide { appName } in 'appRegistry';
+        provide { appName } to 'appRegistry';
         
         // Consume from default registry
         consume { version };
@@ -18,7 +18,7 @@ registrySupport.ts(14,5): error TS1551: A 'consume' declaration can only be used
 !!! error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
         
         // Consume from named registry
-        consume { appName } in 'appRegistry';
+        consume { appName } of 'appRegistry';
         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!! error TS1551: A 'consume' declaration can only be used at the top level of a scope declaration.
     }
@@ -26,6 +26,6 @@ registrySupport.ts(14,5): error TS1551: A 'consume' declaration can only be used
     // Test consuming with registry (should work if registry exists in scope)
     scope testScope2 {
         const config = { debug: true };
-        provide { config } in 'debugRegistry';
+        provide { config } to 'debugRegistry';
     }
     

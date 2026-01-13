@@ -19,7 +19,7 @@ scope otherModule {
 >foo : 123
 >    : ^^^
 
-    provide { A } in 'customElements';
+    provide { A } to 'customElements';
 >A : typeof A
 >  : ^^^^^^^^
 }
@@ -39,7 +39,7 @@ scope consumerScope {
 >main : any
 >     : ^^^
 
-    consume { A } from main in 'customElements';
+    consume { A } from main of 'customElements';
 >A : any
 >  : ^^^
 >main : any

@@ -30,9 +30,9 @@ scope appConfig {
 
     // Import specific values from provider module
     provide { apiUrl, timeout, debugMode } from "./providerModule";
->apiUrl : Symbol(appConfig.apiUrl, Decl(consumer.ts, 3, 13))
->timeout : Symbol(appConfig.timeout, Decl(consumer.ts, 3, 21))
->debugMode : Symbol(appConfig.debugMode, Decl(consumer.ts, 3, 30))
+>apiUrl : Symbol(apiUrl, Decl(providerModule.ts, 0, 12))
+>timeout : Symbol(timeout, Decl(providerModule.ts, 1, 12))
+>debugMode : Symbol(debugMode, Decl(providerModule.ts, 2, 12))
     
     // Local provide for comparison  
     const localValue = "app-local";
@@ -51,7 +51,7 @@ scope serverConfig {
     
     // Import specific values from different module (different from first scope)
     provide { maxRetries } from "./providerModule";
->maxRetries : Symbol(serverConfig.maxRetries, Decl(consumer.ts, 16, 13))
+>maxRetries : Symbol(maxRetries, Decl(providerModule.ts, 3, 12))
     
     // Local provide
     const environment = "development";

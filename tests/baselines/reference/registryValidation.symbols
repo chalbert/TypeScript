@@ -13,7 +13,7 @@ scope sourceScope {
     const bar = 2;
 >bar : Symbol(bar, Decl(registryValidation.ts, 3, 9))
 
-    provide { foo } in 'alpha';
+    provide { foo } to 'alpha';
 >foo : Symbol(sourceScope.foo, Decl(registryValidation.ts, 4, 13))
 
     provide { bar };
@@ -23,11 +23,11 @@ scope sourceScope {
 scope consumerScope {
 >consumerScope : Symbol(consumerScope, Decl(registryValidation.ts, 6, 1))
 
-    consume { foo } from sourceScope in 'beta'; // error: registry "beta" is unknown on sourceScope
+    consume { foo } from sourceScope of 'beta'; // error: registry "beta" is unknown on sourceScope
 >foo : Symbol(foo, Decl(registryValidation.ts, 9, 13))
 >sourceScope : Symbol(sourceScope, Decl(registryValidation.ts, 0, 0))
 
-    consume { bar } from sourceScope in 'alpha'; // error: bar is not provided in registry "alpha"
+    consume { bar } from sourceScope of 'alpha'; // error: bar is not provided in registry "alpha"
 >bar : Symbol(bar, Decl(registryValidation.ts, 10, 13))
 >sourceScope : Symbol(sourceScope, Decl(registryValidation.ts, 0, 0))
 }

@@ -10,7 +10,7 @@ scope testScope {
 >CustomElement : CustomElement
 >              : ^^^^^^^^^^^^^
 
-    provide { CustomElement } in 'customElements';
+    provide { CustomElement } to 'customElements';
 >CustomElement : typeof CustomElement
 >              : ^^^^^^^^^^^^^^^^^^^^
 }
@@ -18,7 +18,7 @@ scope testScope {
 scope anotherScope {
 >anotherScope : error
 
-    provide { item } from './module' in 'registry';
+    provide { item } from './module' to 'registry';
 >item : error
 }
 

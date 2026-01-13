@@ -9,14 +9,14 @@ scope testScope {
     class CustomElement {}
 >CustomElement : Symbol(CustomElement, Decl(provideInRegistry.ts, 2, 17))
 
-    provide { CustomElement } in 'customElements';
+    provide { CustomElement } to 'customElements';
 >CustomElement : Symbol(testScope.CustomElement, Decl(provideInRegistry.ts, 4, 13))
 }
 
 scope anotherScope {
 >anotherScope : Symbol(anotherScope, Decl(provideInRegistry.ts, 5, 1))
 
-    provide { item } from './module' in 'registry';
+    provide { item } from './module' to 'registry';
 >item : Symbol(anotherScope.item, Decl(provideInRegistry.ts, 8, 13))
 }
 
