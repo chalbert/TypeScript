@@ -7,9 +7,11 @@ main.ts(12,1): error TS2304: Cannot find name 'scope'.
 main.ts(12,7): error TS1435: Unknown keyword or identifier. Did you mean 'type dSource'?
 main.ts(12,7): error TS2304: Cannot find name 'typedSource'.
 main.ts(14,5): error TS991473: A consume declaration can only be used at the top level of a module.
-main.ts(14,15): error TS1557: Module './externalModule' has no provided member 'version'.
 main.ts(14,15): error TS2300: Duplicate identifier 'version'.
-main.ts(14,37): error TS1147: Import declarations in a namespace cannot reference a module.
+main.ts(14,15): error TS2303: Circular definition of import alias 'version'.
+main.ts(14,30): error TS2304: Cannot find name 'module'.
+main.ts(14,30): error TS2580: Cannot find name 'module'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+main.ts(14,37): error TS1005: ';' expected.
 main.ts(24,1): error TS1434: Unexpected keyword or identifier.
 main.ts(24,1): error TS2304: Cannot find name 'scope'.
 main.ts(24,7): error TS1435: Unknown keyword or identifier. Did you mean 'type dConsumer'?
@@ -55,7 +57,7 @@ main.ts(26,38): error TS2304: Cannot find name 'typedSource'.
     // Export something to make this a module
     export {};
     
-==== main.ts (15 errors) ====
+==== main.ts (17 errors) ====
     interface UserData {
         id: number;
         name: string;
@@ -78,14 +80,18 @@ main.ts(26,38): error TS2304: Cannot find name 'typedSource'.
 !!! error TS2304: Cannot find name 'typedSource'.
         // Consume from external module first (must be at top with provides)
         consume { version } from module './externalModule';
-        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!! error TS991473: A consume declaration can only be used at the top level of a module.
                   ~~~~~~~
-!!! error TS1557: Module './externalModule' has no provided member 'version'.
-                  ~~~~~~~
 !!! error TS2300: Duplicate identifier 'version'.
+                  ~~~~~~~
+!!! error TS2303: Circular definition of import alias 'version'.
+                                 ~~~~~~
+!!! error TS2304: Cannot find name 'module'.
+                                 ~~~~~~
+!!! error TS2580: Cannot find name 'module'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
                                         ~~~~~~~~~~~~~~~~~~
-!!! error TS1147: Import declarations in a namespace cannot reference a module.
+!!! error TS1005: ';' expected.
         
         const userData: UserData = { id: 1, name: "John", role: "admin" };
         const config: Config = { environment: "production", debug: false };

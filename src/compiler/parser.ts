@@ -133,6 +133,8 @@ import {
     IndexedAccessTypeNode,
     IndexSignatureDeclaration,
     InferTypeNode,
+    InjectorBlock,
+    InjectorDeclaration,
     InterfaceDeclaration,
     IntersectionTypeNode,
     isArray,
@@ -339,8 +341,6 @@ import {
     RestTypeNode,
     ReturnStatement,
     SatisfiesExpression,
-    InjectorBlock,
-    InjectorDeclaration,
     ScriptKind,
     ScriptTarget,
     SetAccessorDeclaration,
@@ -8427,19 +8427,13 @@ namespace Parser {
             // If we don't have a 'from' keyword, see if we have a string literal such that ASI won't take effect.
             if (token() === SyntaxKind.FromKeyword || (token() === SyntaxKind.StringLiteral && !scanner.hasPrecedingLineBreak())) {
                 parseExpected(SyntaxKind.FromKeyword);
-                // Check for 'module' keyword to distinguish external module provision
-                let isModuleProvide = false;
-                if (token() === SyntaxKind.ModuleKeyword) {
-                    nextToken();
-                    isModuleProvide = true;
-                }
                 const savedDisallowIn = inDisallowInContext();
                 setDisallowInContext(true);
                 moduleSpecifier = parseModuleSpecifier();
                 setDisallowInContext(savedDisallowIn);
 
-                // Only parse registry for non-module provides (scope/current provides)
-                if (!isModuleProvide && parseOptionalRegistryKeyword("to")) {
+                // Parse registry for provide
+                if (parseOptionalRegistryKeyword("to")) {
                     registryName = parseLiteralNode() as StringLiteral;
                 }
             }
@@ -8466,16 +8460,10 @@ namespace Parser {
 
         const consumeClause = tryParseConsumeClause(identifier, afterImportPos);
         let moduleSpecifier: Expression | undefined;
-        let isModuleConsume = false;
         if (parseOptional(SyntaxKind.FromKeyword)) {
-            // Check for 'module' keyword to distinguish external module consumption
-            if (token() === SyntaxKind.ModuleKeyword) {
-                nextToken();
-                isModuleConsume = true;
-            }
             // For scope identifiers, parse just the identifier, not a full expression
             // to avoid consuming the 'of' keyword as part of the expression
-            if (token() === SyntaxKind.Identifier && !isModuleConsume) {
+            if (token() === SyntaxKind.Identifier) {
                 moduleSpecifier = parseIdentifier();
             }
             else {
@@ -8487,8 +8475,8 @@ namespace Parser {
         }
 
         let registryName: StringLiteral | undefined;
-        // Only parse registry for scope consumption (not module consumption)
-        if (!isModuleConsume && parseOptionalRegistryKeyword("of")) {
+        // Parse registry for consume
+        if (parseOptionalRegistryKeyword("of")) {
             registryName = parseLiteralNode() as StringLiteral;
         }
         parseSemicolon();

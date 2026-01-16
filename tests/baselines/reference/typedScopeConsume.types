@@ -122,6 +122,10 @@ scope typedSource {
     consume { version } from module './externalModule';
 >version : any
 >        : ^^^
+>module : any
+>       : ^^^
+>'./externalModule' : "./externalModule"
+>                   : ^^^^^^^^^^^^^^^^^^
     
     const userData: UserData = { id: 1, name: "John", role: "admin" };
 >userData : UserData

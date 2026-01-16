@@ -124,6 +124,7 @@ import {
     idText,
     IfStatement,
     ImportClause,
+    InjectorDeclaration,
     InternalSymbolName,
     isAliasableExpression,
     isAmbientModule,
@@ -278,7 +279,6 @@ import {
     QualifiedName,
     removeFileExtension,
     ReturnStatement,
-    InjectorDeclaration,
     ScriptTarget,
     SetAccessorDeclaration,
     setParent,
@@ -3118,12 +3118,8 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
             case SyntaxKind.NamespaceConsume:
             case SyntaxKind.ProvideSpecifier:
             case SyntaxKind.ConsumeSpecifier:
-                // @ts-ignore DEBUG CODE ONLY, REMOVE ME WHEN DONE
-
+                // Consume/Provide specifiers are aliases to their source symbols
                 return declareSymbolAndAddToSymbolTable(node as Declaration, SymbolFlags.Alias, SymbolFlags.AliasExcludes);
-                // ConsumeSpecifiers create local bindings bound to their source provide symbols
-                // They are declared as block-scoped variables with type info from their source
-                // return declareSymbolAndAddToSymbolTable(node as Declaration, SymbolFlags.BlockScopedVariable, SymbolFlags.BlockScopedVariableExcludes);
             case SyntaxKind.NamespaceProvideDeclaration:
                 return bindNamespaceProvideDeclaration(node as NamespaceProvideDeclaration);
             case SyntaxKind.ConsumeClause:

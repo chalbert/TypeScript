@@ -85,6 +85,7 @@ export {};
 scope;
 typedSource;
 {
+    './externalModule';
     const userData = { id: 1, name: "John", role: "admin" };
     const config = { environment: "production", debug: false };
 }

@@ -456,6 +456,7 @@ import {
     InferenceInfo,
     InferencePriority,
     InferTypeNode,
+    InjectorDeclaration,
     InstanceofExpression,
     InstantiableType,
     InstantiationExpressionType,
@@ -768,10 +769,10 @@ import {
     isSuperProperty,
     isTaggedTemplateExpression,
     isTemplateSpan,
-    isThisInjectorOrFunctionBlock,
     isThisIdentifier,
     isThisInitializedDeclaration,
     isThisInitializedObjectBindingExpression,
+    isThisInjectorOrFunctionBlock,
     isThisInTypeQuery,
     isThisProperty,
     isThisTypeParameter,
@@ -1008,7 +1009,6 @@ import {
     SatisfiesExpression,
     Scanner,
     scanTokenAtPosition,
-    InjectorDeclaration,
     ScriptKind,
     ScriptTarget,
     SetAccessorDeclaration,
@@ -1537,6 +1537,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
     var emptySymbols = createSymbolTable();
     var arrayVariances = [VarianceFlags.Covariant];
+
+    // Map from source file path to the injector declaration that provides it
+    // This enables modules to access the consuming injector's context
+    var moduleToInjectorMap = new Map<string, InjectorDeclaration>();
+
+    var injectorRegistrationDone = false;
+    var consumedSymbolsRegistered = false;
 
     var compilerOptions = host.getCompilerOptions();
     var languageVersion = getEmitScriptTarget(compilerOptions);
@@ -12936,11 +12943,25 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         ) {
             type = getWidenedTypeForVariableLikeDeclaration(declaration, /*reportErrors*/ true);
         }
-        else if (isConsumeSpecifier(declaration) && declaration.parent?.parent?.parent?.kind === SyntaxKind.ConsumeDeclaration) {
-            // For ImportSpecifier in a consume declaration, return the type set by the checker
-            const links = getSymbolLinks(symbol);
-            if (links.type) {
-                type = links.type;
+        else if (isConsumeSpecifier(declaration)) {
+            // For ConsumeSpecifier, check if the parent is part of a consume declaration
+            // Parent chain: ConsumeSpecifier → NamedConsumes → ConsumeClause → ConsumeDeclaration
+            const consumeDecl = declaration.parent?.parent?.parent;
+            if (consumeDecl && isConsumeDeclaration(consumeDecl)) {
+                // Ensure the consume declaration has been checked first
+                if (consumeDecl.consumeClause) {
+                    // Force check of consume declaration if not already done
+                    checkConsumeDeclaration(consumeDecl);
+                }
+
+                // Get the type set by checkConsumeDeclaration
+                const links = getSymbolLinks(symbol);
+                if (links.type) {
+                    type = links.type;
+                }
+                else {
+                    type = anyType;
+                }
             }
             else {
                 type = anyType;
@@ -49939,14 +49960,21 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
         const injectorDeclaration = node.parent && node.parent.parent && node.parent.parent.kind === SyntaxKind.InjectorDeclaration ? node.parent.parent as InjectorDeclaration : undefined;
 
-        // Determine provided types from either an explicit container or the implicit file-level injectable module
+        // Determine provided types from either an explicit injector, an implicit file-level module injector, or the source file itself
         let providedTypesByRegistry: Map<string, Map<string, Type>>;
         if (injectorDeclaration) {
             providedTypesByRegistry = collectProvidedTypes(injectorDeclaration);
         }
         else {
             const sourceFile = getSourceFileOfNode(node);
-            providedTypesByRegistry = collectProvidedTypesFromSourceFile(sourceFile);
+            // First check if this module is part of an injector
+            const moduleInjector = getInjectorForModule(sourceFile);
+            if (moduleInjector) {
+                providedTypesByRegistry = collectProvidedTypes(moduleInjector);
+            }
+            else {
+                providedTypesByRegistry = collectProvidedTypesFromSourceFile(sourceFile);
+            }
         }
 
         const registryKey = getRegistryKey(node.registryName);
@@ -49995,6 +50023,12 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 if (consumedSymbol) {
                     const links = getSymbolLinks(consumedSymbol);
                     links.type = providedType;
+
+                    // Add the consumed symbol to the file's locals so identifier resolution finds it
+                    const sourceFile = getSourceFileOfNode(node);
+                    if (sourceFile && sourceFile.locals) {
+                        sourceFile.locals.set(localName.escapedText, consumedSymbol);
+                    }
                 }
             }
         }
@@ -50339,11 +50373,149 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         checkImportAttributes(node);
     }
 
+    function findInjectorDeclaration(node: Node): InjectorDeclaration | undefined {
+        // Walk up the tree to find the containing injector declaration
+        let current = node.parent;
+        while (current) {
+            if (current.kind === SyntaxKind.InjectorDeclaration) {
+                return current as InjectorDeclaration;
+            }
+            current = current.parent;
+        }
+        return undefined;
+    }
+
+    function registerModuleToInjector(modulePath: string, injectorDecl: InjectorDeclaration): void {
+        // Store the association between this module path and its injector
+        // Normalize the module path to be resolved relative to the injector's source file
+        const sourceFile = getSourceFileOfNode(injectorDecl);
+        let normalizedPath = modulePath;
+
+        // If module path is relative, resolve it relative to the injector's directory
+        if (modulePath.startsWith("./") || modulePath.startsWith("../")) {
+            const injectorDir = getDirectoryPath(sourceFile.fileName);
+            normalizedPath = getNormalizedAbsolutePath(modulePath, injectorDir);
+        }
+
+        // For now, first injector wins (ignore multiple injectors)
+        if (!moduleToInjectorMap.has(normalizedPath)) {
+            moduleToInjectorMap.set(normalizedPath, injectorDecl);
+        }
+    }
+
+    function getInjectorForModule(sourceFile: SourceFile): InjectorDeclaration | undefined {
+        // Try to find the injector that provides this module
+        const fileName = sourceFile.fileName;
+        const lcFileName = fileName.toLowerCase();
+
+        for (const [modulePath, injectorDecl] of moduleToInjectorMap) {
+            // Direct path comparison
+            if (modulePath.toLowerCase() === lcFileName) {
+                return injectorDecl;
+            }
+
+            // Also try with/without .ts/.tsx extension
+            const pathWithoutExt = modulePath.replace(/\.(?:ts|tsx)$/i, "");
+            const fileNameWithoutExt = fileName.replace(/\.(?:ts|tsx)$/i, "");
+
+            if (pathWithoutExt.toLowerCase() === fileNameWithoutExt.toLowerCase()) {
+                return injectorDecl;
+            }
+        }
+
+        return undefined;
+    }
+
+    function registerInjectorsInSourceFile(sourceFile: SourceFile): void {
+        // Walk the AST to find all injector declarations and register their provide statements
+        forEachChild(sourceFile, function visit(node: Node): void {
+            if (node.kind === SyntaxKind.InjectorDeclaration) {
+                const injectorDecl = node as InjectorDeclaration;
+                // Process all provide statements in this injector
+                forEachChild(injectorDecl, function visitProvide(child: Node): void {
+                    if (child.kind === SyntaxKind.ProvideDeclaration) {
+                        const provideStmt = child as ProvideDeclaration;
+                        // Register this injector for modules it provides from
+                        if (provideStmt.moduleSpecifier && isStringLiteral(provideStmt.moduleSpecifier)) {
+                            // This is a "provide * from './module'" or "provide { ... } from './module'" statement
+                            // Register the module with this injector
+                            registerModuleToInjector(provideStmt.moduleSpecifier.text, injectorDecl);
+                        }
+                    }
+                    forEachChild(child, visitProvide);
+                });
+            }
+            forEachChild(node, visit);
+        });
+    }
+
+    function registerConsumedSymbolsInSourceFile(sourceFile: SourceFile): void {
+        // Walk the AST to find all consume declarations and register their consumed symbols in the file's locals
+        if (!sourceFile.locals) {
+            sourceFile.locals = createSymbolTable();
+        }
+
+        forEachChild(sourceFile, function visit(node: Node): void {
+            if (node.kind === SyntaxKind.ConsumeDeclaration) {
+                const consumeDecl = node as ConsumeDeclaration;
+                if (!consumeDecl.consumeClause) {
+                    return;
+                }
+
+                // Get the injector providing this file
+                const injector = getInjectorForModule(sourceFile);
+                if (!injector) {
+                    return;
+                }
+
+                // Get provided types from the injector
+                const providedTypesByRegistry = collectProvidedTypes(injector);
+                const registryKey = getRegistryKey(consumeDecl.registryName);
+                const registryProvides = providedTypesByRegistry.get(registryKey);
+
+                if (!registryProvides) {
+                    return;
+                }
+
+                // Register each consumed symbol
+                if (consumeDecl.consumeClause.namedBindings && consumeDecl.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
+                    const namedConsumes = consumeDecl.consumeClause.namedBindings;
+                    for (const consumeSpec of namedConsumes.elements) {
+                        const localName = consumeSpec.name;
+                        if (!isIdentifier(localName)) {
+                            continue;
+                        }
+
+                        // Get the consumed symbol created by the binder
+                        const consumedSymbol = getSymbolOfDeclaration(consumeSpec);
+                        if (consumedSymbol) {
+                            // Change the symbol from Alias to FunctionScopedVariable so identifier resolution finds it
+                            // We use FunctionScopedVariable instead of BlockScopedVariable to avoid
+                            // checkResolvedBlockScopedVariable validation which expects specific declaration kinds
+                            consumedSymbol.flags = SymbolFlags.FunctionScopedVariable;
+                            // Add it to the file's locals so identifier resolution can find it
+                            sourceFile.locals!.set(localName.escapedText, consumedSymbol);
+                        }
+                    }
+                }
+            }
+            forEachChild(node, visit);
+        });
+    }
+
     function checkProvideDeclaration(node: ProvideDeclaration) {
         const inInjectorBlock = node.parent.kind === SyntaxKind.InjectorBlock;
         if (!inInjectorBlock && checkGrammarModuleElementContext(node, isInJSFile(node) ? Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_module : Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module)) {
             // If we hit an provide in an illegal context, just bail out to avoid cascading errors.
             return;
+        }
+
+        // Register provided modules with their injector
+        if (inInjectorBlock && node.moduleSpecifier && isStringLiteral(node.moduleSpecifier)) {
+            const injectorDecl = findInjectorDeclaration(node.parent);
+            if (injectorDecl) {
+                registerModuleToInjector(node.moduleSpecifier.text, injectorDecl);
+            }
         }
 
         if (!node.moduleSpecifier || checkExternalConsumeOrProvideDeclaration(node)) {
@@ -51352,6 +51524,22 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     function getDiagnosticsWorker(sourceFile: SourceFile, nodesToCheck: Node[] | undefined): Diagnostic[] {
+        // Pre-pass: Register all injector to module mappings before checking any source files
+        if (!injectorRegistrationDone) {
+            injectorRegistrationDone = true;
+            for (const file of host.getSourceFiles()) {
+                registerInjectorsInSourceFile(file);
+            }
+        }
+
+        // Second pre-pass: Register consumed symbols in file locals after injectors are registered
+        if (!consumedSymbolsRegistered) {
+            consumedSymbolsRegistered = true;
+            for (const file of host.getSourceFiles()) {
+                registerConsumedSymbolsInSourceFile(file);
+            }
+        }
+
         if (sourceFile) {
             ensurePendingDiagnosticWorkComplete();
             // Some global diagnostics are deferred until they are needed and
@@ -51384,6 +51572,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
         // Global diagnostics are always added when a file is not provided to
         // getDiagnostics
+
         forEach(host.getSourceFiles(), file => checkSourceFileWithEagerDiagnostics(file));
         return diagnostics.getDiagnostics();
     }
