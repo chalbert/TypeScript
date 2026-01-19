@@ -50015,7 +50015,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     else {
                         const sourceFile = getSourceFileOfNode(node);
                         const isInInjector = !!injectorDeclaration || !!getInjectorForModule(sourceFile);
-                        
+
                         if (!isInInjector) {
                              error(propertyName, Diagnostics.Consume_declaration_0_requires_an_injector_context, unescapeLeadingUnderscores(propertyName.escapedText));
                         } else {
@@ -50028,11 +50028,11 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     if (consumedSymbol) {
                         const links = getSymbolLinks(consumedSymbol);
                         links.type = errorType;
-                        
+
                         // Also add to locals if not already done, so that we don't get "Cannot find name" on usages?
-                        // Actually we did that in registerConsumedSymbolsInSourceFile. 
+                        // Actually we did that in registerConsumedSymbolsInSourceFile.
                         // But if registerConsumedSymbolsInSourceFile logic was conditional, we'd need it here.
-                        // Since I made it unconditional, it's fine. 
+                        // Since I made it unconditional, it's fine.
                         // But wait, if I unconditionaly register it, it is found.
                     }
 
@@ -51564,10 +51564,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 if (!injector) continue;
 
                 for (const statement of currentFile.statements) {
-                    if ((isImportDeclaration(statement) || isExportDeclaration(statement)) && 
-                        statement.moduleSpecifier && 
+                    if ((isImportDeclaration(statement) || isExportDeclaration(statement)) &&
+                        statement.moduleSpecifier &&
                         isStringLiteral(statement.moduleSpecifier)) {
-                        
+
                         const resolved = resolveExternalModuleName(statement, statement.moduleSpecifier, /*ignoreErrors*/ true);
 
                         if (resolved && resolved.declarations) {
@@ -51575,7 +51575,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                                 if (decl.kind === SyntaxKind.SourceFile) {
                                     const depFile = decl as SourceFile;
                                     const depPath = depFile.fileName;
-                                    
+
                                     // If not already registered, register and queue
                                     if (!moduleToInjectorMap.has(depPath)) {
                                         moduleToInjectorMap.set(depPath, injector);
