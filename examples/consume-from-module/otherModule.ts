@@ -1,3 +1,5 @@
+import { subModule } from './otherModule.b';
+
 consume { version };
 
 type vvvvvv = typeof version;
@@ -13,3 +15,5 @@ provide { bar } to 'numbers';
 provide { B } to 'customElements';
 
 console.log('version provided from externalModule:', version);
+
+console.log(subModule);

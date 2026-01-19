@@ -673,19 +673,108 @@ function tryResolveConsumeSpecifierTarget(typeChecker: TypeChecker, program: Pro
     }
 
     const moduleSpec = (consumeDeclaration as any).moduleSpecifier;
-    if (!moduleSpec) {
-        return undefined;
-    }
 
     // Get the property name (the actual name to look up in the target)
     const propertyName = consumeSpecifier.propertyName || consumeSpecifier.name;
-    if (!isIdentifier(propertyName)) {
+    if (!propertyName || !isIdentifier(propertyName)) {
         return undefined;
     }
 
     const propertyText = propertyName.text;
 
-    if (isIdentifier(moduleSpec)) {
+    // If no moduleSpec, this is a top-level consume without "from" clause
+    // We need to find which injector provides this module
+    if (!moduleSpec) {
+        // Find all injector declarations in the program
+        for (const srcFile of program.getSourceFiles()) {
+            for (const stmt of srcFile.statements) {
+                if (stmt.kind !== SyntaxKind.InjectorDeclaration) continue;
+                const injectorDecl = stmt as InjectorDeclaration;
+
+                if (!injectorDecl.body) continue;
+
+                // Check if this injector provides our source file
+                for (const injectorStmt of injectorDecl.body.statements) {
+                    if (!isProvideDeclarationNode(injectorStmt)) continue;
+                    const provideDecl = injectorStmt;
+
+                    if (!provideDecl.moduleSpecifier || !isStringLiteral(provideDecl.moduleSpecifier)) continue;
+
+                    // Resolve the module specifier to see if it matches our current file
+                    const targetSource = resolveModuleLikeSourceFile(provideDecl.moduleSpecifier, srcFile, program);
+
+                    if (targetSource && targetSource.fileName === sourceFile.fileName) {
+                        // This injector provides our module, so consume from this injector
+                        // Now look for the symbol in this injector
+                        const visited = new Set<string>();
+                        const resolveProvidedSymbolInInjector = (injDecl: InjectorDeclaration, lookupName: string): Symbol | undefined => {
+                            if (!injDecl.body) return undefined;
+
+                            for (const injStmt of injDecl.body.statements) {
+                                if (!isProvideDeclarationNode(injStmt)) continue;
+                                const pd = injStmt;
+
+                                if (pd.provideClause && pd.provideClause.kind === SyntaxKind.NamedProvides) {
+                                    for (const spec of pd.provideClause.elements) {
+                                        if (!isProvideSpecifierNode(spec)) continue;
+                                        const exportedName = spec.name;
+                                        if (!exportedName || !isIdentifier(exportedName) || exportedName.text !== lookupName) continue;
+
+                                        if (pd.moduleSpecifier && isStringLiteral(pd.moduleSpecifier)) {
+                                            // Resolve from the module
+                                            const modSource = resolveModuleLikeSourceFile(pd.moduleSpecifier, srcFile, program);
+                                            if (!modSource || visited.has(modSource.fileName)) continue;
+                                            visited.add(modSource.fileName);
+
+                                            const importName = spec.propertyName || spec.name;
+                                            if (!importName) continue;
+                                            const targetName = isIdentifier(importName) ? importName.text : lookupName;
+
+                                            // Look in the module's locals
+                                            const modLocals: SymbolTable | undefined = (modSource as any).locals;
+                                            if (modLocals) {
+                                                const localSym = modLocals.get(targetName as __String);
+                                                if (localSym) {
+                                                    return localSym;
+                                                }
+                                            }
+
+                                            // Look in the module's exports
+                                            const modExports = modSource.symbol?.exports;
+                                            if (modExports) {
+                                                const exportSym = modExports.get(targetName as __String);
+                                                if (exportSym) {
+                                                    return exportSym;
+                                                }
+                                            }
+                                        }
+                                        else {
+                                            // Local provide
+                                            const importName = spec.propertyName || spec.name;
+                                            if (importName && isIdentifier(importName)) {
+                                                const sym = typeChecker.getSymbolAtLocation(importName);
+                                                if (sym) {
+                                                    return sym;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            return undefined;
+                        };
+
+                        const result = resolveProvidedSymbolInInjector(injectorDecl, propertyText);
+                        if (result) return result;
+                    }
+                }
+            }
+        }
+
+        return undefined;
+    }
+
+    if (moduleSpec && isIdentifier(moduleSpec)) {
         const injectorSymbol = typeChecker.getSymbolAtLocation(moduleSpec);
         const injectorDecl = injectorSymbol?.declarations?.find((d: Declaration) => d.kind === SyntaxKind.InjectorDeclaration) as InjectorDeclaration | undefined;
         if (!injectorDecl) {
@@ -800,7 +889,7 @@ function tryResolveConsumeSpecifierTarget(typeChecker: TypeChecker, program: Pro
 
     let targetSourceFile: SourceFile | undefined;
 
-    if (isStringLiteral(moduleSpec)) {
+    if (moduleSpec && isStringLiteral(moduleSpec)) {
         targetSourceFile = resolveModuleLikeSourceFile(moduleSpec, sourceFile, program);
     }
 
