@@ -8606,5 +8606,9 @@
     "Name '{0}' is only provided in registry '{1}'.": {
         "category": "Error",
         "code": 18064
+    },
+    "Consume declaration '{0}' requires an injector context.": {
+        "category": "Error",
+        "code": 18065
     }
 }

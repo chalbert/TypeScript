@@ -50013,8 +50013,29 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                         }
                     }
                     else {
-                        error(propertyName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(propertyName.escapedText));
+                        const sourceFile = getSourceFileOfNode(node);
+                        const isInInjector = !!injectorDeclaration || !!getInjectorForModule(sourceFile);
+                        
+                        if (!isInInjector) {
+                             error(propertyName, Diagnostics.Consume_declaration_0_requires_an_injector_context, unescapeLeadingUnderscores(propertyName.escapedText));
+                        } else {
+                             error(propertyName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(propertyName.escapedText));
+                        }
                     }
+
+                    // Set type to errorType to prevent crashes and cascading errors
+                    const consumedSymbol = getSymbolOfDeclaration(consumeSpec);
+                    if (consumedSymbol) {
+                        const links = getSymbolLinks(consumedSymbol);
+                        links.type = errorType;
+                        
+                        // Also add to locals if not already done, so that we don't get "Cannot find name" on usages?
+                        // Actually we did that in registerConsumedSymbolsInSourceFile. 
+                        // But if registerConsumedSymbolsInSourceFile logic was conditional, we'd need it here.
+                        // Since I made it unconditional, it's fine. 
+                        // But wait, if I unconditionaly register it, it is found.
+                    }
+
                     continue;
                 }
 
@@ -50463,19 +50484,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 }
 
                 // Get the injector providing this file
-                const injector = getInjectorForModule(sourceFile);
-                if (!injector) {
-                    return;
-                }
-
-                // Get provided types from the injector
-                const providedTypesByRegistry = collectProvidedTypes(injector);
-                const registryKey = getRegistryKey(consumeDecl.registryName);
-                const registryProvides = providedTypesByRegistry.get(registryKey);
-
-                if (!registryProvides) {
-                    return;
-                }
+                // const injector = getInjectorForModule(sourceFile);
+                // We no longer require an injector here to register symbols.
+                // Symbols are registered so they can be resolved, validation of injector presence happens in checkConsumeDeclaration.
 
                 // Register each consumed symbol
                 if (consumeDecl.consumeClause.namedBindings && consumeDecl.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
@@ -51527,8 +51538,54 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         // Pre-pass: Register all injector to module mappings before checking any source files
         if (!injectorRegistrationDone) {
             injectorRegistrationDone = true;
-            for (const file of host.getSourceFiles()) {
+            const sourceFiles = host.getSourceFiles();
+            for (const file of sourceFiles) {
                 registerInjectorsInSourceFile(file);
+            }
+
+            // Start queue with all currently registered modules
+            const queue: SourceFile[] = [];
+            for (const file of sourceFiles) {
+                if (getInjectorForModule(file)) {
+                    queue.push(file);
+                }
+            }
+
+            // Process queue for propagation
+            const visited = new Set<string>();
+            let head = 0;
+            while (head < queue.length) {
+                const currentFile = queue[head++];
+                const fileName = currentFile.fileName;
+                if (visited.has(fileName)) continue;
+                visited.add(fileName);
+
+                const injector = getInjectorForModule(currentFile);
+                if (!injector) continue;
+
+                for (const statement of currentFile.statements) {
+                    if ((isImportDeclaration(statement) || isExportDeclaration(statement)) && 
+                        statement.moduleSpecifier && 
+                        isStringLiteral(statement.moduleSpecifier)) {
+                        
+                        const resolved = resolveExternalModuleName(statement, statement.moduleSpecifier, /*ignoreErrors*/ true);
+
+                        if (resolved && resolved.declarations) {
+                            for (const decl of resolved.declarations) {
+                                if (decl.kind === SyntaxKind.SourceFile) {
+                                    const depFile = decl as SourceFile;
+                                    const depPath = depFile.fileName;
+                                    
+                                    // If not already registered, register and queue
+                                    if (!moduleToInjectorMap.has(depPath)) {
+                                        moduleToInjectorMap.set(depPath, injector);
+                                        queue.push(depFile);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
