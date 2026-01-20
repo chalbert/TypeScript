@@ -40,6 +40,8 @@ injector secondaryScope {
     consume { B } from mainScope of 'customElements';
 
     provide { a };
+
+    provide { foo } from mainScope;
     
     // version should have the correct type (string)
     const msg: string = version;
@@ -79,3 +81,4 @@ async function testConsume() {
 }
 
 export {};
+provide { nonExistent } from mainScope;

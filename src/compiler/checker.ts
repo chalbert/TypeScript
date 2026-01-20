@@ -49459,6 +49459,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return false;
         }
         if (!isStringLiteral(moduleName)) {
+            if (node.kind === SyntaxKind.ProvideDeclaration && isIdentifier(moduleName)) {
+                return true;
+            }
             error(moduleName, Diagnostics.String_literal_expected);
             return false;
         }
@@ -50514,6 +50517,41 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         });
     }
 
+    function checkProvideFromInjector(node: ProvideDeclaration, injectorName: Identifier) {
+        const symbol = resolveName(injectorName, injectorName.escapedText, SymbolFlags.Value, /*nameNotFoundMessage*/ undefined, /*isUse*/ true);
+        if (!symbol) {
+             error(injectorName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(injectorName.escapedText));
+             return;
+        }
+        
+        const declarations = symbol.declarations;
+        if (!declarations || declarations.length === 0 || declarations[0].kind !== SyntaxKind.InjectorDeclaration) {
+             error(injectorName, Diagnostics.Expression_must_be_an_injector);
+             return;
+        }
+        
+        const injectorDecl = declarations[0] as InjectorDeclaration;
+
+        if (node.provideClause && !isNamespaceProvide(node.provideClause)) {
+             const providedTypes = collectProvidedTypes(injectorDecl);
+             // Assume consuming from default registry of the source injector
+             const registryKey = defaultRegistryName; 
+             const registryProvides = providedTypes.get(registryKey);
+
+             forEach(node.provideClause.elements, specifier => {
+                 const name = specifier.propertyName || specifier.name;
+                  if (!isIdentifier(name)) return;
+                  
+                  const key = name.escapedText as string;
+                  const providedType = registryProvides && registryProvides.get(key);
+                  
+                  if (!providedType) {
+                       error(name, Diagnostics.Name_0_is_not_provided_in_registry_1, unescapeLeadingUnderscores(name.escapedText), registryKey);
+                  }
+             });
+        }
+    }
+
     function checkProvideDeclaration(node: ProvideDeclaration) {
         const inInjectorBlock = node.parent.kind === SyntaxKind.InjectorBlock;
         if (!inInjectorBlock && checkGrammarModuleElementContext(node, isInJSFile(node) ? Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_module : Diagnostics.A_provide_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module)) {
@@ -50530,6 +50568,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
 
         if (!node.moduleSpecifier || checkExternalConsumeOrProvideDeclaration(node)) {
+            if (node.moduleSpecifier && isIdentifier(node.moduleSpecifier)) {
+                checkProvideFromInjector(node, node.moduleSpecifier);
+            }
+
             if (node.provideClause && !isNamespaceProvide(node.provideClause)) {
                 // provide { x, y }
                 // provide { x, y } from "foo"
@@ -52105,6 +52147,11 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 const target = getTargetOfProvideSpecifier(parent, SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace);
                 if (target) return target;
             }
+        }
+
+        // Special case for ProvideDeclaration with Identifier module specifier
+        if (parent.kind === SyntaxKind.ProvideDeclaration && (parent as ProvideDeclaration).moduleSpecifier === node && isIdentifier(node)) {
+            return resolveName(node, node.escapedText, SymbolFlags.Value, /*nameNotFoundMessage*/ undefined, /*isUse*/ true);
         }
 
         if (isDeclarationNameOrImportPropertyName(node)) {

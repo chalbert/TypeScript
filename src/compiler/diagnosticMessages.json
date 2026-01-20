@@ -8610,5 +8610,9 @@
     "Consume declaration '{0}' requires an injector context.": {
         "category": "Error",
         "code": 18065
+    },
+    "Expression must be an injector.": {
+        "category": "Error",
+        "code": 18066
     }
 }
