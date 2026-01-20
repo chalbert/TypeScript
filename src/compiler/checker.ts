@@ -4139,7 +4139,15 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
     function getExternalModuleMember(node: ImportDeclaration | ExportDeclaration | ProvideDeclaration | VariableDeclaration | JSDocImportTag, specifier: ImportOrExportSpecifier | ProvideSpecifier | BindingElement | PropertyAccessExpression, dontResolveAlias = false): Symbol | undefined {
         const moduleSpecifier = getExternalModuleRequireArgument(node) || (node as ImportDeclaration | ExportDeclaration | ProvideDeclaration | JSDocImportTag).moduleSpecifier!;
-        const moduleSymbol = resolveExternalModuleName(node, moduleSpecifier)!; // TODO: GH#18217
+
+        let moduleSymbol: Symbol | undefined;
+        if (node.kind === SyntaxKind.ProvideDeclaration && isIdentifier(moduleSpecifier)) {
+            // Resolution for provide { x } from injectorName
+            moduleSymbol = resolveName(moduleSpecifier, moduleSpecifier.escapedText, SymbolFlags.Value, /*nameNotFoundMessage*/ undefined, /*isUse*/ true);
+        } else {
+             moduleSymbol = resolveExternalModuleName(node, moduleSpecifier);
+        }
+
         const name = !isPropertyAccessExpression(specifier) && specifier.propertyName || specifier.name;
         if (!isIdentifier(name) && name.kind !== SyntaxKind.StringLiteral) {
             return undefined;
@@ -4148,6 +4156,16 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
         // For provide-from-module on a scoped module (top-level provides), look up provided symbols
         if (node.kind === SyntaxKind.ProvideDeclaration && isProvideSpecifier(specifier)) {
+            if (isIdentifier(moduleSpecifier) && moduleSymbol && moduleSymbol.declarations && moduleSymbol.declarations[0].kind === SyntaxKind.InjectorDeclaration) {
+                 const injectorDecl = moduleSymbol.declarations[0] as InjectorDeclaration;
+                 const providedSymbols = collectProvidedTypes(injectorDecl);
+                 const registryProvides = providedSymbols.get(defaultRegistryName);
+                 if (registryProvides) {
+                     return registryProvides.get(nameText as string);
+                 }
+                 return undefined;
+            }
+
             if (isStringLiteral(moduleSpecifier)) {
                 const modulePath = moduleSpecifier.text;
 
@@ -4195,7 +4213,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             //   export { foo as "" };
             //
             if (nameText || name.kind === SyntaxKind.StringLiteral) {
-                if (isShorthandAmbientModuleSymbol(moduleSymbol)) {
+                if (moduleSymbol && isShorthandAmbientModuleSymbol(moduleSymbol)) {
                     return moduleSymbol;
                 }
 
@@ -4211,7 +4229,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 symbolFromVariable = resolveSymbol(symbolFromVariable, dontResolveAlias);
 
                 let symbolFromModule = getExportOfModule(targetSymbol, nameText, specifier, dontResolveAlias);
-                if (symbolFromModule === undefined && nameText === InternalSymbolName.Default) {
+                if (symbolFromModule === undefined && nameText === InternalSymbolName.Default && moduleSymbol) {
                     const file = moduleSymbol.declarations?.find(isSourceFile);
                     if (isOnlyImportableAsDefault(moduleSpecifier, moduleSymbol) || canHaveSyntheticDefault(file, moduleSymbol, dontResolveAlias, moduleSpecifier)) {
                         symbolFromModule = resolveExternalModuleSymbol(moduleSymbol, dontResolveAlias) || resolveSymbol(moduleSymbol, dontResolveAlias);
@@ -4225,7 +4243,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 if (isImportOrExportSpecifier(specifier) && isOnlyImportableAsDefault(moduleSpecifier, moduleSymbol) && nameText !== InternalSymbolName.Default) {
                     error(name, Diagnostics.Named_imports_from_a_JSON_file_into_an_ECMAScript_module_are_not_allowed_when_module_is_set_to_0, ModuleKind[moduleKind]);
                 }
-                else if (!symbol) {
+                else if (!symbol && moduleSymbol) {
                     errorNoModuleMemberSymbol(moduleSymbol, targetSymbol, node, name);
                 }
                 return symbol;
@@ -48779,7 +48797,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     function createInjectorObjectType(injectorDeclaration: InjectorDeclaration): Type {
         // Create an object type with name property, provided values, and consume method
         const members = createSymbolTable();
-        const providedTypesByRegistry = collectProvidedTypes(injectorDeclaration);
+        const providedSymbolsByRegistry = collectProvidedTypes(injectorDeclaration);
 
         // Add name property
         const nameSymbol = createSymbol(SymbolFlags.Property, "name" as __String);
@@ -48787,10 +48805,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         members.set("name" as __String, nameSymbol);
 
         // Add internal properties for provided values
-        for (const [registryKey, registryTypes] of providedTypesByRegistry) {
-            for (const [key, type] of registryTypes) {
+        for (const [registryKey, registrySymbols] of providedSymbolsByRegistry) {
+            for (const [key, symbol] of registrySymbols) {
                 const providedSymbol = createSymbol(SymbolFlags.Property, getProvidedPropertyName(registryKey, key) as __String);
-                getSymbolLinks(providedSymbol).type = type;
+                getSymbolLinks(providedSymbol).type = getTypeOfSymbol(symbol);
                 members.set(getProvidedPropertyName(registryKey, key) as __String, providedSymbol);
             }
         }
@@ -48800,8 +48818,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
         const callSignatures: Signature[] = [];
 
-        for (const [registryKey, registryTypes] of providedTypesByRegistry) {
-            for (const [key, type] of registryTypes) {
+        for (const [registryKey, registrySymbols] of providedSymbolsByRegistry) {
+            for (const [key, symbol] of registrySymbols) {
+                const type = getTypeOfSymbol(symbol);
                 const keyLiteralType = getStringLiteralType(key);
                 const keyParameter = createParameter("key" as __String, keyLiteralType);
                 const registryParameter = createParameter(
@@ -48860,23 +48879,23 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         return `__provided:${registryKey}:${key}`;
     }
 
-    function addProvidedType(
-        providedTypes: Map<string, Map<string, Type>>,
+    function addProvidedSymbol(
+        providedSymbols: Map<string, Map<string, Symbol>>,
         registryKey: string,
         keyName: string,
-        type: Type,
+        symbol: Symbol,
     ) {
-        let registryTypes = providedTypes.get(registryKey);
-        if (!registryTypes) {
-            registryTypes = new Map();
-            providedTypes.set(registryKey, registryTypes);
+        let registrySymbols = providedSymbols.get(registryKey);
+        if (!registrySymbols) {
+            registrySymbols = new Map();
+            providedSymbols.set(registryKey, registrySymbols);
         }
-        registryTypes.set(keyName, type);
+        registrySymbols.set(keyName, symbol);
     }
 
-    function collectProvidedTypes(injectorDeclaration: InjectorDeclaration): Map<string, Map<string, Type>> {
-        const providedTypes = new Map<string, Map<string, Type>>();
-        providedTypes.set(defaultRegistryName, providedTypes.get(defaultRegistryName) ?? new Map());
+    function collectProvidedTypes(injectorDeclaration: InjectorDeclaration): Map<string, Map<string, Symbol>> {
+        const providedSymbols = new Map<string, Map<string, Symbol>>();
+        providedSymbols.set(defaultRegistryName, providedSymbols.get(defaultRegistryName) ?? new Map());
 
         if (injectorDeclaration.body) {
             for (const statement of injectorDeclaration.body.statements) {
@@ -48885,7 +48904,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     const registryKey = getRegistryKey(provideStmt.registryName);
 
                     if (provideStmt.moduleSpecifier) {
-                        handleProvideFromStatement(provideStmt, providedTypes, registryKey);
+                        handleProvideFromStatement(provideStmt, providedSymbols, registryKey);
                     }
                     else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
                         const namedExports = provideStmt.provideClause;
@@ -48898,22 +48917,28 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                                 if (isIdentifier(localName) && isIdentifier(exportedName)) {
                                     const keyName = exportedName.escapedText as string;
 
-                                    // Find the type of the variable being provided
+                                    // Find the symbol being provided
                                     // Look in the container's locals for the symbol
                                     const injectorSymbol = getSymbolOfDeclaration(injectorDeclaration);
                                     if (injectorSymbol && injectorSymbol.exports) {
                                         const localSymbol = injectorSymbol.exports.get(localName.escapedText);
                                         if (localSymbol) {
-                                            const varType = getTypeOfSymbol(localSymbol);
-                                            addProvidedType(providedTypes, registryKey, keyName, varType);
+                                            addProvidedSymbol(providedSymbols, registryKey, keyName, localSymbol);
                                         }
                                     }
                                     // If not in exports, check locals
-                                    if (!providedTypes.get(registryKey)?.has(keyName) && injectorDeclaration.locals) {
+                                    if (!providedSymbols.get(registryKey)?.has(keyName) && injectorDeclaration.locals) {
                                         const localSymbol = injectorDeclaration.locals.get(localName.escapedText);
                                         if (localSymbol) {
-                                            const varType = getTypeOfSymbol(localSymbol);
-                                            addProvidedType(providedTypes, registryKey, keyName, varType);
+                                            addProvidedSymbol(providedSymbols, registryKey, keyName, localSymbol);
+                                        }
+                                    }
+
+                                    // If not found in locals, try to resolve the name (it might be in parent scope)
+                                    if (!providedSymbols.get(registryKey)?.has(keyName)) {
+                                        const localSymbol = resolveName(exportSpec, localName.escapedText, SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace, /*nameNotFoundMessage*/ undefined, /*isUse*/ true);
+                                        if (localSymbol) {
+                                            addProvidedSymbol(providedSymbols, registryKey, keyName, localSymbol);
                                         }
                                     }
                                 }
@@ -48942,8 +48967,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                                 // Try to resolve its type from the consume declaration
                                 const consumedSymbol = getSymbolOfDeclaration(consumeSpec);
                                 if (consumedSymbol) {
-                                    const consumedType = getTypeOfSymbol(consumedSymbol);
-                                    addProvidedType(providedTypes, registryKey, keyName, consumedType);
+                                    addProvidedSymbol(providedSymbols, registryKey, keyName, consumedSymbol);
                                 }
                             }
                         }
@@ -48952,12 +48976,12 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
         }
 
-        return providedTypes;
+        return providedSymbols;
     }
 
     function handleProvideFromStatement(
         provideStmt: ProvideDeclaration,
-        providedTypes: Map<string, Map<string, Type>>,
+        providedSymbols: Map<string, Map<string, Symbol>>,
         registryKey: string,
     ): void {
         if (!provideStmt.moduleSpecifier) {
@@ -48981,8 +49005,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                         // Use getExternalModuleMember to resolve the symbol
                         const resolvedSymbol = getExternalModuleMember(provideStmt, exportSpec, /*dontResolveAlias*/ false);
                         if (resolvedSymbol) {
-                            const resolvedType = getTypeOfSymbol(resolvedSymbol);
-                            addProvidedType(providedTypes, registryKey, keyName, resolvedType);
+                            addProvidedSymbol(providedSymbols, registryKey, keyName, resolvedSymbol);
                         }
                     }
                 }
@@ -49017,10 +49040,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                                 const keyName = exportedName.escapedText as string;
                                 const importKeyName = importName.escapedText as string;
 
-                                // Get the provided type from the scoped module
-                                const providedType = moduleRegistryProvides && moduleRegistryProvides.get(importKeyName);
-                                if (providedType) {
-                                    addProvidedType(providedTypes, registryKey, keyName, providedType);
+                                // Get the provided symbol from the scoped module
+                                const providedSymbol = moduleRegistryProvides && moduleRegistryProvides.get(importKeyName);
+                                if (providedSymbol) {
+                                    addProvidedSymbol(providedSymbols, registryKey, keyName, providedSymbol);
                                 }
                             }
                         }
@@ -49031,16 +49054,16 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 // provide * from 'scoped-module' - re-provide all provided values
                 if (provideStmt.registryName) {
                     if (moduleRegistryProvides) {
-                        moduleRegistryProvides.forEach((type, key) => {
-                            addProvidedType(providedTypes, registryKey, key, type);
+                        moduleRegistryProvides.forEach((symbol, key) => {
+                            addProvidedSymbol(providedSymbols, registryKey, key, symbol);
                         });
                     }
                 }
                 else {
                     // No target registry specified: re-expose everything exactly as provided by the module
                     moduleProvides.forEach((registryMap, sourceRegistryKey) => {
-                        registryMap.forEach((type, key) => {
-                            addProvidedType(providedTypes, sourceRegistryKey, key, type);
+                        registryMap.forEach((symbol, key) => {
+                            addProvidedSymbol(providedSymbols, sourceRegistryKey, key, symbol);
                         });
                     });
                 }
@@ -49065,7 +49088,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                                 // Try to resolve the imported symbol from the external module
                                 const importedSymbol = getPropertyOfType(getTypeOfSymbol(moduleSymbol), importKeyName as __String);
                                 if (importedSymbol) {
-                                    addProvidedType(providedTypes, registryKey, keyName, getTypeOfSymbol(importedSymbol));
+                                    addProvidedSymbol(providedSymbols, registryKey, keyName, importedSymbol);
                                 }
                             }
                         }
@@ -49084,7 +49107,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
                 for (const property of moduleProperties) {
                     if (property.escapedName !== "default" && property.escapedName !== "__esModule") {
-                        addProvidedType(providedTypes, registryKey, unescapeLeadingUnderscores(property.escapedName), getTypeOfSymbol(property));
+                        addProvidedSymbol(providedSymbols, registryKey, unescapeLeadingUnderscores(property.escapedName), property);
                     }
                 }
             }
@@ -49964,24 +49987,24 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         const injectorDeclaration = node.parent && node.parent.parent && node.parent.parent.kind === SyntaxKind.InjectorDeclaration ? node.parent.parent as InjectorDeclaration : undefined;
 
         // Determine provided types from either an explicit injector, an implicit file-level module injector, or the source file itself
-        let providedTypesByRegistry: Map<string, Map<string, Type>>;
+        let providedSymbolsByRegistry: Map<string, Map<string, Symbol>>;
         if (injectorDeclaration) {
-            providedTypesByRegistry = collectProvidedTypes(injectorDeclaration);
+            providedSymbolsByRegistry = collectProvidedTypes(injectorDeclaration);
         }
         else {
             const sourceFile = getSourceFileOfNode(node);
             // First check if this module is part of an injector
             const moduleInjector = getInjectorForModule(sourceFile);
             if (moduleInjector) {
-                providedTypesByRegistry = collectProvidedTypes(moduleInjector);
+                providedSymbolsByRegistry = collectProvidedTypes(moduleInjector);
             }
             else {
-                providedTypesByRegistry = collectProvidedTypesFromSourceFile(sourceFile);
+                providedSymbolsByRegistry = collectProvidedTypesFromSourceFile(sourceFile);
             }
         }
 
         const registryKey = getRegistryKey(node.registryName);
-        const registryProvides = providedTypesByRegistry.get(registryKey);
+        const registryProvides = providedSymbolsByRegistry.get(registryKey);
 
         if (node.consumeClause.namedBindings && node.consumeClause.namedBindings.kind === SyntaxKind.NamedConsumes) {
             const namedConsumes = node.consumeClause.namedBindings;
@@ -49995,12 +50018,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 }
 
                 const key = propertyName.escapedText as string;
-                const providedType = registryProvides && registryProvides.get(key);
+                const providedSymbol = registryProvides && registryProvides.get(key);
+                const providedType = providedSymbol ? getTypeOfSymbol(providedSymbol) : undefined;
 
-                if (!providedType) {
+                if (!providedSymbol) {
                     // Find if the key exists in any other registry
                     let foundRegistry: string | undefined;
-                    forEachEntry(providedTypesByRegistry, (types, reg) => {
+                    forEachEntry(providedSymbolsByRegistry, (types, reg) => {
                         if (reg !== registryKey && types.has(key)) {
                             foundRegistry = reg;
                         }
@@ -50086,9 +50110,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return;
         }
 
-        const providedTypesByRegistry = collectProvidedTypes(injectorDeclaration as InjectorDeclaration);
+        const providedSymbolsByRegistry = collectProvidedTypes(injectorDeclaration as InjectorDeclaration);
         const registryKey = getRegistryKey(node.registryName);
-        const registryProvides = providedTypesByRegistry.get(registryKey);
+        const registryProvides = providedSymbolsByRegistry.get(registryKey);
         if (!registryProvides) {
             if (node.registryName) {
                 error(node.registryName, Diagnostics.Registry_0_is_unknown_on_scope_1, registryKey, unescapeLeadingUnderscores(scopeName));
@@ -50110,12 +50134,13 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 }
 
                 const key = propertyName.escapedText as string;
-                const providedType = registryProvides && registryProvides.get(key);
+                const providedSymbol = registryProvides && registryProvides.get(key);
+                const providedType = providedSymbol ? getTypeOfSymbol(providedSymbol) : undefined;
 
-                if (!providedType) {
+                if (!providedSymbol) {
                     // See if another registry provides it
                     let foundRegistry: string | undefined;
-                    forEachEntry(providedTypesByRegistry, (types, reg) => {
+                    forEachEntry(providedSymbolsByRegistry, (types, reg) => {
                         if (reg !== registryKey && types.has(key)) {
                             foundRegistry = reg;
                         }
@@ -50182,9 +50207,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
         }
 
-        const providedTypesByRegistry = sourceFile ? collectProvidedTypesFromSourceFile(sourceFile) : new Map<string, Map<string, Type>>();
+        const providedSymbolsByRegistry = sourceFile ? collectProvidedTypesFromSourceFile(sourceFile) : new Map<string, Map<string, Symbol>>();
         const registryKey = getRegistryKey(node.registryName);
-        const registryProvides = providedTypesByRegistry.get(registryKey) ?? new Map<string, Type>();
+        const registrySymbols = providedSymbolsByRegistry.get(registryKey) ?? new Map<string, Symbol>();
 
         const providesClauseHasName = (provideStmt: ProvideDeclaration, key: string): boolean => {
             if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
@@ -50199,7 +50224,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return false;
         };
 
-        const findProvidedTypeInSourceFile = (key: string): Type | undefined => {
+        const findProvidedSymbolInSourceFile = (key: string): Symbol | undefined => {
             if (!sourceFile) return undefined;
 
             for (const statement of sourceFile.statements) {
@@ -50219,7 +50244,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
 
                         const resolvedLocal = getResolvedSymbol(localName);
                         if (resolvedLocal && resolvedLocal !== unknownSymbol) {
-                            return getTypeOfSymbol(resolvedLocal);
+                            return resolvedLocal;
                         }
                     }
                 }
@@ -50241,24 +50266,28 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 }
 
                 const key = propertyName.escapedText as string;
-                let providedType = registryProvides.get(key);
-                if (!providedType) {
-                    providedType = findProvidedTypeInSourceFile(key);
-                    if (providedType) {
-                        registryProvides.set(key, providedType);
+                let providedSymbol = registrySymbols.get(key);
+                let providedType: Type | undefined;
+
+                if (!providedSymbol) {
+                    providedSymbol = findProvidedSymbolInSourceFile(key);
+                    if (providedSymbol) {
+                        registrySymbols.set(key, providedSymbol);
                     }
-                    else if (sourceFile && sourceFile.statements.some(stmt => stmt.kind === SyntaxKind.ProvideDeclaration && getRegistryKey((stmt as ProvideDeclaration).registryName) === registryKey && providesClauseHasName(stmt as ProvideDeclaration, key))) {
-                        // Provided exists but type could not be resolved; fall back to any to avoid incorrect export errors
-                        providedType = anyType;
-                        registryProvides.set(key, providedType);
-                    }
+                }
+
+                if (providedSymbol) {
+                    providedType = getTypeOfSymbol(providedSymbol);
+                }
+                else if (sourceFile && sourceFile.statements.some(stmt => stmt.kind === SyntaxKind.ProvideDeclaration && getRegistryKey((stmt as ProvideDeclaration).registryName) === registryKey && providesClauseHasName(stmt as ProvideDeclaration, key))) {
+                    providedType = anyType;
                 }
 
                 if (!providedType) {
                     // See if another registry provides it
                     let foundRegistry: string | undefined;
-                    forEachEntry(providedTypesByRegistry, (types, reg) => {
-                        if (reg !== registryKey && types.has(key)) {
+                    forEachEntry(providedSymbolsByRegistry, (symbols, reg) => {
+                        if (reg !== registryKey && symbols.has(key)) {
                             foundRegistry = reg;
                         }
                     });
@@ -50277,7 +50306,6 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                     const moduleHasProvides = sourceFile && sourceFile.statements.some(stmt => stmt.kind === SyntaxKind.ProvideDeclaration);
                     if (moduleHasProvides) {
                         providedType = anyType;
-                        registryProvides.set(key, providedType);
                     }
                     else {
                         error(propertyName, Diagnostics.Module_0_has_no_provided_member_1, moduleName, unescapeLeadingUnderscores(propertyName.escapedText));
@@ -50298,9 +50326,9 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
     }
 
     // Collect provided types from a SourceFile acting as an implicit scoped module
-    function collectProvidedTypesFromSourceFile(sourceFile: SourceFile): Map<string, Map<string, Type>> {
-        const providedTypes = new Map<string, Map<string, Type>>();
-        providedTypes.set(defaultRegistryName, providedTypes.get(defaultRegistryName) ?? new Map());
+    function collectProvidedTypesFromSourceFile(sourceFile: SourceFile): Map<string, Map<string, Symbol>> {
+        const providedSymbols = new Map<string, Map<string, Symbol>>();
+        providedSymbols.set(defaultRegistryName, providedSymbols.get(defaultRegistryName) ?? new Map());
 
         for (const statement of sourceFile.statements) {
             if (statement.kind === SyntaxKind.ProvideDeclaration) {
@@ -50308,7 +50336,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                 const registryKey = getRegistryKey(provideStmt.registryName);
 
                 if (provideStmt.moduleSpecifier) {
-                    handleProvideFromStatement(provideStmt, providedTypes, registryKey);
+                    handleProvideFromStatement(provideStmt, providedSymbols, registryKey);
                 }
                 else if (provideStmt.provideClause && provideStmt.provideClause.kind === SyntaxKind.NamedProvides) {
                     const namedProvides = provideStmt.provideClause;
@@ -50324,14 +50352,14 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
                                 // Prefer resolving the local symbol directly, even if it isn't exported
                                 const resolvedLocal = getResolvedSymbol(localName);
                                 if (resolvedLocal && resolvedLocal !== unknownSymbol) {
-                                    addProvidedType(providedTypes, registryKey, keyName, getTypeOfSymbol(resolvedLocal));
+                                    addProvidedSymbol(providedSymbols, registryKey, keyName, resolvedLocal);
                                 }
                                 else {
                                     // Try file exports as a fallback (e.g., re-exports)
                                     const fileSymbol = sourceFile.symbol;
                                     const exported = fileSymbol?.exports?.get(localName.escapedText);
                                     if (exported) {
-                                        addProvidedType(providedTypes, registryKey, keyName, getTypeOfSymbol(exported));
+                                        addProvidedSymbol(providedSymbols, registryKey, keyName, exported);
                                     }
                                 }
                             }
@@ -50341,7 +50369,7 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             }
         }
 
-        return providedTypes;
+        return providedSymbols;
     }
 
     function checkExportDeclaration(node: ExportDeclaration) {
@@ -50523,29 +50551,29 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
              error(injectorName, Diagnostics.Cannot_find_name_0, unescapeLeadingUnderscores(injectorName.escapedText));
              return;
         }
-        
+
         const declarations = symbol.declarations;
         if (!declarations || declarations.length === 0 || declarations[0].kind !== SyntaxKind.InjectorDeclaration) {
              error(injectorName, Diagnostics.Expression_must_be_an_injector);
              return;
         }
-        
+
         const injectorDecl = declarations[0] as InjectorDeclaration;
 
         if (node.provideClause && !isNamespaceProvide(node.provideClause)) {
-             const providedTypes = collectProvidedTypes(injectorDecl);
+             const providedSymbols = collectProvidedTypes(injectorDecl);
              // Assume consuming from default registry of the source injector
-             const registryKey = defaultRegistryName; 
-             const registryProvides = providedTypes.get(registryKey);
+             const registryKey = defaultRegistryName;
+             const registryProvides = providedSymbols.get(registryKey);
 
              forEach(node.provideClause.elements, specifier => {
                  const name = specifier.propertyName || specifier.name;
                   if (!isIdentifier(name)) return;
-                  
+
                   const key = name.escapedText as string;
-                  const providedType = registryProvides && registryProvides.get(key);
-                  
-                  if (!providedType) {
+                  const providedSymbol = registryProvides && registryProvides.get(key);
+
+                  if (!providedSymbol) {
                        error(name, Diagnostics.Name_0_is_not_provided_in_registry_1, unescapeLeadingUnderscores(name.escapedText), registryKey);
                   }
              });
